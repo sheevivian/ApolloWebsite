@@ -17,14 +17,20 @@
             <li><RouterLink to="/guide/rules">參觀須知</RouterLink></li>
           </ul>
         </li>
-        <li><RouterLink to="/exhibition" class="nav-link">展覽活動</RouterLink></li>
+        <li>
+          <RouterLink to="/show" class="nav-link">展覽活動</RouterLink>
+          <ul>
+            <li><RouterLink to="/show/exhibition">展覽資訊</RouterLink></li>
+            <li><RouterLink to="/show/event">活動總覽</RouterLink></li>
+          </ul>
+        </li>
         <li>
           <RouterLink to="/star" class="nav-link">星空探索</RouterLink>
           <ul>
             <li><RouterLink to="/star/knowledge">宇宙新知</RouterLink></li>
             <li><RouterLink to="/star/forecast">天象預報</RouterLink></li>
-            <li><RouterLink to="/star/online">線上觀星</RouterLink></li>
-            <li><RouterLink to="/star/guide">觀星指南</RouterLink></li>
+            <li><RouterLink to="/star/staronline">線上觀星</RouterLink></li>
+            <li><RouterLink to="/star/starmap">觀星指南</RouterLink></li>
           </ul>
         </li>
         <li><RouterLink to="/forum" class="nav-link">星際論壇</RouterLink></li>
