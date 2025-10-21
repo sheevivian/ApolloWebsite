@@ -8,7 +8,7 @@
       <ul>
         <li><RouterLink to="/New" class="nav-link">最新消息</RouterLink></li>
         <li>
-          <RouterLink to="/guide" class="nav-link">參觀指南</RouterLink>
+          <span class="nav-link">參觀指南</span>
           <ul>
             <li><RouterLink to="/guide/about">認識天文館</RouterLink></li>
             <li><RouterLink to="/guide/time">開放時間</RouterLink></li>
@@ -18,14 +18,14 @@
           </ul>
         </li>
         <li>
-          <RouterLink to="/show" class="nav-link">展覽活動</RouterLink>
+          <span class="nav-link">展覽活動</span>
           <ul>
             <li><RouterLink to="/show/exhibition">展覽資訊</RouterLink></li>
             <li><RouterLink to="/show/event">活動總覽</RouterLink></li>
           </ul>
         </li>
         <li>
-          <RouterLink to="/star" class="nav-link">星空探索</RouterLink>
+          <span class="nav-link">星空探索</span>
           <ul>
             <li><RouterLink to="/star/knowledge">宇宙新知</RouterLink></li>
             <li><RouterLink to="/star/forecast">天象預報</RouterLink></li>
@@ -36,7 +36,7 @@
         <li><RouterLink to="/forum" class="nav-link">星際論壇</RouterLink></li>
         <li><RouterLink to="/shop" class="nav-link">線上商城</RouterLink></li>
         <li>
-          <RouterLink to="/service" class="nav-link">服務中心</RouterLink>
+          <span class="nav-link">服務中心</span>
           <ul>
             <li><RouterLink to="/service/faq">常見問題</RouterLink></li>
             <li><RouterLink to="/service/lost">失物招領</RouterLink></li>
@@ -67,32 +67,51 @@ export default {
   setup() {
     const route = useRoute();
 
+    // 滾動控制 topbar 顏色
     const handleScroll = () => {
-      if (route.path === '/') {
-        // 首頁滾動透明到紫色
+      if (route.path === '/' || route.path === '/about') {
         if ($(window).scrollTop() > 200) {
           $(".topbar").addClass("fixed");
         } else {
           $(".topbar").removeClass("fixed");
         }
       } else {
-        // 非首頁一開始就紫色
         $(".topbar").addClass("fixed");
       }
     };
 
     onMounted(() => {
+      // 滾動事件
       $(window).on("scroll.topbar", handleScroll);
-      handleScroll(); // 初始化
+      handleScroll();
+
       // bootstrap tooltip
       document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+
+      // 下拉選單延遲 + 停留效果
+      const navItems = document.querySelectorAll(".nav ul li");
+      navItems.forEach((item) => {
+        const submenu = item.querySelector("ul");
+        if (!submenu) return;
+
+        let timer;
+        item.addEventListener("mouseenter", () => {
+          timer = setTimeout(() => {
+            $(submenu).stop(true, true).slideDown(200);
+          }, 500);
+        });
+        item.addEventListener("mouseleave", () => {
+          clearTimeout(timer);
+          $(submenu).stop(true, true).slideUp(200);
+        });
+      });
     });
 
     onBeforeUnmount(() => {
       $(window).off("scroll.topbar");
     });
 
-    // 監控路由切換
+    // 路由切換監控
     watch(() => route.path, () => {
       handleScroll();
     });
@@ -193,35 +212,6 @@ export default {
       display: block;
     }
 
-    /* 只選第一層 ul 的 li a */
-    .nav>ul>li>a {
-      position: relative;
-      display: inline-block;
-    }
-
-    .nav>ul>li>a::after {
-      content: "";
-      position: absolute;
-      left: 10px;
-      bottom: 4px;
-      width: 0%;
-      height: 3px;
-      background: rgb(248, 213, 56);
-      transition: width 0.3s ease;
-      border-radius: 5px;
-      /* 線條圓角 */
-    }
-
-    /* hover 第一層 li 時，底線展開 (包含子選單範圍) */
-    .nav>ul>li:hover>a::after {
-      width: 78%;
-    }
-
-    .nav>ul>li>a:hover,.nav>ul>li>a:focus{
-      color: #FFFFFF;
-      text-decoration: none;
-    }
-
     /* 針對 RouterLink 移除底線與 hover/focus 變色 */
     .title-link {
       text-decoration: none; /* 移除底線 */
@@ -234,6 +224,40 @@ export default {
     .title-link:active {
       text-decoration: none; /* 確保 hover/focus/active 無底線 */
       color: #FFFFFF;        /* 顏色不變 */
+    }
+
+    /* 第一層 nav-link（無論 a 或 span） */
+    .nav>ul>li>.nav-link {
+      position: relative;
+      display: inline-block;
+      padding: 8px 12px;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* 底線效果 */
+    .nav>ul>li>.nav-link::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      bottom: 4px;
+      width: 0%;
+      height: 3px;
+      background: rgb(248, 213, 56);
+      transition: width 0.3s ease;
+      border-radius: 5px;
+    }
+
+    /* hover 第一層 li 時，底線展開 */
+    .nav>ul>li:hover>.nav-link::after {
+      width: 78%;
+    }
+
+    /* hover 顏色變化 */
+    .nav>ul>li>.nav-link:hover,
+    .nav>ul>li>.nav-link:focus {
+      color: #FFFFFF;
+      text-decoration: none;
     }
 
 </style>
