@@ -20,7 +20,7 @@ const router = createRouter({
     {
       path: '/member',
       name: 'member',
-      component: () => import('../views/MemberView.vue'), // 新增這頁
+      component: () => import('../views/MemberHome.vue'), // 新增這頁
     },
   ],
 })

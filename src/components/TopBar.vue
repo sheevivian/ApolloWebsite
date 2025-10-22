@@ -48,7 +48,7 @@
     </nav>
 
     <div class="member me-5">
-      <RouterLink to="/member" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
+      <RouterLink to="/member" class="member-link text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
         data-bs-title="會員中心" data-bs-trigger="hover">
         <i class="fi fi-tr-circle-user" style="width: 30px;height: 30px; display:flex; align-items: center;"></i>
       </RouterLink>
@@ -157,6 +157,25 @@ export default {
       flex-shrink: 0;
       /* 右邊會員中心固定 */
     }
+    .member-link i {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .member-link:hover i {
+      background-color: white;
+      color: #733DB1; /* 你網站主色 */
+      border-color: #2e0d4d;
+      transform: scale(1.1); /* 稍微放大 */
+      box-shadow: 0 0 8px rgba(43, 76, 140, 0.4);
+    }
+
 
     /* 下拉選單 */
     .nav ul li ul {
