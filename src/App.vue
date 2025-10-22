@@ -46,7 +46,7 @@ body{
 .page-wrapper {
   display: flex;
   flex-direction: column;
-  min-height: 200vh; /* 保證頁面至少跟視窗一樣高 */
+  min-height: 100vh; /* 保證頁面至少跟視窗一樣高 */
 }
 
 /* 內容區撐滿剩餘空間 */

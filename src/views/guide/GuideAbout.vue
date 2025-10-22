@@ -3,7 +3,7 @@
     <!-- 固定背景圖區 -->
     <section class="about-hero">
       <div class="overlayAbout">
-        <p>認識天文館</p>
+        <span>認識天文館</span>
       </div>
     </section>
 

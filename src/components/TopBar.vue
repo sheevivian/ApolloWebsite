@@ -101,14 +101,14 @@ export default {
 
     // ================= 滾動控制 topbar 顏色 =================
     const handleScroll = () => {
-      if (route.path === '/' || route.path === '/about' || route.path === '/guide/about') {
+      if (route.path === '/404') {
+          $(".topbar").addClass("fixed");
+      } else {
         if ($(window).scrollTop() > 200) {
           $(".topbar").addClass("fixed");
         } else {
           $(".topbar").removeClass("fixed");
         }
-      } else {
-        $(".topbar").addClass("fixed");
       }
     };
 
