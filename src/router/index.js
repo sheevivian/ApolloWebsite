@@ -5,9 +5,14 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      path: '/',
-      name: 'home',
+      path: "/",
+      name: "home",
       component: HomeView,
+    },
+    {
+      path: "/shop",
+      name: "shop",
+      component: () => import('../views/shop/HomeView.vue'),
     },
     {
       path: '/aboutus',
@@ -58,6 +63,6 @@ const router = createRouter({
       component: () => import('../views/guide/GuideRules.vue'),
     },
   ],
-})
+});
 
 export default router
