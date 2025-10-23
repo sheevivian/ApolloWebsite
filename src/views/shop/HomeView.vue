@@ -452,6 +452,9 @@
 
 
 <style>
+body {
+    background-color: #FFFFFF;
+  }
   .custom-carousel {
     margin-top: 100px;
     height: 650px;

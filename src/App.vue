@@ -9,8 +9,10 @@ const route = useRoute()
 const isHome = ref(route.path === '/')
 
 watch(route, (newRoute) => {
-  isHome.value = newRoute.path === '/'
+  isHome.value = newRoute.path === '/';
 })
+
+
 </script>
 
 <template>

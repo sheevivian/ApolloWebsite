@@ -161,12 +161,12 @@ export default {
           $(".topbar").addClass("fixed");
           $("#official").show();
           $("#shopping").hide();
-      } 
+      }
       else if (route.path.includes('/shop')){
           $(".topbar").addClass("fixed");
           $("#official").hide();
           $("#shopping").show();
-      } 
+      }
       else {
           if ($(window).scrollTop() > 200) {
             $(".topbar").addClass("fixed");
@@ -191,7 +191,7 @@ export default {
 
       // 啟用 Bootstrap tooltip
       document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
-      
+
       // ShopBar搜尋欄選擇分類
       document.querySelectorAll('.search-menu .dropdown-item').forEach(item => {
           item.addEventListener('click', function () {
@@ -467,6 +467,7 @@ export default {
       width: 100%;
       padding: 5px 0;
     }
+  }
 
     /* ============ TopbarShop ============ */
     /* ============ SearchBar ============= */
