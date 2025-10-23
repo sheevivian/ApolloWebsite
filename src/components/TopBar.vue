@@ -1,5 +1,5 @@
 <template>
-  <header class="topbar">
+  <header class="topbar" id="official">
     <RouterLink to="/" class="title-link">
       <h3 class="m-0 train mx-5 mx30px">APOLLO</h3>
     </RouterLink>
@@ -60,6 +60,62 @@
       </RouterLink>
     </div>
   </header>
+
+  <header class="topbar" id="shopping">
+    <RouterLink to="/shop" class="title-link">
+      <h3 class="m-0 train mx-5">APOLLO<i class="fi fi-ts-gift mx-1"></i>SHOP</h3>
+    </RouterLink>
+
+    <div class="d-flex flex-row search-group mx-5">
+      <div class="dropdown">
+        <button id="categoryBtn"
+                class="search-category rounded-start dropdown-toggle"
+                type="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false">
+          全站
+        </button>
+
+        <ul class="search-menu dropdown-menu">
+          <li><a class="dropdown-item">全站</a></li>
+          <li><a class="dropdown-item">卡片書籤</a></li>
+          <li><a class="dropdown-item">服包飾品</a></li>
+          <li><a class="dropdown-item">益智桌遊</a></li>
+          <li><a class="dropdown-item">地球儀</a></li>
+          <li><a class="dropdown-item">生活雜貨</a></li>
+          <li><a class="dropdown-item">書籍刊物</a></li>
+          <li><a class="dropdown-item">餐廚用品</a></li>
+          <li><a class="dropdown-item">交通卡</a></li>
+          <li><a class="dropdown-item">設計文具</a></li>
+          <li><a class="dropdown-item">望遠鏡</a></li>
+        </ul>
+      </div>
+      <input type="text" class="search-input" placeholder="請輸入關鍵字">
+      <button class="search-btn rounded-end"><i class="fi fi-rs-search"></i></button>
+    </div>
+
+    <nav class="nav flex-grow-1 mx-5" id="navbarShop">
+
+    </nav>
+
+    <div class="member me-5 d-flex flex-row gap-3">
+      <div class="d-flex flex-row gap-3">
+        <RouterLink to="/"  class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
+          data-bs-title="官方網站" data-bs-trigger="hover">
+          <i class="fi fi-tr-globe" style="width: 30px;height: 30px; display:flex; align-items: center;"></i>
+        </RouterLink>
+        <RouterLink to="/shop/cart" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
+          data-bs-title="購物車" data-bs-trigger="hover">
+          <i class="fi fi-ts-shopping-cart" style="width: 30px;height: 30px; display:flex; align-items: center;"></i>
+        </RouterLink>
+      </div>
+      <RouterLink to="/member" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
+        data-bs-title="會員中心" data-bs-trigger="hover">
+        <i class="fi fi-tr-circle-user" style="width: 30px;height: 30px; display:flex; align-items: center;"></i>
+      </RouterLink>
+    </div>
+
+  </header>
 </template>
 
 <script>
@@ -103,12 +159,24 @@ export default {
     const handleScroll = () => {
       if (route.path === '/404') {
           $(".topbar").addClass("fixed");
-      } else {
-        if ($(window).scrollTop() > 200) {
+          $("#official").show();
+          $("#shopping").hide();
+      } 
+      else if (route.path.includes('/shop')){
           $(".topbar").addClass("fixed");
-        } else {
-          $(".topbar").removeClass("fixed");
-        }
+          $("#official").hide();
+          $("#shopping").show();
+      } 
+      else {
+          if ($(window).scrollTop() > 200) {
+            $(".topbar").addClass("fixed");
+            $("#official").show();
+            $("#shopping").hide();
+          } else {
+            $(".topbar").removeClass("fixed");
+            $("#official").show();
+            $("#shopping").hide();
+          }
       }
     };
 
@@ -123,6 +191,14 @@ export default {
 
       // 啟用 Bootstrap tooltip
       document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+      
+      // ShopBar搜尋欄選擇分類
+      document.querySelectorAll('.search-menu .dropdown-item').forEach(item => {
+          item.addEventListener('click', function () {
+            const selectedText = this.textContent.trim();
+            document.getElementById('categoryBtn').textContent = selectedText;
+          });
+        });
 
       // 下拉選單延遲 + 停留效果（含緩衝區）
       const navItems = document.querySelectorAll(".nav > ul > li");
@@ -391,5 +467,65 @@ export default {
       width: 100%;
       padding: 5px 0;
     }
-  }
+
+    /* ============ TopbarShop ============ */
+    /* ============ SearchBar ============= */
+    .search-group{
+      height: 30px;
+      width: 400px;
+    }
+    .search-category {
+        background-color: #ffffff;
+        color: #733DB1;
+        height: 100%;
+        border: none;
+        padding: 0 12px;
+        cursor: pointer;
+    }
+    .btn-category:hover {
+        background-color: #ffffff;
+        color: #733DB1;
+    }
+    .search-menu {
+        border: #733DB1 solid 1px;
+        box-shadow: 4px 4px 0px 0px rgb(174 151 199 / 0.8);
+    }
+    .search-menu .dropdown-item {
+        color: #733DB1;
+        border: #733DB1;
+    }
+    .search-menu .dropdown-item:hover {
+        color: #FFFFFF;
+        background-color: rgb(174 151 199 / 0.8);
+        cursor: pointer;
+    }
+
+
+    /* input 欄位 */
+    .search-input {
+        flex: 1;  /* 自動填滿剩餘空間 */
+        border: none;
+        padding: 0.5rem;
+    }
+
+    /* focus 狀態 */
+    .search-input:focus {
+        outline: none;
+        box-shadow: none;
+    }
+
+    /* button */
+    .search-btn {
+        background-color:#FFFFFF;
+        color: #733DB1;
+        height: 100%;
+        border: none;
+        padding: 3px 9px 0 12px;
+        cursor: pointer;
+    }
+
+    .search-btn:hover {
+        color: #FFFFFF;
+        background-color: #AE97C7;
+    }
 </style>
