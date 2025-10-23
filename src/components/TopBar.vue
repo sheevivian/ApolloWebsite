@@ -24,14 +24,14 @@
           </ul>
         </li>
         <li>
-          <span class="nav-link">展覽活動</span>
+          <RouterLink to="/show" class="nav-link">展覽活動</RouterLink>
           <ul>
             <li><RouterLink to="/show/exhibition">展覽資訊</RouterLink></li>
             <li><RouterLink to="/show/event">活動總覽</RouterLink></li>
           </ul>
         </li>
         <li>
-          <span class="nav-link">星空探索</span>
+          <RouterLink to="/star" class="nav-link">星空探索</RouterLink>
           <ul>
             <li><RouterLink to="/star/knowledge">宇宙新知</RouterLink></li>
             <li><RouterLink to="/star/forecast">天象預報</RouterLink></li>
@@ -42,7 +42,7 @@
         <li><RouterLink to="/forum" class="nav-link">星際論壇</RouterLink></li>
         <li><RouterLink to="/shop" class="nav-link">線上商城</RouterLink></li>
         <li>
-          <span class="nav-link">服務中心</span>
+          <RouterLink to="/service" class="nav-link">服務中心</RouterLink>
           <ul>
             <li><RouterLink to="/service/faq">常見問題</RouterLink></li>
             <li><RouterLink to="/service/lost">失物招領</RouterLink></li>
