@@ -3,11 +3,12 @@
     <!-- 固定背景圖區 -->
     <section class="about-hero">
       <div class="overlayAbout">
-        <p class="text-center">線上觀星</p>
+        <p class="text-center m-0">線上觀星</p>
       </div>
     </section>
 
-    <div class="container text-white mt-5">
+    <div class="container text-white mt-2 mb-5">
+      <BreadCrumb />
       <div class="intro text-center">
         <h2 class="fw-bold" style="color: #AE97C7;">探索星空的奧秘</h2>
         <p>
@@ -64,9 +65,13 @@
 <script>
 import AOS from "aos";
 import "aos/dist/aos.css";
+import BreadCrumb from "../../components/BreadCrumb.vue";
 
 export default {
   name: "GuideAbout",
+  components: {
+    BreadCrumb
+  },
   mounted() {
     AOS.init({
       duration: 1000, // 動畫持續時間 (毫秒)

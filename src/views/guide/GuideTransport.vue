@@ -3,14 +3,15 @@
     <!-- 固定背景圖區 -->
     <section class="about-hero">
       <div class="overlayAbout">
-        <p class="text-center">來館交通</p>
+        <p class="text-center m-0">來館交通</p>
       </div>
     </section>
 
-    <div class="container text-white my-5">
+    <div class="container text-white mt-2 mb-5">
+      <BreadCrumb />
       <div class="row align-items-center">
         <!-- 左側文字區（由左滑入） -->
-        <div class="col-lg-6 col-md-12 mb-4" data-aos="fade-right" data-aos-delay="200">
+        <div class="col-lg-6 col-md-12 mb-4 position-relative" data-aos="fade-right" data-aos-delay="200">
 
           <h3><i class="fa-solid fa-train"></i> 大眾運輸</h3>
           <hr>
@@ -62,6 +63,12 @@
             <li>第2小時起每30分鐘20元，未滿30分鐘以30分鐘計算</li>
             <li>當次收費最高240元</li>
           </ul> -->
+
+          <div class="text-center me-3 position-absolute top-0 end-0">
+            <button @click="openGoogleMaps" class="btn btn-navigation">
+              立即導航
+            </button>
+          </div>
         </div>
 
         <!-- 右側地圖區（由右滑入） -->
@@ -77,6 +84,7 @@
 import { onMounted, ref } from "vue"
 import AOS from "aos"
 import "aos/dist/aos.css"
+import BreadCrumb from "../../components/BreadCrumb.vue";
 
 const mapRef = ref(null)
 
@@ -113,6 +121,36 @@ onMounted(() => {
     initMap()
   }
 })
+
+function openGoogleMaps() {
+  // 阿波羅天文館座標
+  const destLat = 24.98528409942465
+  const destLng = 121.22176734076074
+
+  // 使用者位置
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const userLat = position.coords.latitude
+        const userLng = position.coords.longitude
+
+        // Google Maps 導航 URL
+        const url = `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${destLat},${destLng}&travelmode=driving`
+        window.open(url, "_blank")
+      },
+      (err) => {
+        console.error("定位錯誤：", err)
+        alert("無法取得您的位置，將顯示固定起點")
+        const url = `https://www.google.com/maps/dir/?api=1&origin=桃園市&destination=${destLat},${destLng}&travelmode=driving`
+        window.open(url, "_blank")
+      }
+    )
+  } else {
+    alert("您的瀏覽器不支援定位")
+    const url = `https://www.google.com/maps/dir/?api=1&destination=${destLat},${destLng}&travelmode=driving`
+    window.open(url, "_blank")
+  }
+}
 </script>
 
 <style scoped>
@@ -154,5 +192,11 @@ onMounted(() => {
 h3{
   color: #AE97C7;
   font-weight: 900;
+}
+
+.btn-navigation{
+  background-color: #ffa500;
+  width: 100px;
+  font-weight: 500;
 }
 </style>

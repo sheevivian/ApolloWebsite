@@ -17,7 +17,7 @@
           <span class="nav-link">參觀指南</span>
           <ul>
             <li><RouterLink to="/guide/about">認識天文館</RouterLink></li>
-            <li><RouterLink to="/guide/time">開放時間</RouterLink></li>
+            <li><RouterLink to="/guide/time">開館時間</RouterLink></li>
             <li><RouterLink to="/guide/ticket">門票資訊</RouterLink></li>
             <li><RouterLink to="/guide/transport">來館交通</RouterLink></li>
             <li><RouterLink to="/guide/rules">參觀須知</RouterLink></li>
@@ -49,7 +49,7 @@
             <li><RouterLink to="/service/contact">聯絡我們</RouterLink></li>
           </ul>
         </li>
-        <li><RouterLink to="/about" class="nav-link">關於我們</RouterLink></li>
+        <li><RouterLink to="/aboutus" class="nav-link">關於我們</RouterLink></li>
       </ul>
     </nav>
 
@@ -297,7 +297,7 @@ export default {
     bottom: 4px;
     width: 0%;
     height: 3px;
-    background: rgb(248, 213, 56);
+    background: #ffa500;
     transition: width 0.3s ease;
     border-radius: 5px;
   }

@@ -10,12 +10,12 @@ const router = createRouter({
       component: HomeView,
     },
     {
-      path: '/about',
-      name: 'about',
+      path: '/aboutus',
+      name: 'aboutus',
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
-      component: () => import('../views/AboutView.vue'),
+      component: () => import('../views/AboutUs.vue'),
     },
     {
       path: '/guide/about',
@@ -40,6 +40,22 @@ const router = createRouter({
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
       component: () => import('../views/guide/GuideTransport.vue'),
+    },
+    {
+      path: '/guide/time',
+      name: 'guidetime',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/guide/GuideTime.vue'),
+    },
+    {
+      path: '/guide/rules',
+      name: 'guiderules',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/guide/GuideRules.vue'),
     },
   ],
 })

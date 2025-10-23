@@ -3,12 +3,13 @@
     <!-- 固定背景圖區 -->
     <section class="about-hero">
       <div class="overlayAbout">
-        <span>認識天文館</span>
+        <span class="text-center m-0">認識天文館</span>
       </div>
     </section>
 
     <!-- 主要內容 -->
-    <div class="container text-white mt-5">
+    <div class="container text-white mt-2 mb-5">
+      <BreadCrumb />
       <div class="row align-items-center mb-5">
         <!-- 左側文字區（由左滑入） -->
         <div class="col-lg-5 col-md-12 mb-4 text-center" data-aos="fade-right" data-aos-delay="200">
@@ -47,7 +48,7 @@
         </div>
       </div>
 
-      <div class="row align-items-center py-5 justify-content-between">
+      <div class="row align-items-center pt-5 justify-content-between">
         <!-- 左側文字區（由左滑入） -->
         <div class="col-lg-6 col-md-12 mb-4" data-aos="fade-right" data-aos-delay="300">
           <hr>
@@ -76,9 +77,13 @@
 <script>
 import AOS from "aos";
 import "aos/dist/aos.css";
+import BreadCrumb from "../../components/BreadCrumb.vue";
 
 export default {
   name: "GuideAbout",
+  components: {
+    BreadCrumb
+  },
   mounted() {
     AOS.init({
       duration: 1000, // 動畫持續時間 (毫秒)

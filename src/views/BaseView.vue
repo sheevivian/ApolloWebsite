@@ -3,23 +3,20 @@
     <!-- 固定背景圖區 -->
     <section class="about-hero">
       <div class="overlayAbout">
-        <p>關於我們</p>
+        <p class="text-center m-0">參觀須知</p>
       </div>
     </section>
 
-    <!-- 主要內容 -->
-    <div class="container text-white mt-5">
-      <p style="font-size: 24px;">這裡是關於我們的內容。</p>
-      <p>往下滾動時，背景圖會保持不動。</p>
-      <p>可以放介紹、團隊資訊、願景等。</p>
+    <div class="container text-white mt-2 mb-5">
+      <BreadCrumb />
+
     </div>
   </div>
 </template>
 
-<script>
-export default {
-  name: "AboutPage",
-};
+<script setup>
+import BreadCrumb from "../../components/BreadCrumb.vue";
+
 </script>
 
 <style scoped>
@@ -28,10 +25,11 @@ export default {
   position: relative;
   width: 100%;
   height: 450px;
-  background: url("../../public/img/About.png") no-repeat center center;
-  background-size: cover;
-  background-attachment: fixed; /* ✅ 背景固定 */
-  overflow: hidden;
+  background-image: url("https://images.pexels.com/photos/1025469/pexels-photo-1025469.jpeg?cs=srgb&dl=pexels-faikackmerd-1025469.jpg&fm=jpg");
+  background-repeat: no-repeat;
+  background-position: center bottom; /* 水平置中，底部對齊 */
+  background-size: cover;             /* 填滿容器 */
+  background-attachment: fixed;       /* 背景固定 */
 }
 
 /* 遮罩與文字 */
@@ -41,7 +39,7 @@ export default {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(107, 105, 105, 0.5); /* 半透明遮罩 */
+  background: rgba(107, 107, 107, 0.082); /* 半透明遮罩 */
   display: flex;
   justify-content: center;
   align-items: center;
