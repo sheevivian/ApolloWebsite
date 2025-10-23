@@ -21,7 +21,6 @@
               <div class="card-text">
                 <h5>館區開放時間</h5>
                 <p class="mb-0">週二至週日 09:30 - 17:30<small>（最後入場時間：16:30）</small></p>
-
               </div>
             </div>
           </div>
@@ -112,7 +111,6 @@ onMounted(() => {
   text-align: center;
   letter-spacing: 20px;
 }
-
 
 .card-content {
   display: flex;

@@ -14,7 +14,7 @@
       <ul>
         <li><RouterLink to="/New" class="nav-link">最新消息</RouterLink></li>
         <li>
-          <span class="nav-link">參觀指南</span>
+          <RouterLink to="/guide" class="nav-link">參觀指南</RouterLink>
           <ul>
             <li><RouterLink to="/guide/about">認識天文館</RouterLink></li>
             <li><RouterLink to="/guide/time">開館時間</RouterLink></li>
@@ -101,9 +101,10 @@ export default {
 
     // ================= 滾動控制 topbar 顏色 =================
     const handleScroll = () => {
-      if (route.path === '/404') {
-          $(".topbar").addClass("fixed");
+      if (route.path === '/shop') {
+          $(".topbar").addClass("remove");
       } else {
+        $(".topbar").removeClass("remove");
         if ($(window).scrollTop() > 200) {
           $(".topbar").addClass("fixed");
         } else {
@@ -199,6 +200,10 @@ export default {
     color: white;
     opacity: 1;
 
+  }
+
+  .topbar.remove {
+    display: none;
   }
 
   .topbar h4 {
