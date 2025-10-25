@@ -10,12 +10,100 @@ const router = createRouter({
       component: HomeView,
     },
     {
-      path: '/about',
-      name: 'about',
+      path: '/aboutus',
+      name: 'aboutus',
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
-      component: () => import('../views/AboutView.vue'),
+      component: () => import('../views/AboutUs.vue'),
+    },
+    {
+      path: '/guide/about',
+      name: 'guideabout',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/guide/GuideAbout.vue'),
+    },
+    {
+      path: '/star/staronline',
+      name: 'staronline',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/star/StarOnline.vue'),
+    },
+    {
+      path: '/guide/transport',
+      name: 'guidetransport',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/guide/GuideTransport.vue'),
+    },
+    {
+      path: '/guide/time',
+      name: 'guidetime',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/guide/GuideTime.vue'),
+    },
+    {
+      path: '/guide/rules',
+      name: 'guiderules',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/guide/GuideRules.vue'),
+    },
+    {
+      path: '/guide/ticket',
+      name: 'guideticket',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/guide/GuideTicket.vue'),
+    },
+    {
+      path: '/guide',
+      name: 'guide',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/guide/GuideView.vue'),
+    },
+    {
+      path: '/show',
+      name: 'show',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/show/ShowView.vue'),
+    },
+    {
+      path: '/star',
+      name: 'star',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/star/StarView.vue'),
+    },
+    {
+      path: '/service',
+      name: 'service',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/service/ServiceView.vue'),
+    },
+    {
+      path: '/star/forecast',
+      name: 'starforecast',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/star/StarForecast.vue'),
     },
     {
       path: '/member',
