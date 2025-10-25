@@ -52,9 +52,9 @@
         <li><RouterLink to="/aboutus" class="nav-link">關於我們</RouterLink></li>
       </ul>
     </nav>
+    <div class="member me-5">
+      <RouterLink to="/member" class="member-link text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
 
-    <div class="member me-5 mx30px">
-      <RouterLink to="/member" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
         data-bs-title="會員中心" data-bs-trigger="hover">
         <i class="fi fi-tr-circle-user" style="width: 30px;height: 30px; display:flex; align-items: center;"></i>
       </RouterLink>
@@ -336,6 +336,25 @@ export default {
     .nav>ul>li>.nav-link::after {
       display: none;  /* 隱藏底線 */
     }
+    .member-link i {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .member-link:hover i {
+      background-color: white;
+      color: #733DB1; /* 你網站主色 */
+      border-color: #2e0d4d;
+      transform: scale(1.1); /* 稍微放大 */
+      box-shadow: 0 0 8px rgba(43, 76, 140, 0.4);
+    }
+
 
     .mx30px{
       margin: 30px 0 !important;
