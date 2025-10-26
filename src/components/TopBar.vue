@@ -54,9 +54,15 @@
     </nav>
     <div class="member me-5">
       <RouterLink to="/member" class="member-link text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
-
         data-bs-title="會員中心" data-bs-trigger="hover">
         <i class="fi fi-tr-circle-user" style="width: 30px;height: 30px; display:flex; align-items: center;"></i>
+        <ul>
+            <li><RouterLink to="/member/user">個人資料</RouterLink></li>
+            <li><RouterLink to="/member/vip">會員等級</RouterLink></li>
+            <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
+            <li><RouterLink to="/member/like">收藏</RouterLink></li>
+            <li><RouterLink to="/member/setup">設定</RouterLink></li>
+          </ul>
       </RouterLink>
     </div>
   </header>
