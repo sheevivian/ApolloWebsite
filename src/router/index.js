@@ -73,10 +73,38 @@ const router = createRouter({
       // which is lazy-loaded when the route is visited.
       component: () => import('../views/guide/GuideView.vue'),
     },
-    {
+    {// 活動總覽
       path: '/show/event',
       name: 'event',
       component: () => import('../views/show/EventView.vue'),
+    },
+    {// 回顧活動總覽
+      path: '/events/past',
+      name: 'events-past',
+      component: () => import('../views/show/PastEventsView.vue'),
+    },
+    {// 單一活動詳情
+      path: '/events/past',
+      name: 'events-past',
+      component: () => import('../views/show/EventDetailView.vue'),
+    },
+    {// 報名頁（純填資料）
+      path: '/registration/:no',
+      name: 'registration',
+      component: () => import('../views/show/RegistrationView.vue'),
+      props: true,
+    },
+    {// 報名成功頁
+      path: '/registration/:no/success',
+      name: 'registration-success',
+      component: () => import('../views/show/RegistrationSuccessView.vue'),
+      props: true,
+    },
+
+    {// 我的活動
+      path: '/me/events',
+      name: 'my-events',
+      component: () => import('../views/show/MyEventsView.vue'),
     },
 
   ],
