@@ -1,3 +1,4 @@
+// 建議在專案根目錄 `.env` 設定 VITE_API_BASE，如：VITE_API_BASE=https://localhost:7240/api
 import axios from 'axios'
 
 const api = axios.create({
