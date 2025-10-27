@@ -53,7 +53,7 @@
       </ul>
     </nav>
     <div class="member me-5">
-      <li>
+      <li class="member-item">
       <RouterLink to="/member" class="member-link text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
         data-bs-title="會員中心" data-bs-trigger="hover">
         <i class="fi fi-tr-circle-user" style="width: 30px;height: 30px; display:flex; align-items: center;"></i>
