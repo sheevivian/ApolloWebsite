@@ -9,13 +9,39 @@
 
     <div class="container text-white mt-2 mb-5">
       <BreadCrumb />
-      
+
     </div>
   </div>
 </template>
 
 <script setup>
 import BreadCrumb from "../../components/BreadCrumb.vue";
+import { onMounted, ref } from "vue";
+
+const baseFaqsUrl = "https://localhost:7231"
+const getFaqs = ref([])
+
+onMounted(()=>{
+  GetFaqsList()
+});
+
+async function GetFaqsList() {
+  try{
+    const url = `${baseFaqsUrl}/api/Faqs`;
+    const res = await fetch(url);
+    if(!res.ok) {
+      alert("API取得失敗");
+      getFaqs.value = []
+      return;
+    }
+    const data = await res.json();
+    getFaqs.value = data;
+    console.log(getFaqs);
+  }
+  catch (error){
+    console.error(error);
+  }
+}
 
 </script>
 
