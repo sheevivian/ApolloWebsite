@@ -60,7 +60,8 @@
 </script>
 
 <template>
-  <ShopCategory/>
+  <div class="bg-white" style="height: 100%;">
+    <ShopCategory/>
 
     <!-- 輪播Banner -->
     <div id="carouselExampleIndicators" class="carousel slide custom-carousel mx-auto">
@@ -390,19 +391,15 @@
         </h3>
       </div>
     </div>
-
+  </div>
 </template>
 
 
 
 <style>
-  html, body {
-    overflow-x: hidden;
-  }
-
-  body {
+/* body {
     background-color: #FFFFFF;
-  }
+  } */
 
   .custom-carousel {
     margin-top: -45px;
