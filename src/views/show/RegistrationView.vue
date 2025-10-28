@@ -9,7 +9,8 @@
       <div v-else class="reg">
         <header class="reg__header">
           <h4 class="reg__event">{{ event.title }}</h4>
-          <p class="reg__meta">🗓️ {{ fmt(event.startDate) }}<span v-if="event.endDate"> – {{ fmt(event.endDate) }}</span></p>
+          <p class="reg__meta">🗓️ {{ fmt(event.startDate) }}<span v-if="event.endDate"> – {{ fmt(event.endDate)
+              }}</span></p>
         </header>
 
         <form class="form" @submit.prevent="submit">
@@ -32,11 +33,7 @@
           <fieldset class="fieldset">
             <legend class="fieldset__legend">參加人員</legend>
 
-            <div
-              v-for="(p, i) in form.participants"
-              :key="i"
-              class="participant"
-            >
+            <div v-for="(p, i) in form.participants" :key="i" class="participant">
               <div class="form-row">
                 <label class="label">姓名</label>
                 <input v-model.trim="p.name" class="input form-control" required>
@@ -45,7 +42,8 @@
                 <label class="label">Email（可選）</label>
                 <input v-model.trim="p.email" type="email" class="input form-control">
               </div>
-              <button v-if="form.participants.length>1" type="button" class="btn btn-outline-light participant__remove" @click="remove(i)">
+              <button v-if="form.participants.length > 1" type="button" class="btn btn-outline-light participant__remove"
+                @click="remove(i)">
                 移除
               </button>
             </div>
@@ -85,7 +83,7 @@ const form = reactive({
 const add = () => form.participants.push({ name: '', email: '' })
 const remove = i => form.participants.splice(i, 1)
 
-async function submit () {
+async function submit() {
   loading.value = true
   try {
     const result = await createRegistration(route.params.no, form)
@@ -103,32 +101,100 @@ onMounted(async () => { event.value = await getEvent(route.params.no) })
 </script>
 
 <style scoped>
-.page { color: #fff; }
-.page__container { width: min(880px, 92%); margin: 24px auto 56px; }
-.page__breadcrumb { margin-bottom: 12px; }
-.title { margin: 0 0 12px; font-size: 28px; font-weight: 700; }
-.loading { padding: 24px 0; opacity: .8; }
+.page {
+  color: #fff;
+}
+
+.page__container {
+  width: min(880px, 92%);
+  margin: 24px auto 56px;
+}
+
+.page__breadcrumb {
+  margin-bottom: 12px;
+}
+
+.title {
+  margin: 0 0 12px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.loading {
+  padding: 24px 0;
+  opacity: .8;
+}
 
 /* 活動資訊 */
-.reg__header { margin-bottom: 8px; }
-.reg__event { margin: 0 0 4px; font-size: 22px; font-weight: 700; }
-.reg__meta { margin: 0; opacity: .9; }
+.reg__header {
+  margin-bottom: 8px;
+}
+
+.reg__event {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.reg__meta {
+  margin: 0;
+  opacity: .9;
+}
 
 /* 表單 */
-.form { display: grid; gap: 16px; }
-.fieldset {
-  border: 1px solid rgba(255,255,255,.2);
-  border-radius: 12px; padding: 16px;
+.form {
+  display: grid;
+  gap: 16px;
 }
-.fieldset__legend { padding: 0 8px; font-weight: 600; }
 
-.form-row { display: grid; gap: 6px; margin-bottom: 10px; }
-.label { font-size: 14px; opacity: .9; }
-.input { background: rgba(255,255,255,.04); color: #fff; }
+.fieldset {
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 12px;
+  padding: 16px;
+}
 
-.participant { position: relative; padding: 12px; border-radius: 10px; background: rgba(255,255,255,.03); margin-bottom: 10px; }
-.participant__remove { position: absolute; right: 12px; top: 12px; }
-.btn--sm { padding: 4px 10px; font-size: 14px; }
+.fieldset__legend {
+  padding: 0 8px;
+  font-weight: 600;
+}
 
-.actions { display: flex; gap: 10px; }
+.form-row {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.label {
+  font-size: 14px;
+  opacity: .9;
+}
+
+.input {
+  background: rgba(255, 255, 255, .04);
+  color: #fff;
+}
+
+.participant {
+  position: relative;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .03);
+  margin-bottom: 10px;
+}
+
+.participant__remove {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+}
+
+.btn--sm {
+  padding: 4px 10px;
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
 </style>

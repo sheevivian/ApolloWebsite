@@ -89,9 +89,10 @@ const router = createRouter({
       component: () => import('../views/show/PastEventsView.vue'),
     },
     {// 單一活動詳情
-      path: '/events/past',
-      name: 'events-past',
+      path: '/events/:no',
+      name: 'events-detail',
       component: () => import('../views/show/EventDetailView.vue'),
+      props: true,
     },
     {// 報名頁（純填資料）
       path: '/registration/:no',

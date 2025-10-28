@@ -14,7 +14,7 @@ const specialEvents = ref([])   // 特展
 const permanentEvents = ref([]) // 常設展
 const activities = ref([])      // 活動與節目
 
-// ── UI 狀態 ───────────────────────────────────────
+// ── UI 狀態 ────────────────────────────
 const loading = ref(false)
 const error = ref(null)
 
@@ -52,7 +52,7 @@ function toQuery(obj) {
   return p.toString()
 }
 
-// ── 小工具：fetch 包裝（參考你組員，但加上錯誤解析/取消請求） ──
+// ── 小工具：fetch 包裝
 async function getJSON(path, { signal } = {}) {
   const res = await fetch(`${API}${path}`, {
     method: 'GET',
@@ -94,7 +94,6 @@ async function load() {
   abort?.abort()
   abort = new AbortController()
 
-  // 你原本 listEvents 的參數對映：Page, PageSize, Category, Q, From, To, Tag, IncludePast, IncludeFutureRegardlessStatus
   const common = {
     Q: (query.keyword ?? '').trim() || undefined,
     From: query.startDate || undefined,

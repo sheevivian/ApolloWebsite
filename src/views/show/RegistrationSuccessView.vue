@@ -1,3 +1,10 @@
+<script setup>
+import { useRoute } from 'vue-router'
+const route = useRoute()
+const no = route.params.no
+const regNo = route.query.reg || '(待提供)'
+</script>
+
 <template>
   <div class="page page--center">
     <div class="success">
@@ -12,18 +19,36 @@
   </div>
 </template>
 
-<script setup>
-import { useRoute } from 'vue-router'
-const route = useRoute()
-const no = route.params.no
-const regNo = route.query.reg || '(待提供)'
-</script>
-
 <style scoped>
-.page--center { color: #fff; display: grid; min-height: 60vh; place-items: center; }
-.success { text-align: center; }
-.success__title { margin-bottom: 8px; font-size: 32px; font-weight: 800; }
-.success__no { margin: 0 0 8px; }
-.success__hint { margin: 0 0 16px; opacity: .9; }
-.success__actions { display: flex; gap: 10px; justify-content: center; }
+.page--center {
+  color: #fff;
+  display: grid;
+  min-height: 60vh;
+  place-items: center;
+}
+
+.success {
+  text-align: center;
+}
+
+.success__title {
+  margin-bottom: 8px;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.success__no {
+  margin: 0 0 8px;
+}
+
+.success__hint {
+  margin: 0 0 16px;
+  opacity: .9;
+}
+
+.success__actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
 </style>

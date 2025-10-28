@@ -24,5 +24,8 @@ const fmtDate = (d) => (d ? dayjs(d).format('YYYY/MM/DD') : '')
 </script>
 
 <style scoped>
-.event-card img{ object-fit: cover; height:180px }
+.event-card img {
+  object-fit: cover;
+  height: 180px
+}
 </style>
