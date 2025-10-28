@@ -1,10 +1,68 @@
 <script setup>
+  /* global bootstrap */
+  import { ref, onMounted, computed, watch, nextTick } from 'vue';
   import ShopCategory from '@/components/ShopCategory.vue';
+
+  const baseAddress = 'https://localhost:7231';
+  const latestProducts = ref([]);
+  const topSellingProducts = ref([]);
+
+  // 取得 API
+  const fetchLatestProducts = async () => {
+    try {
+      const response = await fetch(`${ baseAddress }/api/Products/Latest`);
+      if (!response.ok) throw new Error('API 取得失敗');
+      const data = await response.json();
+      latestProducts.value = data; // 將資料存入 ref
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const fetchTopSellingProducts = async () => {
+    try {
+      const response = await fetch(`${ baseAddress }/api/Products/TopSelling`);
+      if (!response.ok) throw new Error('API 取得失敗');
+      const data = await response.json();
+      topSellingProducts.value = data; // 將資料存入 ref
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const pagedProducts = computed(() => {
+    const perPage = 5
+    const pages = []
+    for (let i = 0; i < topSellingProducts.value.length; i += perPage)
+    {
+      pages.push(topSellingProducts.value.slice(i, i + perPage))
+    }
+    return pages
+  })
+
+  console.log(pagedProducts.value);
+
+  // 網頁載入時自動呼叫 API
+  onMounted(() => {
+    fetchLatestProducts();
+    fetchTopSellingProducts();
+  });
+
+  watch(pagedProducts, async () => {
+    await nextTick(); // 確保 DOM 已更新
+    const carouselEl = document.getElementById('multiCarousel');
+    if (carouselEl) {
+      // 重新初始化 Bootstrap Carousel
+      const carousel = bootstrap.Carousel.getInstance(carouselEl) || new bootstrap.Carousel(carouselEl, {});
+      carousel.to(0); // 跳到第一頁
+    }
+  });
 </script>
 
 <template>
-  <main>
-    <ShopCategory/>
+  <ShopCategory/>
+
+    <!-- 輪播Banner -->
     <div id="carouselExampleIndicators" class="carousel slide custom-carousel mx-auto">
       <div class="carousel-indicators">
         <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
@@ -38,61 +96,41 @@
         <h3 class="fs-3 title-style">
           <span class="deco_block me-3"></span>新品上市
         </h3>
-        <div class="d-flex flex-row gap-3">
-          <div class="d-flex flex-column">
-            <img src="https://images.unsplash.com/photo-1503602642458-232111445657" alt="" style="width: 200px; height: 200px; object-fit: cover; border-radius: 15px;">
-            <span class="mt-2 text-limit-2" style="font-size: 18px; font-weight: bold;">我是範例我是範例我是範例我是範例我是範例我是範例</span>
-            <div class="price ms-auto">
-              <span class="me-2" style="font-size: 16px; text-decoration: line-through;">$300</span>
-              <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
-              <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">270</span>
+        <div class="d-flex flex-row gap-3 flex-wrap">
+          <RouterLink v-for="product in latestProducts" :key="product.productNo" :to="`/shop/${product.productNo}`" class="d-flex flex-column text-decoration-none" style="width: 200px;">
+            <div class="product-card d-flex flex-column position-relative">
+              <img :src="product.imageUrl" alt="" style="width: 200px; height: 200px; object-fit: cover; border-radius: 15px;">
+              <template v-if="product.salePrice">
+                <div class="rounded-start" style="position:absolute; top: 18px; right: 0px; padding-left: 5px; padding-right: 3px; background-color: #FF5449; font-weight: bold; ">
+                  <span style="font-size: 20px; color: #FFFFFF;">{{ Math.round(product.salePrice / product.originalPrice * 100) }}</span>
+                  <span style="color: #FFDAD6;">折</span>
+                </div>
+              </template>
+              <div class="mt-2 text-limit-2 " style="width: 200px; font-size: 18px; font-weight: bold; color: #000000;">
+                {{ product.productName }}
+              </div>
+              <div class="price">
+                <template v-if="product.salePrice">
+                  <!-- 有折扣價 -->
+                  <i class="fa-solid fa-fire" style="color: #FF5449; font-size: 20px;"></i>
+                  <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
+                  <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">
+                    {{ product.salePrice }}
+                  </span>
+                  <span class="ms-2" style="font-size: 16px; color: #948F94; text-decoration: line-through;">
+                    ${{ product.originalPrice }}
+                  </span>
+                </template>
+                <template v-else>
+                  <!-- 沒折扣價 -->
+                  <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
+                  <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">
+                    {{ product.originalPrice }}
+                  </span>
+                </template>
+              </div>
             </div>
-          </div>
-          <div class="d-flex flex-column">
-            <img src="https://images.unsplash.com/photo-1503602642458-232111445657" alt="" style="width: 200px; height: 200px; object-fit: cover; border-radius: 15px;">
-            <span class="mt-2 text-limit-2" style="font-size: 18px; font-weight: bold;">我是範例我是範例我是範例我是範例我是範例我是範例</span>
-            <div class="price ms-auto">
-              <span class="me-2" style="font-size: 16px; text-decoration: line-through;">$300</span>
-              <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
-              <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">270</span>
-            </div>
-          </div>
-          <div class="d-flex flex-column">
-            <img src="https://images.unsplash.com/photo-1503602642458-232111445657" alt="" style="width: 200px; height: 200px; object-fit: cover; border-radius: 15px;">
-            <span class="mt-2 text-limit-2" style="font-size: 18px; font-weight: bold;">我是範例我是範例我是範例我是範例我是範例我是範例</span>
-            <div class="price ms-auto">
-              <span class="me-2" style="font-size: 16px; text-decoration: line-through;">$300</span>
-              <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
-              <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">270</span>
-            </div>
-          </div>
-          <div class="d-flex flex-column">
-            <img src="https://images.unsplash.com/photo-1503602642458-232111445657" alt="" style="width: 200px; height: 200px; object-fit: cover; border-radius: 15px;">
-            <span class="mt-2 text-limit-2" style="font-size: 18px; font-weight: bold;">我是範例我是範例我是範例我是範例我是範例我是範例</span>
-            <div class="price ms-auto">
-              <span class="me-2" style="font-size: 16px; text-decoration: line-through;">$300</span>
-              <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
-              <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">270</span>
-            </div>
-          </div>
-          <div class="d-flex flex-column">
-            <img src="https://images.unsplash.com/photo-1503602642458-232111445657" alt="" style="width: 200px; height: 200px; object-fit: cover; border-radius: 15px;">
-            <span class="mt-2 text-limit-2" style="font-size: 18px; font-weight: bold;">我是範例我是範例我是範例我是範例我是範例我是範例</span>
-            <div class="price ms-auto">
-              <span class="me-2" style="font-size: 16px; text-decoration: line-through;">$300</span>
-              <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
-              <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">270</span>
-            </div>
-          </div>
-          <div class="d-flex flex-column">
-            <img src="https://images.unsplash.com/photo-1503602642458-232111445657" alt="" style="width: 200px; height: 200px; object-fit: cover; border-radius: 15px;">
-            <span class="mt-2 text-limit-2" style="font-size: 18px; font-weight: bold;">我是範例我是範例我是範例我是範例我是範例我是範例</span>
-            <div class="price ms-auto">
-              <span class="me-2" style="font-size: 16px; text-decoration: line-through;">$300</span>
-              <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
-              <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">270</span>
-            </div>
-          </div>
+          </RouterLink>
         </div>
       </div>
 
@@ -103,136 +141,45 @@
         </h3>
         <div id="multiCarousel" class="carousel slide hotsale" data-bs-ride="carousel">
           <div class="carousel-inner carousel-box">
-            <!-- 第1頁 -->
-            <div class="carousel-item active">
+            <!-- 分頁 CarouselItem -->
+            <div v-for="(page, pageIndex) in pagedProducts" :key="pageIndex" :class="['carousel-item', { active: pageIndex === 0 }]">
               <div class="d-flex justify-content-center gap-3 flex-wrap">
-                <!-- 卡片1～5 -->
-                <div class="d-flex flex-column position-relative bg-white p-3" style="width: 232px; border-radius: 15px;">
-                  <div class="medal position-absolute top-0 start-0 rounded-circle m-2 text-center"><span class="medal-number">1</span></div>
-                  <img src="https://images.unsplash.com/photo-1503602642458-232111445657" alt="" style="width:200px; height:200px; object-fit:cover; border-top-left-radius: 50px; border-top-right-radius: 50px; border-bottom-left-radius: none; border-bottom-right-radius: none;">
-                  <div class="d-flex flex-column pt-1 px-2">
-                    <span class="text-limit-2" style="font-size: 18px; font-weight: bold;">我是範例我是範例我是範例我是範例我是範例我是範例</span>
-                    <div class="price me-2 ms-auto">
-                      <span class="me-2" style="font-size: 16px; text-decoration: line-through;">$300</span>
-                      <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
-                      <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">270</span>
+                <RouterLink v-for="(product, index) in page" :key="product.productNo" :to="`/shop/${product.productNo}`" class="d-flex flex-column text-decoration-none" style="display: block;">
+                  <div class="d-flex flex-column position-relative bg-white p-3 product-card" style="width: 232px; border-radius: 15px;">
+                    <!-- 勳章序號 -->
+                    <div class="medal position-absolute top-0 start-0 rounded-circle m-2 text-center">
+                      <span class="medal-number">{{ pageIndex * 5 + index + 1 }}</span>
+                    </div>
+                    <!-- 商品圖片 -->
+                    <img :src="product.imageUrl" alt="" style="width:200px; height:200px; object-fit:cover; border-top-left-radius: 50px; border-top-right-radius: 50px;"/>
+                    <!-- 商品名稱與價格 -->
+                    <div class="d-flex flex-column pt-2">
+                      <span class="text-limit-2" style="font-size: 18px; font-weight: bold; color: #000000;">
+                        {{ product.productName }}
+                      </span>
+                      <div class="price">
+                        <template v-if="product.salePrice">
+                          <!-- 有折扣價 -->
+                          <i class="fa-solid fa-fire" style="color: #FF5449; font-size: 20px;"></i>
+                          <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
+                          <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">
+                            {{ product.salePrice }}
+                          </span>
+                          <span class="ms-2" style="font-size: 16px; color: #948F94; text-decoration: line-through;">
+                            ${{ product.originalPrice }}
+                          </span>
+                        </template>
+                        <template v-else>
+                          <!-- 沒折扣價 -->
+                          <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
+                          <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">
+                            {{ product.originalPrice }}
+                          </span>
+                        </template>
+                      </div>
                     </div>
                   </div>
-                </div>
-                <div class="d-flex flex-column position-relative bg-white p-3" style="width: 232px; border-radius: 15px;">
-                  <div class="medal position-absolute top-0 start-0 rounded-circle m-2 text-center"><span class="medal-number">2</span></div>
-                  <img src="https://images.unsplash.com/photo-1503602642458-232111445657" alt="" style="width:200px; height:200px; object-fit:cover; border-top-left-radius: 50px; border-top-right-radius: 50px; border-bottom-left-radius: none; border-bottom-right-radius: none;">
-                  <div class="d-flex flex-column pt-1 px-2">
-                    <span class="text-limit-2" style="font-size: 18px; font-weight: bold;">我是範例我是範例我是範例我是範例我是範例我是範例</span>
-                    <div class="price me-2 ms-auto">
-                      <span class="me-2" style="font-size: 16px; text-decoration: line-through;">$300</span>
-                      <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
-                      <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">270</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="d-flex flex-column position-relative bg-white p-3" style="width: 232px; border-radius: 15px;">
-                  <div class="medal position-absolute top-0 start-0 rounded-circle m-2 text-center"><span class="medal-number">3</span></div>
-                  <img src="https://images.unsplash.com/photo-1503602642458-232111445657" alt="" style="width:200px; height:200px; object-fit:cover; border-top-left-radius: 50px; border-top-right-radius: 50px; border-bottom-left-radius: none; border-bottom-right-radius: none;">
-                  <div class="d-flex flex-column pt-1 px-2">
-                    <span class="text-limit-2" style="font-size: 18px; font-weight: bold;">我是範例我是範例我是範例我是範例我是範例我是範例</span>
-                    <div class="price me-2 ms-auto">
-                      <span class="me-2" style="font-size: 16px; text-decoration: line-through;">$300</span>
-                      <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
-                      <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">270</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="d-flex flex-column position-relative bg-white p-3" style="width: 232px; border-radius: 15px;">
-                  <div class="medal position-absolute top-0 start-0 rounded-circle m-2 text-center"><span class="medal-number">4</span></div>
-                  <img src="https://images.unsplash.com/photo-1503602642458-232111445657" alt="" style="width:200px; height:200px; object-fit:cover; border-top-left-radius: 50px; border-top-right-radius: 50px; border-bottom-left-radius: none; border-bottom-right-radius: none;">
-                  <div class="d-flex flex-column pt-1 px-2">
-                    <span class="text-limit-2" style="font-size: 18px; font-weight: bold;">我是範例我是範例我是範例我是範例我是範例我是範例</span>
-                    <div class="price me-2 ms-auto">
-                      <span class="me-2" style="font-size: 16px; text-decoration: line-through;">$300</span>
-                      <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
-                      <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">270</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="d-flex flex-column position-relative bg-white p-3" style="width: 232px; border-radius: 15px;">
-                  <div class="medal position-absolute top-0 start-0 rounded-circle m-2 text-center"><span class="medal-number">5</span></div>
-                  <img src="https://images.unsplash.com/photo-1503602642458-232111445657" alt="" style="width:200px; height:200px; object-fit:cover; border-top-left-radius: 50px; border-top-right-radius: 50px; border-bottom-left-radius: none; border-bottom-right-radius: none;">
-                  <div class="d-flex flex-column pt-1 px-2">
-                    <span class="text-limit-2" style="font-size: 18px; font-weight: bold;">我是範例我是範例我是範例我是範例我是範例我是範例</span>
-                    <div class="price me-2 ms-auto">
-                      <span class="me-2" style="font-size: 16px; text-decoration: line-through;">$300</span>
-                      <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
-                      <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">270</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!-- 第2頁（6～10） -->
-            <div class="carousel-item">
-              <div class="d-flex justify-content-center gap-3 flex-wrap">
-                <!-- 卡片6～10 -->
-                <div class="d-flex flex-column position-relative bg-white p-3" style="width: 232px; border-radius: 15px;">
-                  <div class="medal position-absolute top-0 start-0 rounded-circle m-2 text-center"><span class="medal-number">6</span></div>
-                  <img src="https://images.unsplash.com/photo-1503602642458-232111445657" alt="" style="width:200px; height:200px; object-fit:cover; border-top-left-radius: 50px; border-top-right-radius: 50px; border-bottom-left-radius: none; border-bottom-right-radius: none;">
-                  <div class="d-flex flex-column pt-1 px-2">
-                    <span class="text-limit-2" style="font-size: 18px; font-weight: bold;">我是範例我是範例我是範例我是範例我是範例我是範例</span>
-                    <div class="price me-2 ms-auto">
-                      <span class="me-2" style="font-size: 16px; text-decoration: line-through;">$300</span>
-                      <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
-                      <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">270</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="d-flex flex-column position-relative bg-white p-3" style="width: 232px; border-radius: 15px;">
-                  <div class="medal position-absolute top-0 start-0 rounded-circle m-2 text-center"><span class="medal-number">7</span></div>
-                  <img src="https://images.unsplash.com/photo-1503602642458-232111445657" alt="" style="width:200px; height:200px; object-fit:cover; border-top-left-radius: 50px; border-top-right-radius: 50px; border-bottom-left-radius: none; border-bottom-right-radius: none;">
-                  <div class="d-flex flex-column pt-1 px-2">
-                    <span class="text-limit-2" style="font-size: 18px; font-weight: bold;">我是範例我是範例我是範例我是範例我是範例我是範例</span>
-                    <div class="price me-2 ms-auto">
-                      <span class="me-2" style="font-size: 16px; text-decoration: line-through;">$300</span>
-                      <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
-                      <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">270</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="d-flex flex-column position-relative bg-white p-3" style="width: 232px; border-radius: 15px;">
-                  <div class="medal position-absolute top-0 start-0 rounded-circle m-2 text-center"><span class="medal-number">8</span></div>
-                  <img src="https://images.unsplash.com/photo-1503602642458-232111445657" alt="" style="width:200px; height:200px; object-fit:cover; border-top-left-radius: 50px; border-top-right-radius: 50px; border-bottom-left-radius: none; border-bottom-right-radius: none;">
-                  <div class="d-flex flex-column pt-1 px-2">
-                    <span class="text-limit-2" style="font-size: 18px; font-weight: bold;">我是範例我是範例我是範例我是範例我是範例我是範例</span>
-                    <div class="price me-2 ms-auto">
-                      <span class="me-2" style="font-size: 16px; text-decoration: line-through;">$300</span>
-                      <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
-                      <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">270</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="d-flex flex-column position-relative bg-white p-3" style="width: 232px; border-radius: 15px;">
-                  <div class="medal position-absolute top-0 start-0 rounded-circle m-2 text-center"><span class="medal-number">9</span></div>
-                  <img src="https://images.unsplash.com/photo-1503602642458-232111445657" alt="" style="width:200px; height:200px; object-fit:cover; border-top-left-radius: 50px; border-top-right-radius: 50px; border-bottom-left-radius: none; border-bottom-right-radius: none;">
-                  <div class="d-flex flex-column pt-1 px-2">
-                    <span class="text-limit-2" style="font-size: 18px; font-weight: bold;">我是範例我是範例我是範例我是範例我是範例我是範例</span>
-                    <div class="price me-2 ms-auto">
-                      <span class="me-2" style="font-size: 16px; text-decoration: line-through;">$300</span>
-                      <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
-                      <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">270</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="d-flex flex-column position-relative bg-white p-3" style="width: 232px; border-radius: 15px;">
-                  <div class="medal position-absolute top-0 start-0 rounded-circle m-2 text-center"><span class="medal-number">10</span></div>
-                  <img src="https://images.unsplash.com/photo-1503602642458-232111445657" alt="" style="width:200px; height:200px; object-fit:cover; border-top-left-radius: 50px; border-top-right-radius: 50px; border-bottom-left-radius: none; border-bottom-right-radius: none;">
-                  <div class="d-flex flex-column pt-1 px-2">
-                    <span class="text-limit-2" style="font-size: 18px; font-weight: bold;">我是範例我是範例我是範例我是範例我是範例我是範例</span>
-                    <div class="price me-2 ms-auto">
-                      <span class="me-2" style="font-size: 16px; text-decoration: line-through;">$300</span>
-                      <span style="font-size: 16px; color: #FF5449; font-weight: bolder;">$</span>
-                      <span style="font-size: 24px; color: #FF5449; font-weight: bolder;">270</span>
-                    </div>
-                  </div>
-                </div>
+                </RouterLink>
               </div>
             </div>
           </div>
@@ -444,29 +391,33 @@
       </div>
     </div>
 
-
-
-  </main>
 </template>
 
 
 
 <style>
-body {
+  html, body {
+    overflow-x: hidden;
+  }
+
+  body {
     background-color: #FFFFFF;
   }
+
   .custom-carousel {
-    margin-top: 100px;
+    margin-top: -45px;
     height: 650px;
-    width: 1300px;
-    border-radius: 20px;
+    width: 100vw;
   }
 
   .custom-carousel .carousel-inner {
     margin-top: 100px;
     height: 650px;
-    width: 1300px;
-    border-radius: 20px;
+    width: 100vw;
+  }
+
+  .product-card img{
+    filter: brightness(0.88) contrast(1.2);
   }
 
   .displayItem {
@@ -544,6 +495,7 @@ body {
     width: 40px;
     background-color: rgb(248, 213, 56);
     box-shadow: 1px 1px 2px #000000;
+    z-index: 10;
   }
 
   .medal-number{

@@ -2,6 +2,7 @@
 import { RouterView, useRoute } from 'vue-router'
 import { ref, watch } from 'vue'
 import TopBar from './components/TopBar.vue'
+import ShopTopBar from './components/ShopTopBar.vue'
 import BackTotop from './components/BackTotop.vue'
 import FooterBar from './components/FooterBar.vue'
 
@@ -18,6 +19,7 @@ watch(route, (newRoute) => {
 <template>
   <div class="page-wrapper">
     <TopBar :isHome="isHome" />
+    <ShopTopBar/>
     <main class="content">
       <RouterView />
     </main>
