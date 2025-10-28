@@ -87,6 +87,7 @@ import "aos/dist/aos.css"
 import BreadCrumb from "../../components/BreadCrumb.vue";
 
 const mapRef = ref(null)
+const apiKey = import.meta.env.VITE_GOOGLE_MAP_KEY
 
 function initMap() {
   if (!window.google || !mapRef.value) return
@@ -112,7 +113,7 @@ onMounted(() => {
   if (!window.google) {
     const script = document.createElement("script")
     script.src =
-      "https://maps.googleapis.com/maps/api/js?key=AIzaSyDh6af2OLLmmNS8283WHMpjREOc0w9F7x4"
+      `https://maps.googleapis.com/maps/api/js?key=${apiKey}`
     script.async = true
     script.defer = true
     script.onload = initMap
