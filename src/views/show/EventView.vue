@@ -430,7 +430,6 @@ onBeforeUnmount(() => {
 /* 基底 */
 .page {
   color: #4d4d4d;
-  background: #f2f2f2;
 }
 
 .page__container {
