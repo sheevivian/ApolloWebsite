@@ -62,6 +62,61 @@ const router = createRouter({
       // which is lazy-loaded when the route is visited.
       component: () => import('../views/guide/GuideRules.vue'),
     },
+    {
+      path: '/guide/ticket',
+      name: 'guideticket',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/guide/GuideTicket.vue'),
+    },
+    {
+      path: '/guide',
+      name: 'guide',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/guide/GuideView.vue'),
+    },
+    {
+      path: '/show',
+      name: 'show',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/show/ShowView.vue'),
+    },
+    {
+      path: '/star',
+      name: 'star',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/star/StarView.vue'),
+    },
+    {
+      path: '/service',
+      name: 'service',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/service/ServiceView.vue'),
+    },
+    {
+      path: '/star/forecast',
+      name: 'starforecast',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/star/StarForecast.vue'),
+    },
+    {
+      path: '/member',
+      name: 'member',
+      component: () => import('../views/MemberHome.vue'), // 新增這頁
+    },
+    { path: '/login', component: () => import('@/views/LoginView.vue') }
+
   ],
 });
 
