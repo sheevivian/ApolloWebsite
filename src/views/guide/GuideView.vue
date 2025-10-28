@@ -9,9 +9,9 @@
 
     <div class="container text-white mt-2 mb-5">
       <BreadCrumb />
-      <div class="row align-items-center mb-5">
+      <div class="row align-items-center justify-content-between mb-5">
         <!-- 左側文字區（由左滑入） -->
-        <div class="col-lg-7 col-md-12 mb-4 text-line" data-aos="fade-right" data-aos-delay="200">
+        <div class="col-lg-5 col-md-12 mb-4 text-line" data-aos="fade-right" data-aos-delay="200">
           <ul>
             <li><RouterLink to="/guide/about">認識天文館</RouterLink></li>
             <hr>
@@ -22,13 +22,14 @@
             <li><RouterLink to="/guide/transport">來館交通</RouterLink></li>
             <hr>
             <li><RouterLink to="/guide/rules">參觀須知</RouterLink></li>
+            <hr>
           </ul>
         </div>
 
         <!-- 右側圖片區（由右滑入） -->
-        <div class="col-lg-5 col-md-12" data-aos="fade-left" data-aos-delay="300">
+        <div class="col-lg-6 col-md-12" data-aos="fade-left" data-aos-delay="300">
           <img
-            src="https://img.freepik.com/premium-photo/science-museums-planetarium-with-live-astronomy-show-projection_1314467-57662.jpg"
+            src="https://img.freepik.com/free-photo/dreamy-interior-mall_23-2151591370.jpg"
             alt="天文館"
             class="img-fluid rounded-3 shadow"
           />
@@ -40,7 +41,19 @@
 </template>
 
 <script setup>
+import { onMounted } from 'vue'
 import BreadCrumb from "../../components/BreadCrumb.vue";
+import AOS from "aos";
+import "aos/dist/aos.css";
+
+onMounted(() => {
+  AOS.init({
+    duration: 1000,
+    once: false,
+    mirror: true,
+  });
+});
+
 
 </script>
 
@@ -75,17 +88,35 @@ import BreadCrumb from "../../components/BreadCrumb.vue";
   letter-spacing: 20px;
 }
 
+.text-line ul {
+  list-style: disc;
+  list-style-position: inside;
+  padding-left: 0;
+}
+
+.text-line ul li {
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-left: 30px ;
+}
+
 .text-line>ul>li>a {
   text-decoration: none;
   font-size: 20px;
-  color: #AE97C7;
+  color: #ffffff;
+  letter-spacing: 5px;
 }
-
 
  /* hover 顏色變化 */
 .text-line>ul>li>a:hover,
 .text-line>ul>li>a:focus {
-  color: #FFFFFF;
+  color: #b19fbb;
   text-decoration: none;
+}
+
+.text-line ul li::marker {
+  color: #ffffff;
+  font-size: 20px;
 }
 </style>

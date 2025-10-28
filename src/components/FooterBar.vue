@@ -30,6 +30,7 @@
           <a href="#" class="facebook" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="官方Facebook" data-bs-trigger="hover"><i class="fa-brands fa-facebook"></i></a>
           <a href="#" class="instagram" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="官方Instagram" data-bs-trigger="hover"><i class="fa-brands fa-instagram"></i></a>
           <a href="https://lin.ee/hZ1RLB1" target="_blank" class="line" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="官方Line" data-bs-trigger="hover"><i class="fa-brands fa-line"></i></a>
+          <!-- <a href="https://lin.ee/hZ1RLB1" target="_blank" class="mail" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="官方Email" data-bs-trigger="hover"><i class="fa-regular fa-envelope"></i></a> -->
         </div>
       </div>
     </div>
@@ -105,6 +106,10 @@
 
 .line:hover {
   color: #00B900 !important;
+}
+
+.mail:hover {
+  color: #e91818 !important;
 }
 
 </style>
