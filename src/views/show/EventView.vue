@@ -3,19 +3,21 @@ import { ref, reactive, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BreadCrumb from '@/components/BreadCrumb.vue'
 import EventCard from '@/components/EventCard.vue'
-import { listEvents /*, listTags*/ } from '@/api/events'
+
+const API = 'https://localhost:7231/api'
 
 const route = useRoute()
 const router = useRouter()
 
 // ── 資料 ─────────────────────────────
-const specialEvents = ref([]) // 特展
+const specialEvents = ref([])   // 特展
 const permanentEvents = ref([]) // 常設展
-const activities = ref([]) // 活動與節目
+const activities = ref([])      // 活動與節目
 
 // ── UI 狀態 ───────────────────────────────────────
 const loading = ref(false)
 const error = ref(null)
+
 const openTime = ref(false)
 const openTags = ref(false)
 const timeBoxRef = ref(null)
@@ -32,7 +34,7 @@ const query = reactive({
 const tags = ref([])
 const noResult = ref(false)
 
-// ── 工具 ──────────────────────────
+// ── 小工具：日期與 QueryString ─────────────────────
 function fmtLocal(date) {
   const y = date.getFullYear()
   const m = String(date.getMonth() + 1).padStart(2, '0')
@@ -40,7 +42,35 @@ function fmtLocal(date) {
   return `${y}-${m}-${d}`
 }
 
-// ── 載入資料 ───────────────────────────────────────
+function toQuery(obj) {
+  const p = new URLSearchParams()
+  for (const [k, v] of Object.entries(obj)) {
+    if (v === undefined || v === null || v === '') continue
+    if (Array.isArray(v)) p.append(k, v.join(','))
+    else p.append(k, v)
+  }
+  return p.toString()
+}
+
+// ── 小工具：fetch 包裝（參考你組員，但加上錯誤解析/取消請求） ──
+async function getJSON(path, { signal } = {}) {
+  const res = await fetch(`${API}${path}`, {
+    method: 'GET',
+    headers: { 'Accept': 'application/json' },
+    signal
+  })
+  if (!res.ok) {
+    let msg = `HTTP ${res.status}`
+    try {
+      const problem = await res.json()
+      msg = problem?.detail || problem?.title || msg
+    } catch { /* ignore */ }
+    throw new Error(msg)
+  }
+  return res.json()
+}
+
+// ── 後端回傳 -> 前端卡片格式 ──────────────────────────
 const mapToCard = (it) => ({
   no: it?.no ?? it?.No ?? it?.eventNo ?? it?.Event_No,
   title: it?.title ?? it?.Title,
@@ -55,60 +85,45 @@ const mapToCard = (it) => ({
   isFree: it?.fee === '免費' || it?.isFree
 })
 
+// ── 載入資料（直接打 EventsController：GET /api/Events） ─────────
+let abort // 取消前一次請求，避免連點抖動
 async function load() {
   loading.value = true
   error.value = null
   noResult.value = false
+  abort?.abort()
+  abort = new AbortController()
+
+  // 你原本 listEvents 的參數對映：Page, PageSize, Category, Q, From, To, Tag, IncludePast, IncludeFutureRegardlessStatus
+  const common = {
+    Q: (query.keyword ?? '').trim() || undefined,
+    From: query.startDate || undefined,
+    To: query.endDate || undefined,
+    Tag: query.tag || undefined,
+    IncludePast: false,
+    IncludeFutureRegardlessStatus: true, // 你原本 includeFuture: true
+    Sort: 'TimeAsc'
+  }
 
   try {
-    // 載入特展（最多3個）
-    const specialResult = await listEvents({
-      page: 1,
-      pageSize: 3,
-      category: '特展',
-      keyword: (query.keyword ?? '').trim() || undefined,
-      startDate: query.startDate || undefined,
-      endDate: query.endDate || undefined,
-      tag: query.tag || undefined,
-      includePast: false,
-      includeFuture: true
-    })
-    specialEvents.value = (specialResult.items ?? []).map(mapToCard)
+    const [specialResult, permanentResult, activityResult] = await Promise.all([
+      getJSON(`/Events?${toQuery({ ...common, Page: 1, PageSize: 3, Category: '特展' })}`, { signal: abort.signal }),
+      getJSON(`/Events?${toQuery({ ...common, Page: 1, PageSize: 4, Category: '常設展' })}`, { signal: abort.signal }),
+      getJSON(`/Events?${toQuery({ ...common, Page: 1, PageSize: 20, Category: '活動' })}`, { signal: abort.signal })
+    ])
 
-    // 載入常設展（最多4個）
-    const permanentResult = await listEvents({
-      page: 1,
-      pageSize: 4,
-      category: '常設展',
-      keyword: (query.keyword ?? '').trim() || undefined,
-      tag: query.tag || undefined,
-      includePast: false,
-      includeFuture: true
-    })
-    permanentEvents.value = (permanentResult.items ?? []).map(mapToCard)
+    specialEvents.value   = (specialResult?.items ?? []).map(mapToCard)
+    permanentEvents.value = (permanentResult?.items ?? []).map(mapToCard)
+    activities.value      = (activityResult?.items ?? []).map(mapToCard)
 
-    // 載入活動與節目（最多顯示）
-    const activityResult = await listEvents({
-      page: 1,
-      pageSize: 20,
-      category: '活動',
-      keyword: (query.keyword ?? '').trim() || undefined,
-      startDate: query.startDate || undefined,
-      endDate: query.endDate || undefined,
-      tag: query.tag || undefined,
-      includePast: false,
-      includeFuture: true
-    })
-    activities.value = (activityResult.items ?? []).map(mapToCard)
-
-    // 檢查是否無結果
     noResult.value = specialEvents.value.length === 0 &&
                      permanentEvents.value.length === 0 &&
                      activities.value.length === 0
 
   } catch (e) {
+    if (e.name === 'AbortError') return
     console.error('[EventView] load error', e)
-    error.value = e?.response?.data?.message || e.message || '發生未知錯誤'
+    error.value = e?.message || '發生未知錯誤'
     specialEvents.value = []
     permanentEvents.value = []
     activities.value = []
@@ -117,14 +132,13 @@ async function load() {
   }
 }
 
+// ── 標籤（如果你暫時沒有 Controller，就先給空陣列） ─────────────
 async function loadTags() {
   try {
-    if (typeof /* listTags */ undefined === 'function') {
-      const data = await /* listTags() */ Promise.resolve([])
-      tags.value = (data || []).map(t => ({ no: t.no ?? t.No, name: t.name ?? t.Name ?? t }))
-    } else {
-      tags.value = []
-    }
+    // 若未來有 /api/EventTags 或 /api/Events/tags，可在這裡改成：
+    // const data = await getJSON('/EventTags')
+    const data = []
+    tags.value = (data || []).map(t => ({ no: t.no ?? t.No, name: t.name ?? t.Name ?? t }))
   } catch {
     tags.value = []
   }
@@ -200,6 +214,7 @@ function clickOutside(e) {
   if (openTags.value && tagsBoxRef.value && !tagsBoxRef.value.contains(t)) openTags.value = false
 }
 
+// 路由參數改變時，同步本地查詢狀態
 watch(() => route.query, (q) => {
   query.keyword = (q.keyword ?? '').toString()
   query.startDate = (q.startDate ?? '').toString()
@@ -212,8 +227,13 @@ onMounted(() => {
   load()
   loadTags()
 })
-onBeforeUnmount(() => document.removeEventListener('click', clickOutside))
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', clickOutside)
+  abort?.abort()
+})
 </script>
+
 
 <template>
   <div class="page">
