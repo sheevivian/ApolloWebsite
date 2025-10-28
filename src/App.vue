@@ -2,6 +2,7 @@
 import { RouterView, useRoute } from 'vue-router'
 import { ref, watch } from 'vue'
 import TopBar from './components/TopBar.vue'
+import ShopTopBar from './components/ShopTopBar.vue'
 import BackTotop from './components/BackTotop.vue'
 import FooterBar from './components/FooterBar.vue'
 
@@ -9,13 +10,16 @@ const route = useRoute()
 const isHome = ref(route.path === '/')
 
 watch(route, (newRoute) => {
-  isHome.value = newRoute.path === '/'
+  isHome.value = newRoute.path === '/';
 })
+
+
 </script>
 
 <template>
   <div class="page-wrapper">
     <TopBar :isHome="isHome" />
+    <ShopTopBar/>
     <main class="content">
       <RouterView />
     </main>
@@ -30,6 +34,10 @@ watch(route, (newRoute) => {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+html, body {
+  overflow-x: hidden;
 }
 
 /* 避免被 scoped 覆蓋 */
