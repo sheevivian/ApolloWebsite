@@ -34,7 +34,7 @@
           <RouterLink to="/star" class="nav-link">星空探索</RouterLink>
           <ul>
             <li><RouterLink to="/star/knowledge">宇宙新知</RouterLink></li>
-            <li><RouterLink to="/star/forecast">天象預報</RouterLink></li>
+            <li><RouterLink to="/star/forecast">天氣&天象預報</RouterLink></li>
             <li><RouterLink to="/star/staronline">線上觀星</RouterLink></li>
             <li><RouterLink to="/star/starmap">觀星指南</RouterLink></li>
           </ul>
@@ -333,11 +333,11 @@ export default {
     text-align: center;
     border-radius: 15px;
     top: 48px;
-    left: -21px;
+    left: -36px;
     background: white;
     padding: 10px 0;
     list-style: none;
-    min-width: 130px;
+    min-width: 170px;
     display: none;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
   }
