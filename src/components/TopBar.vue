@@ -53,26 +53,39 @@
       </ul>
     </nav>
     <div class="member me-5">
-      <li class="member-item">
-      <RouterLink to="/member" class="member-link text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
-        data-bs-title="會員中心" data-bs-trigger="hover">
-        <i class="fi fi-tr-circle-user" style="width: 30px;height: 30px; display:flex; align-items: center;"></i>
-        <ul>
-            <li><RouterLink to="/member/user">個人資料</RouterLink></li>
-            <li><RouterLink to="/member/vip">會員等級</RouterLink></li>
-            <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
-            <li><RouterLink to="/member/like">收藏</RouterLink></li>
-            <li><RouterLink to="/member/setup">設定</RouterLink></li>
-          </ul>
+  <ul>
+    <li class="member-item" @click="goToLogin">
+      <RouterLink
+        to="/member"
+        class="member-link text-white text-decoration-none fs-3"
+        data-bs-toggle="tooltip"
+        data-bs-placement="bottom"
+        data-bs-title="會員中心"
+        data-bs-trigger="hover"
+      >
+        <i class="fi fi-tr-circle-user" style="width: 30px; height: 30px; display:flex; align-items: center;"></i>
       </RouterLink>
-      </li>
-    </div>
+
+      <!-- 下拉選單 -->
+       <div class="member-menu">
+      <ul class="member-dropdown">
+        <li><RouterLink to="/member/user">個人資料</RouterLink></li>
+        <li><RouterLink to="/member/vip">會員等級</RouterLink></li>
+        <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
+        <li><RouterLink to="/member/like">收藏</RouterLink></li>
+        <li><RouterLink to="/member/setup">設定</RouterLink></li>
+      </ul>
+      </div>
+    </li>
+  </ul>
+</div>
+
   </header>
 </template>
 
 <script>
 /* global bootstrap, $ */
-import { RouterLink, useRoute } from 'vue-router';
+import { RouterLink, useRoute, useRouter  } from 'vue-router';
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 
 export default {
@@ -80,6 +93,17 @@ export default {
   components: { RouterLink },
   setup() {
     const route = useRoute();
+    const router = useRouter();
+
+    // ==================== 點會員圖案跳轉登入頁 ====================
+    const goToLogin = () => {
+      const isLoggedIn = localStorage.getItem('token'); // ← 這裡可以改成你判斷登入的方式
+      if (isLoggedIn) {
+        router.push('/member'); // 已登入 → 進會員中心
+      } else {
+        router.push('/login'); // 未登入 → 進登入頁
+      }
+    };
 
     // ================= 響應式漢堡選單 =================
     const isMobile = ref(window.innerWidth < 1300);
@@ -134,7 +158,7 @@ export default {
       document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
 
       // 下拉選單延遲 + 停留效果（含緩衝區）
-      const navItems = document.querySelectorAll(".nav > ul > li");
+      const navItems = document.querySelectorAll(".nav > ul > li,.member-item");
 
       navItems.forEach((item) => {
         const submenu = item.querySelector("ul");
@@ -179,7 +203,7 @@ export default {
       }
     });
 
-    return { isMobile, menuOpen, toggleMenu, navRef, hamburgerRef };
+    return { isMobile, menuOpen, toggleMenu, navRef, hamburgerRef, goToLogin  };
   }
 }
 </script>
@@ -241,6 +265,62 @@ export default {
     padding: 8px 12px;
     display: block;
   }
+
+
+/* 會員中心的style */
+/* ================= 會員中心下拉選單 ================= */
+.member {
+  position: relative;
+}
+
+.member ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.member-item {
+  position: relative;
+}
+
+/* 預設隱藏 */
+.member-dropdown {
+  position: absolute;
+  top: 48px;
+  right: 0; /* 👈 改成右對齊 */
+  background: white;
+  border-radius: 15px;
+  padding: 10px 0;
+  list-style: none;
+  min-width: 130px;
+  display: none;
+  text-align: center;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  z-index: 1000;
+}
+
+/* 滑過 icon 顯示下拉 */
+.member-item:hover > .member-dropdown {
+  display: block;
+}
+
+/* 子項目樣式 */
+.member-dropdown li a {
+  display: inline-block;
+  color: black;
+  border-bottom: 1px solid rgba(184, 180, 180, 0.904);
+  width: 80%;
+  text-decoration: none;
+  padding: 8px 0;
+}
+
+.member-dropdown li a:hover {
+  color: #733DB1;
+}
+
+.member-dropdown li:last-child a {
+  border-bottom: none;
+}
 
   .member {
     flex-shrink: 0;

@@ -110,6 +110,8 @@ const router = createRouter({
       name: 'member',
       component: () => import('../views/MemberHome.vue'), // 新增這頁
     },
+    { path: '/login', component: () => import('@/views/LoginView.vue') }
+
   ],
 })
 
