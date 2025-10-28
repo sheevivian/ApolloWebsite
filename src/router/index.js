@@ -108,9 +108,9 @@ const router = createRouter({
     {
       path: '/member',
       name: 'member',
-      component: () => import('../views/MemberHome.vue'), // 新增這頁
+      component: () => import('../views/Member/MemberHome.vue'), // 新增這頁
     },
-    { path: '/login', component: () => import('@/views/LoginView.vue') }
+    { path: '/login', component: () => import('@/views/Member/LoginView.vue') }
 
   ],
 })
