@@ -31,7 +31,7 @@
 
       <div class="row align-items-center py-5 justify-content-between">
         <!-- 左側文字區（由左滑入） -->
-        <div class="col-lg-6 col-md-12 mb-4" data-aos="fade-right" data-aos-delay="300">
+        <div class="col-lg-6 col-md-12" data-aos="fade-right" data-aos-delay="300">
           <img
             src="../../../public/img/Museum.jpg"
             alt="天文館"
@@ -42,18 +42,18 @@
         <!-- 右側圖片區（由右滑入） -->
         <div class="col-lg-6 col-md-12" data-aos="fade-left" data-aos-delay="200">
           <hr>
-          <p>阿波羅天文館成立於2025年，是一座結合科普教育、科研推廣與觀星體驗的現代化天文館。我們相信，每個人都可以仰望星空、探索宇宙的奧秘，從孩子到成人，都能在這裡找到屬於自己的天文樂趣。館名「阿波羅」象徵太陽與光明，也承載著人類對探索未知宇宙的無限熱情。</p>
-          <p>我們致力於讓天文不只是專家的領域，而是每個人都能參與的探索旅程。無論是家庭帶著孩子來參觀，還是學生來進行科普學習，阿波羅天文館都提供適合各年齡層的教育資源與互動活動，讓天文知識貼近生活、深入人心。</p>
+          <p style="line-height: 2;">阿波羅天文館成立於2025年，是一座結合科普教育、科研推廣與觀星體驗的現代化天文館。我們相信，每個人都可以仰望星空、探索宇宙的奧秘，從孩子到成人，都能在這裡找到屬於自己的天文樂趣。館名「阿波羅」象徵太陽與光明，也承載著人類對探索未知宇宙的無限熱情。</p>
+          <p style="line-height: 2;">我們致力於讓天文不只是專家的領域，而是每個人都能參與的探索旅程。無論是家庭帶著孩子來參觀，還是學生來進行科普學習，阿波羅天文館都提供適合各年齡層的教育資源與互動活動，讓天文知識貼近生活、深入人心。</p>
           <hr>
         </div>
       </div>
 
-      <div class="row align-items-center pt-5 justify-content-between">
+      <div class="row align-items-center pt-5 justify-content-between mb-4">
         <!-- 左側文字區（由左滑入） -->
-        <div class="col-lg-6 col-md-12 mb-4" data-aos="fade-right" data-aos-delay="300">
+        <div class="col-lg-6 col-md-12" data-aos="fade-right" data-aos-delay="300">
           <hr>
           <h4 style="color: #AE97C7;"><strong>我們的使命與理念：</strong></h4>
-          <ol>
+          <ol style="line-height: 1.5;">
             <li><strong>普及天文教育</strong><br><p>透過互動式展覽、數位模擬、專題講座與工作坊，讓天文知識深入每位訪客的日常生活。</p></li>
             <li><strong>啟發探索與創新思維</strong><br><p>鼓勵訪客以觀察、提問與實驗的方式探索宇宙，從星空到天文科技，培養科學素養與探索精神。</p></li>
             <li><strong>推動科研與國際交流</strong><br><p>與國內外大學、研究機構合作，進行天文觀測、天體模擬研究，並將研究成果以科普形式分享給大眾。</p></li>
