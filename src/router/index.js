@@ -105,6 +105,13 @@ const router = createRouter({
       // which is lazy-loaded when the route is visited.
       component: () => import('../views/star/StarForecast.vue'),
     },
+    {
+      path: '/member',
+      name: 'member',
+      component: () => import('../views/MemberHome.vue'), // 新增這頁
+    },
+    { path: '/login', component: () => import('@/views/LoginView.vue') }
+
   ],
 })
 
