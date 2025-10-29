@@ -5,6 +5,9 @@
       <h2>會員中心首頁</h2>
       <p>這裡是會員資訊內容。</p>
     </div>
+  </div>8
+  <div class="container">
+    
   </div>
 </template>
 

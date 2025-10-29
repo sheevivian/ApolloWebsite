@@ -74,6 +74,7 @@
         <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
         <li><RouterLink to="/member/like">收藏</RouterLink></li>
         <li><RouterLink to="/member/setup">設定</RouterLink></li>
+         <li><a href="#" @click.prevent="logout">登出</a></li>
       </ul>
       </div>
     </li>
@@ -104,6 +105,12 @@ export default {
         router.push('/login'); // 未登入 → 進登入頁
       }
     };
+
+    const logout = () => {
+      localStorage.removeItem('token') // 清除登入資訊
+      alert('已登出')
+      router.push('/login') // 回登入頁
+    }
 
     // ================= 響應式漢堡選單 =================
     const isMobile = ref(window.innerWidth < 1300);
@@ -203,7 +210,7 @@ export default {
       }
     });
 
-    return { isMobile, menuOpen, toggleMenu, navRef, hamburgerRef, goToLogin  };
+    return { isMobile, menuOpen, toggleMenu, navRef, hamburgerRef, goToLogin , logout  };
   }
 }
 </script>
