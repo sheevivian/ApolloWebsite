@@ -16,6 +16,11 @@
 
 <script setup>
 import BreadCrumb from "../components/BreadCrumb.vue";
+import { onMounted } from "vue";
+
+onMounted(()=>{
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+})
 
 </script>
 

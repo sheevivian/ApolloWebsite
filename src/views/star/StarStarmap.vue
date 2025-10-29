@@ -41,7 +41,6 @@
             <!-- flex-column 讓內容上下排列 -->
             <div class="card-body d-flex flex-column">
                 <p class="card-title fw-bold text-truncate-1 ">{{item.name}}</p>
-
                 <!-- 限制描述文字只顯示兩行 -->
                 <span class="card-text text-truncate-2 mb-2 ">
                     {{ item.desc }}
@@ -139,6 +138,7 @@ function goDetail(id) {
 }
 
 onMounted (()=>{
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   AOS.init({
     duration: 1000, // 動畫持續時間
     once: false     // 滾動一次就停留動畫
@@ -254,7 +254,7 @@ onMounted (()=>{
 .cardDetail {
     border: none;
     border-radius: 1rem;
-    background: #2e2e2e; /* 深色卡片 */
+    background: #6b6b6b52; /* 深色卡片 */
     box-shadow: 0 4px 12px rgba(0,0,0,0.6); /* 卡片陰影 */
     transition: transform 0.3s ease, box-shadow 0.3s ease;
     display: flex;

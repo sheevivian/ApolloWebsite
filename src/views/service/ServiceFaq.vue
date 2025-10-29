@@ -204,6 +204,7 @@ async function fetchFaqs(page) {
 }
 
 onMounted(() => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   fetchFaqs(currentPage.value);
 
   $(document).on('show.bs.collapse', '.accordion-collapse', function () {

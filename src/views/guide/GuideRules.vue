@@ -151,6 +151,7 @@ import "aos/dist/aos.css";
 import BreadCrumb from "../../components/BreadCrumb.vue";
 
 onMounted(() => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   AOS.init({
     duration: 800,
     once: false,

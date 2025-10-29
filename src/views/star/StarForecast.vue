@@ -136,6 +136,7 @@ const currentDate = computed(() => dayjs().format('YYYY年MM月DD日'))
 // 初始取得使用者位置
 // ---------------------
 onMounted(() => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   AOS.init({
     duration: 1000,
     once: true,
