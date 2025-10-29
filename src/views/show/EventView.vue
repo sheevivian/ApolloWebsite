@@ -21,7 +21,7 @@ const timeBoxRef = ref(null);
 const tagsBoxRef = ref(null);
 // ── 搜尋／篩選 ─────────────────────────
 const query = reactive({
-  keyword: (route.query.keyword ?? "").toString(),
+  title: (route.query.title ?? "").toString(),
   startDate: (route.query.startDate ?? "").toString(),
   endDate: (route.query.endDate ?? "").toString(),
   tag: (route.query.tag ?? "").toString(),
@@ -32,10 +32,9 @@ const noResult = ref(false);
 const searchInput = ref(query.keyword);
 
 function clearKeyword() {
-  query.keyword = "";
+  query.title = "";
   searchInput.value = "";
   syncQueryToUrl();
-  load();
 }
 
 
@@ -127,7 +126,7 @@ async function load() {
   abort?.abort();
   abort = new AbortController();
   const common = {
-    Title: (query.keyword ?? "").trim() || undefined,
+    title: (query.title ?? "").trim() || undefined,
     From: query.startDate || undefined,
     To: query.endDate || undefined,
     Tag: query.tag || undefined,
@@ -191,9 +190,10 @@ async function loadTags() {
 
 // 同步網址
 function syncQueryToUrl() {
-  router.replace({
+  router.push({
+    path: '/show/EventSearchView.vue',
     query: {
-      Title: query.keyword || undefined,
+      title: query.title || undefined,
       startDate: query.startDate || undefined,
       endDate: query.endDate || undefined,
       tag: query.tag || undefined,
@@ -203,9 +203,8 @@ function syncQueryToUrl() {
 
 // 互動邏輯
 function onSearch() {
-  query.keyword = searchInput.value.trim();
+  query.title = searchInput.value.trim();
   syncQueryToUrl();
-  load();
 }
 
 function setDay(dayOffset) {
@@ -225,7 +224,6 @@ function clearDate() {
   query.endDate = "";
   openTime.value = false;
   syncQueryToUrl();
-  load();
 }
 
 function onSelectTag(t) {
@@ -239,17 +237,15 @@ function clearTag() {
   query.tag = "";
   openTags.value = false;
   syncQueryToUrl();
-  load();
 }
 
 function removeAllFilters() {
-  query.keyword = "";
+  query.title = "";
   searchInput.value = "";
   query.startDate = "";
   query.endDate = "";
   query.tag = "";
   syncQueryToUrl();
-  load();
 }
 
 function toggleTime() {
@@ -272,7 +268,7 @@ function clickOutside(e) {
 watch(
   () => route.query,
   (q) => {
-    query.keyword = (q.title ?? "").toString();
+    query.title = (q.title ?? "").toString();
     searchInput.value = query.keyword;
     query.startDate = (q.startDate ?? "").toString();
     query.endDate = (q.endDate ?? "").toString();
@@ -280,7 +276,9 @@ watch(
   }
 );
 
+//重載入跳回最上面
 onMounted(() => {
+  window.scrollTo({top: 0, behavior:"smooth"});
   document.addEventListener("click", clickOutside);
   load();
   loadTags();
@@ -369,7 +367,7 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
           <p class="searchPanel__title">搜尋條件:</p>
           <ul class="searchPanel__list">
             <li v-if="query.keyword" @click="clearKeyword"> <i class="icon-close">✕</i>
-              <p>關鍵字: {{ query.keyword }}</p>
+              <p>關鍵字: {{ query.title }}</p>
             </li>
             <li v-if="query.startDate" @click="clearDate">
               <i class="icon-close">✕</i>
@@ -1348,7 +1346,6 @@ screen and (-ms-high-contrast: active) {
   to {
     transform: rotate(360deg);
   }
-
 }
 
 .m-filter__search {

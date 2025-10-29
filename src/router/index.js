@@ -83,6 +83,11 @@ const router = createRouter({
       name: 'event',
       component: () => import('../views/show/EventView.vue'),
     },
+    {// 活動搜尋結果
+      path: '/show/EventSearchView',
+      name: 'EventSearch',
+      component: () => import('../views/show/EventSearchView.vue'),
+    },
     {// 回顧活動總覽
       path: '/events/past',
       name: 'events-past',
