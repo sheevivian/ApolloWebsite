@@ -11,6 +11,10 @@
           登入
         </button>
       </form>
+      <p class="mt-3">
+  還沒有帳號嗎？
+  <RouterLink to="/register" class="register-link">立即註冊</RouterLink>
+</p>
     </div>
   </div>
 </template>
@@ -97,6 +101,16 @@ const login = async () => {
 
 .login-btn:hover {
   background: #5c2f8f;
+}
+
+.register-link {
+  color: #733DB1;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.register-link:hover {
+  text-decoration: underline;
 }
 
 .divider {
