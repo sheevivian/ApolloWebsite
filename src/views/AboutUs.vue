@@ -47,7 +47,7 @@ export default {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(107, 105, 105, 0.5); /* 半透明遮罩 */
+  background: rgba(107, 105, 105, 0.151); /* 半透明遮罩 */
   display: flex;
   justify-content: center;
   align-items: center;
