@@ -10,6 +10,32 @@
     <div class="container text-white mt-2 mb-5">
       <BreadCrumb />
 
+      <!-- 搜尋 -->
+      <div class="search-box mb-0">
+        <input
+          id="faqSearchInput"
+          type="text"
+          placeholder=""
+          v-model="query"
+          @input="onInput"
+        />
+        <label for="faqSearchInput">請輸入關鍵字</label>
+        <button class="btnSearch" @click="search">搜尋</button>
+      </div>
+
+      <!-- 標籤篩選 -->
+      <div class="category-tags mt-3">
+        <button
+          v-for="cat in categories"
+          :key="cat.categoryNo"
+          class="btnCategory"
+          :class="{ active: selectedCategory === cat.categoryNo }"
+          @click="filterByCategory(cat.categoryNo)"
+        >
+          {{ cat.name }}
+        </button>
+      </div>
+
       <!-- FAQ Accordion -->
       <div class="accordion mt-4" id="faqAccordion">
         <div
@@ -26,12 +52,11 @@
               aria-expanded="false"
               :aria-controls="'collapse' + index"
             >
-              <div class="d-flex justify-content-between align-items-center w-100 text-white">
-                <div>
-                  <strong class="me-3">Q{{ index + 1 }}.</strong>
-                  <span class="fw-bold fs-6">{{ item.question }}</span>
+              <div class="d-flex justify-content-between align-items-center w-100">
+                <div class="ms-4">
+                  <span class="me-3 text-white">Q{{ index + 1 }}.</span>
+                  <span class="text-white" style="font-size: 18px;">{{ item.question }}</span>
                 </div>
-
                 <span
                   class="badge rounded-pill me-3 custom-badge"
                   :class="getCategoryClass(item.categoryNo)"
@@ -47,48 +72,39 @@
             class="accordion-collapse collapse"
             data-bs-parent="#faqAccordion"
           >
-            <div class="accordion-body text-white">
-              <span class="fw-bold pe-2">A:</span>
-              <span v-html="item.answer"></span>
+            <div class="accordion-body">
+              <span class="pe-2" style="color: #EEDBFF; font-size: 18px;">A:</span>
+              <span v-html="item.answer" style="color: #EEDBFF; font-size: 18px;"></span>
 
-              <div class="text-end mt-2">
+              <div class="text-end mt-2 text-white">
                 更新日期：{{ formatDate(item.updateDate) }}
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 分頁按鈕 -->
-        <nav v-if="faqs.totalPages > 1" class="mt-4">
-          <ul class="pagination justify-content-center">
-            <li class="page-item" :class="{ disabled: currentPage === 1 }">
-              <button class="page-link" @click="changePage(currentPage - 1)">上一頁</button>
-            </li>
-
-            <li
-              class="page-item"
-              v-for="page in faqs.totalPages"
-              :key="page"
-              :class="{ active: currentPage === page }"
-            >
-              <button class="page-link" @click="changePage(page)">{{ page }}</button>
-            </li>
-
-            <li class="page-item" :class="{ disabled: currentPage === faqs.totalPages }">
-              <button class="page-link" @click="changePage(currentPage + 1)">下一頁</button>
-            </li>
-          </ul>
-        </nav>
+        <PaginationPart
+          :currentPage="currentPage"
+          :totalPages="faqs.totalPages"
+          @changePage="changePage"
+        />
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
+/* global $ */
 import BreadCrumb from "../../components/BreadCrumb.vue";
 import { onMounted, ref } from "vue";
+import PaginationPart from "../../components/PaginationPart.vue"
 
 const baseFaqsUrl = "https://localhost:7231/api/Faqs";
+const selectedCategory = ref(""); // 當前選中的標籤
+const currentPage = ref(1);
+const query = ref(""); // 🔍 搜尋關鍵字
+let debounceTimer = null;    // 防抖計時器
+
 const faqs = ref({
   page: 1,
   pageSize: 20,
@@ -97,28 +113,43 @@ const faqs = ref({
   items: []
 });
 
-const currentPage = ref(1);
+const categories = ref([
+  { categoryNo: 1, name: "帳號 / 會員相關" },
+  { categoryNo: 2, name: "商品 / 服務資訊" },
+  { categoryNo: 3, name: "訂單 / 購買流程" },
+  { categoryNo: 4, name: "付款 / 金流相關" },
+  { categoryNo: 5, name: "配送 / 物流相關" },
+  { categoryNo: 6, name: "退換貨 / 售後服務" },
+  { categoryNo: 7, name: "優惠 / 活動" },
+  { categoryNo: 8, name: "聯絡 / 其他" }
+]);
 
-onMounted(() => {
-  fetchFaqs(currentPage.value);
-});
-
-async function fetchFaqs(page) {
-  try {
-    const res = await fetch(`${baseFaqsUrl}?page=${page}&pageSize=20`);
-    if (!res.ok) {
-      alert("API取得失敗");
-      faqs.value.items = [];
-      return;
-    }
-    const data = await res.json();
-    faqs.value = data;
-    currentPage.value = data.page;
-  } catch (error) {
-    console.error(error);
+//標籤篩選
+function filterByCategory(categoryNo) {
+  if (selectedCategory.value === categoryNo) {
+    selectedCategory.value = null; // 再點一次取消篩選
+  } else {
+    selectedCategory.value = categoryNo;
   }
+  clearTimeout(debounceTimer);
+  fetchFaqs(1);
 }
 
+//防止輸入時每個字都呼叫 API
+function onInput() {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => {
+    fetchFaqs(1); // 防抖後呼叫 API，從第1頁開始
+  }, 500); // 500ms 延遲，可調整
+}
+
+// 搜尋按鈕 / Enter 呼叫
+function search() {
+  clearTimeout(debounceTimer);
+  fetchFaqs(1); // 搜尋時從第1頁開始
+}
+
+//分頁切換
 function changePage(page) {
   if (page < 1 || page > faqs.value.totalPages) return;
   fetchFaqs(page);
@@ -134,59 +165,91 @@ function formatDate(dateStr) {
 function getCategoryClass(categoryNo) {
   switch (categoryNo) {
     case 1:
-      return "bg-account text-body-secondary";
+      return "bg-account";
     case 2:
-      return "bg-product text-body-secondary";
+      return "bg-product";
     case 3:
-      return "bg-order text-body-secondary";
+      return "bg-order";
     case 4:
-      return "bg-money text-body-secondary";
+      return "bg-money";
     case 5:
-      return "bg-delivery text-body-secondary";
+      return "bg-delivery";
     case 6:
-      return "bg-service text-body-secondary";
+      return "bg-service";
     case 7:
-      return "bg-event text-body-secondary";
+      return "bg-event ";
     case 8:
-      return "bg-other text-body-secondary";
+      return "bg-other";
     default:
-      return "bg-secondary text-body-secondary";
+      return "bg-secondary";
   }
 }
 
+//呼叫API
+async function fetchFaqs(page) {
+  try {
+    const keywordParam = encodeURIComponent(query.value.trim());
+    const categoryParam = selectedCategory.value ? `&categoryNo=${selectedCategory.value}` : "";
+    const res = await fetch(`${baseFaqsUrl}?page=${page}&pageSize=20&keyword=${keywordParam}${categoryParam}`);
+    if (!res.ok) {
+      alert("API取得失敗");
+      faqs.value.items = [];
+      return;
+    }
+    const data = await res.json();
+    faqs.value = data;
+    currentPage.value = data.page;
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+onMounted(() => {
+  fetchFaqs(currentPage.value);
+
+  $(document).on('show.bs.collapse', '.accordion-collapse', function () {
+      $(this).closest('.accordion-item').addClass('show-left-line');
+      $(this).siblings('.accordion-header').addClass('active');
+  });
+
+  $(document).on('hide.bs.collapse', '.accordion-collapse', function () {
+      $(this).closest('.accordion-item').removeClass('show-left-line');
+      $(this).siblings('.accordion-header').removeClass('active');
+  });
+});
 </script>
 
 <style>
 .bg-account {
-    background-color: #FFAB91 !important
+    background-color: rgb(163, 66, 24) !important
 }
 
 .bg-product {
-    background-color: #B0BEC5 !important
+    background-color: rgb(43, 122, 139) !important
 }
 
 .bg-order {
-    background-color: #C5E1A5 !important
+    background-color: rgb(88, 126, 73) !important
 }
 
 .bg-money {
-    background-color: #FFE082 !important
+    background-color: #bb7a01 !important
 }
 
 .bg-delivery {
-    background-color: #EDE7F6 !important
+    background-color: rgb(116, 65, 139) !important
 }
 
 .bg-service {
-    background-color: #FFCC80 !important
+    background-color: rgb(151, 35, 83) !important
 }
 
 .bg-event {
-    background-color: #E0F7FA !important
+    background-color: rgb(65, 72, 139) !important
 }
 
 .bg-other {
-    background-color: #90CAF9 !important
+    background-color: rgb(197, 60, 60) !important
 }
 </style>
 
@@ -240,12 +303,12 @@ function getCategoryClass(categoryNo) {
     background-color: transparent; /* 背景透明 */
     border: none; /* 去掉外框線 */
     box-shadow: none; /* 去掉陰影 */
-    border-bottom: 1px solid #dee2e6; /* 每列下方分隔線 */
+    border-bottom: 1px solid #7D7483; /* 每列下方分隔線 */
 }
 
-/* 最後一列不要線（可選） */
-.accordion .accordion-item:last-child {
-    border-bottom: none;
+/* 最後一個 accordion-item */
+.accordion .accordion-item:last-of-type {
+  border-bottom: none !important;
 }
 
 /* Accordion 按鈕透明 */
@@ -265,19 +328,15 @@ function getCategoryClass(categoryNo) {
 /* Accordion body 背景透明 */
 .accordion .accordion-body {
     background-color: transparent;
-    padding: 1rem 6rem; /* 可依需求調整 */
+    padding: 1rem 4rem; /* 可依需求調整 */
 }
 
 .accordion-header:hover {
-    background-color: #FCF6E0 !important;
-}
-
-.accordion-header.actived {
-    background-color: #FCF6E0;
+    background-color: #ebd1f731 !important;
 }
 
 .accordion-header.active {
-    background-color: #FCF6E0;
+    background-color: #ebd1f731 !important;
 }
 
 /* accordion 項目展開時，整個 header + body 左側顯示線 */
@@ -287,5 +346,105 @@ function getCategoryClass(categoryNo) {
 
 .form-check:hover{
     background-color: #EAECF4;
+}
+
+/* 改箭頭顏色 */
+.accordion-button::after {
+  filter: brightness(0) invert(1); /* 改成白色箭頭 */
+}
+
+.accordion-button:not(.collapsed)::after {
+  filter: brightness(0) invert(1); /* 展開時仍維持白色箭頭 */
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.search-box{
+  position: relative;
+  flex: 1;
+}
+
+.search-box input {
+  width: 100%;
+  border: none;
+  border-bottom: 2px solid #ccc;
+  background: transparent;
+  padding: 12px 0 6px;
+  color: #fff;
+  font-size: 18px;
+  transition: all 0.3s ease;
+}
+
+.search-box input:focus {
+  border-color: #b294ff;
+  outline: none;
+}
+
+/* 標籤 */
+.search-box label {
+  position: absolute;
+  left: 0;
+  top: 12px;
+  color: #aaa;
+  font-size: 18px;
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+
+/* 聚焦或有值時，標籤上移縮小 */
+.search-box input:focus + label,
+.search-box input:not(:placeholder-shown) + label {
+  top: -10px;
+  font-size: 14px;
+  color: #b294ff;
+}
+
+/* 搜尋按鈕 */
+.btnSearch {
+  width: 120px;
+  background-color: #b294ff00;
+  border:#b294ff solid 2px;
+  color: #fff;
+  font-size: 16px;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btnSearch:hover {
+  background-color: rgba(157, 122, 255, 0.397);
+}
+
+.category-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btnCategory {
+  background-color: #ffa6001c;
+  border: 2px solid #ffa500;
+  color: #fff;
+  padding: 4px 22px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: 0.3s;
+  font-size: 14px;
+}
+
+.btnCategory:hover {
+  background-color: #ffa60059
+}
+
+.btnCategory.active {
+  background-color: #ffa500;
+  color: #000;
 }
 </style>

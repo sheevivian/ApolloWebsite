@@ -87,7 +87,7 @@ import "aos/dist/aos.css"
 import BreadCrumb from "../../components/BreadCrumb.vue";
 
 const mapRef = ref(null)
-const apiKey = import.meta.env.VITE_GOOGLE_MAP_KEY
+const apiKey = import.meta.env.VITE_GOOGLE_KEY
 
 function initMap() {
   if (!window.google || !mapRef.value) return

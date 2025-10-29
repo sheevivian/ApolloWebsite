@@ -1,5 +1,5 @@
 <template>
-  <header class="topbar" id="shopping">
+  <header class="shopTopbar" id="shopping">
     <RouterLink to="/shop" class="title-link">
       <h3 class="m-0 train mx-5">APOLLO<i class="fi fi-ts-gift mx-1"></i>SHOP</h3>
     </RouterLink>
@@ -62,7 +62,7 @@ import { RouterLink, useRoute } from 'vue-router';
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 
 export default {
-  name: 'TopBar',
+  name: 'shopTopbar',
   components: { RouterLink },
   setup() {
     const route = useRoute();
@@ -93,15 +93,15 @@ export default {
       }
     };
 
-    // ================= 滾動控制 topbar 顏色 =================
+    // ================= 滾動控制 shopTopbar 顏色 =================
     const handleScroll = () => {
       if (route.path === '/shop') {
-          $(".topbar").addClass("display");
-          $(".topbar").addClass("fixed");
+          $(".shopTopbar").addClass("display");
+          $(".shopTopbar").addClass("fixed");
       }
       else{
-        $(".topbar").removeClass("display");
-        $(".topbar").removeClass("fixed");
+        $(".shopTopbar").removeClass("display");
+        $(".shopTopbar").removeClass("fixed");
       }
     };
 
@@ -111,7 +111,7 @@ export default {
       window.addEventListener('resize', handleResize);
 
       // 監聽滾動事件
-      $(window).on("scroll.topbar", handleScroll);
+      $(window).on("scroll.shopTopbar", handleScroll);
       handleScroll();
 
       // 啟用 Bootstrap tooltip
@@ -158,7 +158,7 @@ export default {
     });
 
     onBeforeUnmount(() => {
-      $(window).off("scroll.topbar");
+      $(window).off("scroll.shopTopbar");
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('click', handleClickOutside);
     });
@@ -178,8 +178,8 @@ export default {
 
 
 <style scoped>
-/* ================= Topbar ================= */
-  .topbar {
+/* ================= shopTopbar ================= */
+  .shopTopbar {
     position: absolute;
     top: 0;
     left: 0;
@@ -195,19 +195,19 @@ export default {
     display: none;
   }
 
-  .topbar.fixed {
+  .shopTopbar.fixed {
     position: fixed;
     background: #733DB1;
     color: white;
     opacity: 1;
   }
 
-  .topbar.display {
+  .shopTopbar.display {
     display: flex;
 
   }
 
-  .topbar h4 {
+  .shopTopbar h4 {
     flex-shrink: 0;
     /* 左邊 LOGO 不會被壓縮 */
   }
@@ -399,7 +399,7 @@ export default {
     }
   }
 
-    /* ============ TopbarShop ============ */
+    /* ============ shopTopbarShop ============ */
     /* ============ SearchBar ============= */
     .search-group{
       height: 30px;
