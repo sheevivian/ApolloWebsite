@@ -133,7 +133,7 @@ export default {
 
     // ================= 滾動控制 topbar 顏色 =================
     const handleScroll = () => {
-      if (route.path === '/shop') {
+      if (route.path.includes('/shop')) {
           $(".topbar").addClass("remove");
       } else {
         $(".topbar").removeClass("remove");
