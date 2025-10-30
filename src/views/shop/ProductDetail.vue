@@ -55,14 +55,14 @@
       if (!res.ok) throw new Error("找不到商品");
       product.value = await res.json();
 
-      // 初始化數量
-      quantity.value = product.value.stock > 0 ? 1 : 0;
-    } catch (err) {
-      error.value = err.message;
-    } finally {
-      loading.value = false;
-    }
-  });
+    // 初始化數量
+    quantity.value = product.value.stock > 0 ? 1 : 0;
+      } catch (err) {
+        error.value = err.message;
+      } finally {
+        loading.value = false;
+      }
+    });
 
   // 計算按鈕狀態
   const canIncrease = computed(() => product.value && quantity.value < product.value.stock);
@@ -138,12 +138,12 @@
                         </div>
                     </div> -->
                     <!-- 左右箭頭 -->
-                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators"
+                    <button v-if="product.imageUrls && product.imageUrls.length > 1" class="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators"
                         data-bs-slide="prev">
                         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
                         <span class="visually-hidden">Previous</span>
                     </button>
-                    <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators"
+                    <button v-if="product.imageUrls && product.imageUrls.length > 1" class="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators"
                         data-bs-slide="next">
                         <span class="carousel-control-next-icon" aria-hidden="true"></span>
                         <span class="visually-hidden">Next</span>

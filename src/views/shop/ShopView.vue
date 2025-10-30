@@ -114,7 +114,7 @@
             <div class="product-card d-flex flex-column position-relative">
               <img :src="product.imageUrl" alt="" style="width: 200px; height: 200px; object-fit: cover; border-radius: 15px;">
               <template v-if="product.salePrice">
-                <div class="rounded-start" style="position:absolute; top: 18px; right: 0px; padding-left: 5px; padding-right: 3px; background-color: #FF5449; box-shadow: -3px 3px 3px rgba(148, 143, 148, 0.5); font-weight: bold; ">
+                <div class="rounded-start" style="position:absolute; top: 18px; right: 0px; padding-left: 8px; padding-right: 5px; background-color: #FF5449; box-shadow: -3px 3px 3px rgba(148, 143, 148, 0.5); font-weight: bold; ">
                   <span style="font-size: 20px; color: #FFFFFF;">{{ Math.round(product.salePrice / product.originalPrice * 100) }}</span>
                   <span style="color: #FFDAD6;">折</span>
                 </div>
@@ -166,7 +166,7 @@
                     <!-- 商品圖片 -->
                     <img :src="product.imageUrl" alt="" style="width:200px; height:200px; object-fit:cover; border-top-left-radius: 50px; border-top-right-radius: 50px;"/>
                     <template v-if="product.salePrice">
-                      <div class="rounded-start" style="position:absolute; top: 18px; right: 0px; padding-left: 5px; padding-right: 3px; background-color: #FF5449; box-shadow: -3px 3px 3px rgba(148, 143, 148, 0.5); font-weight: bold; ">
+                      <div class="rounded-start" style="position:absolute; top: 18px; right: 0px; padding-left: 8px; padding-right: 5px; background-color: #FF5449; box-shadow: -3px 3px 3px rgba(148, 143, 148, 0.5); font-weight: bold; ">
                         <span style="font-size: 20px; color: #FFFFFF;">{{ Math.round(product.salePrice / product.originalPrice * 100) }}</span>
                         <span style="color: #FFDAD6;">折</span>
                       </div>
