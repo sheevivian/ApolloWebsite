@@ -9,9 +9,9 @@ const route = useRoute();
 const router = useRouter();
 
 // ── 資料 ─────────────────────────────
-const specialEvents = ref([]);// 推薦活動
-const activities = ref([]);// 當期活動
-const permanentEvents = ref([]);// 回顧活動
+const specialEvents = ref([]);
+const activities = ref([]);
+const permanentEvents = ref([]);
 // ── UI 狀態 ────────────────────────────
 const loading = ref(false);
 const error = ref(null);
@@ -19,9 +19,8 @@ const openTime = ref(false);
 const openTags = ref(false);
 const timeBoxRef = ref(null);
 const tagsBoxRef = ref(null);
-// ── 搜尋／篩選 ─────────────────────────
+// ── 篩選 ─────────────────────────
 const query = reactive({
-  title: (route.query.title ?? "").toString(),
   startDate: (route.query.startDate ?? "").toString(),
   endDate: (route.query.endDate ?? "").toString(),
   tag: (route.query.tag ?? "").toString(),
@@ -29,14 +28,6 @@ const query = reactive({
 
 const tags = ref([]);
 const noResult = ref(false);
-const searchInput = ref(query.keyword);
-
-function clearKeyword() {
-  query.title = "";
-  searchInput.value = "";
-  syncQueryToUrl();
-}
-
 
 // ── 小工具：日期與 QueryString ─────────────────────
 function fmtLocal(date) {
@@ -62,14 +53,11 @@ function getDayOfWeek(dayIndex) {
 
 function formatSpecialEventTime(dateString) {
   if (!dateString) return '';
-
   const date = new Date(dateString);
-
   if (isNaN(date.getTime())) {
     console.warn(`[formatSpecialEventTime] 無效的日期字串: ${dateString}`);
-    return dateString; // 無法解析時返回原始字串
+    return dateString;
   }
-
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
@@ -78,11 +66,9 @@ function formatSpecialEventTime(dateString) {
   const h = String(date.getHours()).padStart(2, "0");
   const min = String(date.getMinutes()).padStart(2, "0");
   const timePart = `${h}:${min}`;
-
   return `${datePart} ${dayOfWeekPart} ${timePart}`;
 }
 
-// fetch JSON 小工具
 async function getJSON(path, { signal } = {}) {
   const res = await fetch(`${API}${path}`, {
     method: "GET",
@@ -95,13 +81,12 @@ async function getJSON(path, { signal } = {}) {
     try {
       const problem = await res.json();
       msg = problem?.detail || problem?.title || msg;
-    } catch {/* ignore */}
+    } catch {/* ignore */ }
     throw new Error(msg);
   }
   return res.json();
 }
 
-// ── 後端回傳 -> 前端卡片格式 ──────────────────────────
 const mapToCard = (it) => ({
   no: it?.no ?? it?.No ?? it?.eventNo ?? it?.Event_No,
   title: it?.title ?? it?.Title,
@@ -113,11 +98,9 @@ const mapToCard = (it) => ({
   fee: it?.fee ?? it?.Fee,
   type: it?.type ?? it?.Type,
   tag: it?.tag ?? it?.Tag,
-
   isFree: it?.fee == "0" || it?.isFree,
 });
 
-// 載入資料
 let abort;
 async function load() {
   loading.value = true;
@@ -126,7 +109,6 @@ async function load() {
   abort?.abort();
   abort = new AbortController();
   const common = {
-    title: (query.title ?? "").trim() || undefined,
     From: query.startDate || undefined,
     To: query.endDate || undefined,
     Tag: query.tag || undefined,
@@ -176,35 +158,23 @@ async function loadFeatured() {
   }
 }
 
-// ── 標籤─────────────
 async function loadTags() {
   try {
-    // 若未來有 /api/EventTags 或 /api/Events/tags，可在這裡改成：
-    // const data = await getJSON('/EventTags')
-    const data = [];
+    const data = []; // 假設 tags API 未實現或返回空
     tags.value = (data || []).map((t) => ({ no: t.no ?? t.No, name: t.name ?? t.Name ?? t }));
-  } catch {
-    tags.value = [];
-  }
+  } catch {/* ignore */ }
 }
 
-// 同步網址
 function syncQueryToUrl() {
   router.push({
-    path: '/show/EventSearchView.vue',
+    // path: '/event-filter',
+    // path: route.path,
     query: {
-      title: query.title || undefined,
       startDate: query.startDate || undefined,
       endDate: query.endDate || undefined,
       tag: query.tag || undefined,
     },
   });
-}
-
-// 互動邏輯
-function onSearch() {
-  query.title = searchInput.value.trim();
-  syncQueryToUrl();
 }
 
 function setDay(dayOffset) {
@@ -215,13 +185,18 @@ function setDay(dayOffset) {
   query.startDate = d;
   query.endDate = d;
   openTime.value = false;
-  syncQueryToUrl();
-  load();
+  // syncQueryToUrl();
+  // load();
 }
 
 function clearDate() {
   query.startDate = "";
   query.endDate = "";
+  openTime.value = false;
+  // syncQueryToUrl();
+  // load();
+}
+function handleDateConfirm() {
   openTime.value = false;
   syncQueryToUrl();
 }
@@ -230,22 +205,22 @@ function onSelectTag(t) {
   query.tag = t?.name ?? t
   openTags.value = false
   syncQueryToUrl()
-  load();
+  // load();
 }
 
 function clearTag() {
   query.tag = "";
   openTags.value = false;
   syncQueryToUrl();
+  // load();
 }
 
 function removeAllFilters() {
-  query.title = "";
-  searchInput.value = "";
   query.startDate = "";
   query.endDate = "";
   query.tag = "";
   syncQueryToUrl();
+  // load();
 }
 
 function toggleTime() {
@@ -264,21 +239,20 @@ function clickOutside(e) {
   if (openTags.value && tagsBoxRef.value && !tagsBoxRef.value.contains(t)) openTags.value = false;
 }
 
-// 路由參數改變時，同步本地查詢狀態
 watch(
   () => route.query,
   (q) => {
-    query.title = (q.title ?? "").toString();
-    searchInput.value = query.keyword;
     query.startDate = (q.startDate ?? "").toString();
     query.endDate = (q.endDate ?? "").toString();
     query.tag = (q.tag ?? "").toString();
+    if (route.path === '/show/EventFilterView.vue' || route.path === '/events') { // 檢查是否在當前頁面路徑
+      load();
+    }
   }
 );
 
-//重載入跳回最上面
 onMounted(() => {
-  window.scrollTo({top: 0, behavior:"smooth"});
+  window.scrollTo({ top: 0, behavior: "smooth" });
   document.addEventListener("click", clickOutside);
   load();
   loadTags();
@@ -291,14 +265,12 @@ onBeforeUnmount(() => {
 
 function formatPermanentEventTime(startDateStr, endDateStr) {
   if (!startDateStr) return '時間未定';
-
   const startDate = new Date(startDateStr);
   const startDayOfWeek = getDayOfWeek(startDate.getDay());
   const startY = startDate.getFullYear();
   const startM = String(startDate.getMonth() + 1).padStart(2, "0");
   const startD = String(startDate.getDate()).padStart(2, "0");
   const startTime = `${String(startDate.getHours()).padStart(2, "0")}:${String(startDate.getMinutes()).padStart(2, "0")}`;
-
   let formattedTime = `${startY}.${startM}.${startD} ${startDayOfWeek} ${startTime}`;
   if (endDateStr && endDateStr !== startDateStr) {
     const endDate = new Date(endDateStr);
@@ -307,16 +279,13 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
     const endD = String(endDate.getDate()).padStart(2, "0");
     const endTime = `${String(endDate.getHours()).padStart(2, "0")}:${String(endDate.getMinutes()).padStart(2, "0")}`;
     formattedTime += ` ~ ${endM}.${endD} ${getDayOfWeek(endDate.getDay())} ${endTime}`;
-
   }
-
   return formattedTime;
 }
 </script>
 
 <template>
   <div class="page">
-    <!-- Hero -->
     <section class="hero">
       <div class="hero__overlay">
         <p class="hero__title">活動總覽</p>
@@ -325,66 +294,69 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
 
     <div class="page__container">
       <BreadCrumb class="page__breadcrumb" />
-      <!-- 篩選工具列 -->
       <section class="m-filter">
-        <div class="m-filter__search">
-          <div class="m-filter__item">
-            <input type="text" v-model="searchInput" @keyup.enter="onSearch" placeholder="關鍵字：親子、流星、望遠鏡..."
-              class="m-filter__input" />
-            <i class="fa-solid fa-magnifying-glass" style="color: #733db1"></i>
-          </div>
-        </div>
         <div class="m-filter__date" ref="timeBoxRef">
           <div class="m-filter__item" @click="toggleTime">
             <h6>選擇日期</h6>
             <i class="fa-solid fa-calendar-days" style="color: #733db1"></i>
           </div>
-          <div v-if="openTime" class="m-filter__dropdown">
-            <button class="m-filter__option" @click="setDay(0)">今天</button>
-            <button class="m-filter__option" @click="setDay(1)">明天</button>
-            <div class="m-filter__sep"></div>
-            <button class="m-filter__option" @click="clearDate">清除篩選</button>
-          </div>
+          <Transition name="dropdown">
+            <div v-if="openTime" class="m-filter__dropdown date-picker-custom">
+              <button class="m-filter__option quick-option" @click="setDay(0)">今天</button>
+              <button class="m-filter__option quick-option" @click="setDay(1)">明天</button>
+              <div class="date-input-area">
+                <div class="date-input-group">
+                  <label for="start-date">開始日期：</label>
+                  <input type="date" id="start-date" v-model="query.startDate" />
+                </div>
+                <div class="date-input-group">
+                  <label for="end-date">結束日期：</label>
+                  <input type="date" id="end-date" v-model="query.endDate" />
+                </div>
+              </div>
+              <button class="m-filter__option clear-option" @click="clearDate">清除篩選</button>
+              <button class="m-filter__option confirm-option" @click="handleDateConfirm">確認</button>
+            </div>
+          </Transition>
         </div>
         <div class="m-filter__tag" ref="tagsBoxRef">
           <div class="m-filter__item" @click="toggleTags">
             <h6>你感興趣的項目</h6>
             <i class="fa-solid fa-tag" style="color: #733db1"></i>
           </div>
-          <div v-if="openTags" class="m-filter__tagPanel">
-            <ul class="tagPanel">
-              <li v-for="tag in tags" :key="tag.no || tag.name" class="tagPanel__item" @click="onSelectTag(tag)">
-                <p>{{ tag.name }}</p>
-              </li>
-            </ul>
-          </div>
+          <Transition name="dropdown">
+            <div v-if="openTags" class="m-filter__tagPanel">
+              <ul class="tagPanel">
+                <li v-for="tag in tags" :key="tag.no || tag.name" class="tagPanel__item" @click="onSelectTag(tag)">
+                  <p>{{ tag.name }}</p>
+                </li>
+              </ul>
+            </div>
+          </Transition>
         </div>
       </section>
 
-      <!-- 搜尋條件顯示 -->
       <section v-if="query.startDate || query.tag" class="m-searchPanel">
         <div class="searchPanel">
-          <p class="searchPanel__title">搜尋條件:</p>
+          <p class="searchPanel__title">篩選條件:</p>
           <ul class="searchPanel__list">
-            <li v-if="query.keyword" @click="clearKeyword"> <i class="icon-close">✕</i>
-              <p>關鍵字: {{ query.title }}</p>
-            </li>
-            <li v-if="query.startDate" @click="clearDate">
+            <li v-if="query.startDate">
               <i class="icon-close">✕</i>
               <p>{{ query.startDate }}</p>
+              <span @click="clearDate" style="cursor: pointer;"></span>
             </li>
-            <li v-if="query.tag" @click="clearTag">
+            <li v-if="query.tag">
               <i class="icon-close">✕</i>
               <p>{{ query.tag }}</p>
+              <span @click="clearTag" style="cursor: pointer;"></span>
             </li>
           </ul>
           <div class="searchPanel__btn">
-            <button class="m-button-clear" @click="removeAllFilters">清除選項</button>
+            <button class="m-button-clear" @click="removeAllFilters">清除所有篩選</button>
           </div>
         </div>
       </section>
 
-      <!-- 推薦區塊 -->
       <section v-if="!noResult && specialEvents.length > 0" class="s-specialEvents">
         <div class="m-titleBox">
           <div class="m-titleBox__txt">
@@ -399,8 +371,7 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
         <div class="m-specialList">
           <div v-for="item in specialEvents" :key="item.no" class="m-specialList__post">
             <RouterLink :to="`/events/${item.no}`" class="m-specialList__pic"
-              :style="{ backgroundImage: `url('/img/eventhomeheropic.jpg')` }">
-            </RouterLink>
+              :style="{ backgroundImage: `url('/img/eventhomeheropic.jpg')` }"></RouterLink>
             <div class="m-specialList__infoBox">
               <RouterLink :to="`/events/${item.no}`" class="m-expoInfo">
                 <div class="m-specialList__infoInner">
@@ -426,7 +397,6 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
         </div>
       </section>
 
-      <!-- 當期活動區塊 -->
       <section v-if="!noResult && activities.length > 0" class="s-permanentEvents">
         <div class="m-titleBox">
           <div class="m-titleBox__txt">
@@ -443,7 +413,6 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
                 <img :src="item.image || '/img/eventcover.jpg'" :alt="item.title" />
               </div>
               <div class="m-permanentList__content">
-
                 <h4>{{ item.title }}</h4>
                 <div class="floorGuide"><i class="fa-solid fa-location-dot" style="color: #ff5449;"></i> {{
                   item.location || "展廳" }}</div>
@@ -457,7 +426,6 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
         </div>
       </section>
 
-      <!-- 回顧區塊 -->
       <section v-if="!noResult && permanentEvents.length > 0" class="s-permanentEvents">
         <div class="m-titleBox">
           <div class="m-titleBox__txt">
@@ -485,14 +453,13 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
         </div>
       </section>
 
-      <!-- 無結果 -->
       <section v-if="noResult" class="s-empty">
         <div class="emptyBox">
           <div class="emptyBox__item">
             <span>0</span>
             <p>Result</p>
           </div>
-          <p>無符合條件的項目，請重新設定搜尋條件</p>
+          <p>無符合條件的項目，請重新設定篩選條件</p>
         </div>
       </section>
     </div>
@@ -500,7 +467,6 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
 </template>
 
 <style scoped>
-/* 基底 */
 .page {
   color: #4d4d4d;
 }
@@ -534,7 +500,6 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
 .hero__title {
   margin: 0;
   font-size: 56px;
-  /* font-weight: 600; */
   letter-spacing: 18px;
   text-align: center;
   color: #fff;
@@ -546,7 +511,6 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
   gap: 16px;
   margin-bottom: 24px;
   flex-wrap: wrap;
-
 }
 
 .m-filter__date,
@@ -561,7 +525,6 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
   padding: 14px 24px;
   background: #fff;
   border: 1px solid #ddd;
-  /* border-radius: 8px; */
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -578,17 +541,25 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
   color: #333;
 }
 
-.m-filter__dropdown {
+.m-filter__dropdown,
+.m-filter__tagPanel {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
   z-index: 10;
-  min-width: 180px;
   background: #fff;
   border: 1px solid #ddd;
-  /* border-radius: 8px; */
-  padding: 8px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.m-filter__dropdown {
+  min-width: 180px;
+  padding: 8px;
+}
+
+.m-filter__tagPanel {
+  min-width: 500px;
+  padding: 16px;
 }
 
 .m-filter__option {
@@ -600,7 +571,6 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
   background: transparent;
   color: #333;
   cursor: pointer;
-  /* border-radius: 4px; */
   transition: background 0.2s;
 }
 
@@ -612,19 +582,6 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
   height: 1px;
   background: #e0e0e0;
   margin: 8px 0;
-}
-
-.m-filter__tagPanel {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  z-index: 10;
-  min-width: 500px;
-  background: #fff;
-  border: 1px solid #ddd;
-  /* border-radius: 8px; */
-  padding: 16px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
 }
 
 .tagPanel {
@@ -640,22 +597,18 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
   padding: 12px 16px;
   background: #f8f8f8;
   border: 1px solid #e0e0e0;
-  /* border-radius: 6px; */
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .tagPanel__item:hover {
   background: #e8e8e8;
-
   border-color: #999;
 }
 
 .tagPanel__item p {
   margin: 0;
-
   font-size: 14px;
-
   color: #333;
 }
 
@@ -671,7 +624,6 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
   padding: 16px 24px;
   background: #fff;
   border: 1px solid #ddd;
-  /* border-radius: 8px; */
 }
 
 .searchPanel__title {
@@ -698,7 +650,6 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
   gap: 8px;
   padding: 6px 12px;
   background: #f0f0f0;
-  /* border-radius: 20px; */
   cursor: pointer;
   transition: background 0.2s;
 }
@@ -710,7 +661,6 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
 .searchPanel__list li p {
   margin: 0;
   font-size: 13px;
-
   color: #333;
 }
 
@@ -724,7 +674,6 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
   padding: 8px 20px;
   background: transparent;
   border: 1px solid #999;
-  /* border-radius: 20px; */
   color: #333;
   font-size: 14px;
   cursor: pointer;
@@ -744,7 +693,6 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
   align-items: flex-end;
   margin-bottom: 24px;
   padding-bottom: 16px;
-  /* border-bottom: 2px solid #D4EBFF ; */
 }
 
 .m-titleBox__txt h4 {
@@ -772,7 +720,6 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
   padding: 10px 24px;
   background: transparent;
   border: 2px solid #733db1;
-  /* border-radius: 20px; */
   color: #d4ebff;
   font-size: 14px;
   text-decoration: none;
@@ -783,7 +730,6 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
 .m-arrowRight:hover {
   background: #733db1;
   color: #fff;
-  /* border-color: #FF5449 ; */
 }
 
 /* 推薦活動*/
@@ -807,8 +753,8 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
 
 .m-specialList__post {
   display: flex;
-  flex-direction: column;
   align-items: center;
+  flex-direction: column;
 }
 
 .m-specialList__post:first-child~div {
@@ -836,11 +782,6 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
   padding-left: 3%;
   padding-right: 3%;
   padding-bottom: 40px;
-}
-
-.m-specialList__tag {
-  display: flex;
-  justify-content: flex-end;
 }
 
 .m-specialList__tag>span {
@@ -923,6 +864,22 @@ function formatPermanentEventTime(startDateStr, endDateStr) {
   font-style: normal;
   color: #958E98;
 }
+
+.m-specialList__txt .event-description {
+  font-size: 14px;
+  color: inherit;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.m-specialList__infoBox:hover .event-description {
+  color: #fff;
+}
+
+.m-specialList__txt>h3:hover {
+  color: whitesmoke;
+}
+
 /* -------------------------------------------------- */
 
 /* IE 兼容性樣式 (保留) */
@@ -1022,21 +979,6 @@ screen and (-ms-high-contrast: active) {
   }
 }
 
-.m-specialList__txt .event-description {
-  font-size: 14px;
-  color: inherit;
-  line-height: 1.6;
-  margin-bottom: 10px;
-}
-
-.m-specialList__infoBox:hover .event-description {
-  color: #fff;
-}
-
-.m-specialList__txt>h3:hover {
-  color: whitesmoke;
-}
-
 .s-permanentEvents {
   margin-bottom: 56px;
 }
@@ -1061,7 +1003,6 @@ screen and (-ms-high-contrast: active) {
 
 .m-permanentList__item {
   background: #fff;
-  /* border-radius: 8px; */
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   transition: all 0.3s;
@@ -1099,6 +1040,7 @@ screen and (-ms-high-contrast: active) {
   padding: 0 8px;
   transform: translate(0, 0);
 }
+
 .m-permanentList__img {
   width: 100%;
   overflow: hidden;
@@ -1158,10 +1100,6 @@ screen and (-ms-high-contrast: active) {
   color: #fff;
 }
 
-.m-permanentList__item:hover .m-expoInfo__priceFree {
-  color: #fff;
-}
-
 .m-permanentList__item:hover .m-expoInfo__priceFree i {
   color: #fff !important;
 }
@@ -1193,7 +1131,6 @@ screen and (-ms-high-contrast: active) {
   grid-template-columns: 280px 1fr;
   gap: 24px;
   background: #fff;
-  /* border-radius: 8px; */
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   transition: all 0.3s;
@@ -1235,14 +1172,12 @@ screen and (-ms-high-contrast: active) {
   color: #fff;
   font-size: 11px;
   font-weight: 600;
-  /* border-radius: 4px; */
   letter-spacing: 1px;
   align-self: flex-start;
 }
 
 .m-eventlist__subtitle {
   font-size: 13px;
-
   color: #999;
 }
 
@@ -1252,13 +1187,9 @@ screen and (-ms-high-contrast: active) {
 
 .m-eventlist__title {
   margin: 0;
-
   font-size: 20px;
-
   font-weight: 600;
-
   color: #333;
-
   line-height: 1.4;
 }
 
@@ -1269,20 +1200,15 @@ screen and (-ms-high-contrast: active) {
 
   .m-eventlist__img {
     width: 100%;
-
     height: 180px;
-
   }
 
   .m-eventlist__content {
     padding: 20px;
-
   }
 
   .m-specialList__post {
-
     grid-template-columns: 1fr;
-
   }
 
   .m-specialList__pic {
@@ -1348,39 +1274,87 @@ screen and (-ms-high-contrast: active) {
   }
 }
 
-.m-filter__search {
-  min-width: 250px;
-}
-
-.m-filter__search .m-filter__item {
-  border-color: #733db1;
-  box-shadow: 0 0 0 2px rgba(115, 61, 177, 0.2);
-}
-
-.m-filter__search .m-filter__item:hover {
-  border-color: #5a2e8a;
-}
-
-.m-filter__input {
-  border: none;
-  outline: none;
-  background: transparent;
-  font-size: 15px;
-  color: #333;
-  flex-grow: 1;
-  padding: 0;
-  margin: 0;
-}
-
-.m-filter__input::placeholder {
-  color: #aaa;
-}
-
 .m-filter {
   display: flex;
   gap: 16px;
   margin-bottom: 24px;
   flex-wrap: wrap;
   align-items: center;
+}
+
+.date-picker-custom {
+  min-width: 280px;
+  /* 調整為適合日期輸入框的寬度 */
+  padding: 12px;
+}
+
+.date-input-area {
+  padding: 10px 0;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.date-input-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding: 0 16px;
+}
+
+.date-input-group label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #555;
+}
+
+.date-input-group input[type="date"] {
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 16px;
+  max-width: 150px;
+}
+
+.quick-option {
+  padding: 8px 16px;
+  font-size: 16px;
+  border-radius: 4px;
+  margin-bottom: 4px;
+  text-align: left;
+}
+
+.clear-option {
+  background: transparent;
+  color: #333;
+  text-align: center;
+}
+
+.confirm-option {
+  background: #5a2f8d;
+  color: #fff;
+  text-align: center;
+}
+
+.confirm-option:hover {
+  background: #AE97C7;
+  color: #fff;
+}
+.dropdown-enter-active,
+.dropdown-leave-active {
+  transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out;
+  overflow: hidden;
+}
+
+.dropdown-enter-from,
+.dropdown-leave-to {
+  max-height: 0;
+  opacity: 0;
+}
+
+.dropdown-enter-to,
+.dropdown-leave-from {
+  max-height: 500px;  
+  opacity: 1;
 }
 </style>
