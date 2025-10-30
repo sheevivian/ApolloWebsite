@@ -55,7 +55,7 @@ const nameMap = {
 
   service: '服務中心',
   faq: '常見問題',
-  lost: '失物招領',
+  lostinfo: '失物招領',
   contact: '聯絡我們',
 
   aboutus: '關於我們',
@@ -79,7 +79,7 @@ const crumbs = computed(() => {
       path: fullPath,
     });
   });
-  
+
   return result;
 });
 </script>

@@ -9,16 +9,30 @@
 
     <div class="container text-white mt-2 mb-5">
       <BreadCrumb />
-      <!-- 搜尋 -->
-      <div class="search-box mb-0">
-        <input
-          id="faqSearchInput"
-          type="text"
-          placeholder=""
-          v-model="query"
-          @input="onInput"
-        />
-        <label for="faqSearchInput">請輸入關鍵字</label>
+      <!-- 搜尋區 + 每頁顯示數量 -->
+      <div class="search-box mb-0 d-flex align-items-center gap-2">
+        <!-- 搜尋輸入 -->
+        <div class="position-relative flex-grow-1">
+          <input
+            id="faqSearchInput"
+            type="text"
+            placeholder=""
+            v-model="query"
+            @input="onInput"
+          />
+          <label for="faqSearchInput">請輸入關鍵字</label>
+        </div>
+
+        <!-- 每頁顯示數量 -->
+        <div class="page-size-select">
+          <select id="pageSizeSelect" v-model.number="pageSize" @change="onPageSizeChange">
+            <option v-for="size in pageSizeOptions" :key="size" :value="size">
+              每頁 {{ size }} 筆
+            </option>
+          </select>
+        </div>
+
+        <!-- 搜尋按鈕 -->
         <button class="btnSearch" @click="search">搜尋</button>
       </div>
 
@@ -29,7 +43,7 @@
           :key = "index.no"
           class="col rounded-lg"
           data-aos="fade-up"
-          :data-aos-delay="index * 100"
+          :data-aos-delay="index * 50"
           >
 
           <div class="card h-100 position-relative cardDetail rounded-4">
@@ -63,10 +77,10 @@
 
       <!-- 分頁 -->
       <PaginationPart
-          :currentPage="currentPage"
-          :totalPages="starMap.totalPages"
-          @changePage="changePage"
-        />
+        :currentPage="currentPage"
+        :totalPages="starMap.totalPages"
+        @changePage="changePage"
+      />
     </div>
   </div>
 </template>
@@ -84,6 +98,8 @@ const query = ref("") //關鍵字
 const currentPage = ref(1);
 let debounceTimer = null;    // 防抖計時器
 const router = useRouter();
+const pageSizeOptions = [12, 24, 36, 48]; // 下拉選單選項
+const pageSize = ref(12); // 預設 10 筆
 
 const starMap = ref({
   page: 1,
@@ -97,7 +113,7 @@ const starMap = ref({
 async function fetchStarMaps(page) {
   try{
     const keywordParam = encodeURIComponent(query.value.trim());
-    const res = await fetch(`${baseFaqsUrl}?page=${page}&pageSize=12&keyword=${keywordParam}`)
+    const res = await fetch(`${baseFaqsUrl}?page=${page}&pageSize=${pageSize.value}&keyword=${keywordParam}`)
      if (!res.ok) {
       alert("API取得失敗");
       starMap.value.items = [];
@@ -131,6 +147,12 @@ function onInput() {
 function changePage(page) {
   if (page < 1 || page > starMap.value.totalPages) return;
   fetchStarMaps(page);
+
+  // ✨ 加上這段，分頁時自動滑回最上方
+  window.scrollTo({
+    top: 400,
+    behavior: 'smooth' // 平滑滾動
+  });
 }
 
 //換StarDetail
@@ -138,7 +160,13 @@ function goDetail(id) {
   router.push({ name: "StarDetail", params: { id } });
 }
 
+// 下拉選單改變
+function onPageSizeChange() {
+  fetchStarMaps(1); // 改變每頁筆數後從第1頁抓
+}
+
 onMounted (()=>{
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   AOS.init({
     duration: 1000, // 動畫持續時間
     once: false     // 滾動一次就停留動畫
@@ -146,7 +174,6 @@ onMounted (()=>{
 
   fetchStarMaps(currentPage.value);
 });
-
 </script>
 
 <style scoped>
@@ -198,7 +225,7 @@ onMounted (()=>{
   border: none;
   border-bottom: 2px solid #ccc;
   background: transparent;
-  padding: 12px 0 6px;
+  padding: 8px 0 6px;
   color: #fff;
   font-size: 18px;
   transition: all 0.3s ease;
@@ -357,4 +384,46 @@ onMounted (()=>{
     font-size:12px;
 }
 
+.page-size-select{
+  position: relative;
+}
+
+.page-size-select select {
+  background-color: transparent; /* 背景透明 */
+  color: #fff; /* 白色文字 */
+  border: none;
+  border-bottom: 2px solid #b294ff; /* 主題紫色邊框 */
+  padding: 9px 16px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s ease;
+  appearance: none; /* 隱藏預設箭頭 */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  min-width: 130px; /* 給一個固定寬度 */
+}
+
+/* focus 效果 */
+.page-size-select select:focus {
+  outline: none;
+}
+
+/* 自訂箭頭圖示 */
+.page-size-select::after {
+  content: "▼";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #b294ff;
+  pointer-events: none;
+  font-size: 12px;
+}
+
+/* 選單選項樣式 */
+.page-size-select select option {
+  background-color: #2e2e2e; /* 深色背景 */
+  color: #fff;
+  font-size: 15px;
+}
 </style>

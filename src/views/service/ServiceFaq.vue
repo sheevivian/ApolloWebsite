@@ -9,16 +9,30 @@
 
     <div class="container text-white mt-2 mb-5">
       <BreadCrumb />
-      <!-- 搜尋 -->
-      <div class="search-box mb-0">
-        <input
-          id="faqSearchInput"
-          type="text"
-          placeholder=""
-          v-model="query"
-          @input="onInput"
-        />
-        <label for="faqSearchInput">請輸入關鍵字</label>
+      <!-- 搜尋區 + 每頁顯示數量 -->
+      <div class="search-box mb-0 d-flex align-items-center gap-2">
+        <!-- 搜尋輸入 -->
+        <div class="position-relative flex-grow-1">
+          <input
+            id="faqSearchInput"
+            type="text"
+            placeholder=""
+            v-model="query"
+            @input="onInput"
+          />
+          <label for="faqSearchInput">請輸入關鍵字</label>
+        </div>
+
+        <!-- 每頁顯示數量 -->
+        <div class="page-size-select">
+          <select id="pageSizeSelect" v-model.number="pageSize" @change="onPageSizeChange">
+            <option v-for="size in pageSizeOptions" :key="size" :value="size">
+              每頁 {{ size }} 筆
+            </option>
+          </select>
+        </div>
+
+        <!-- 搜尋按鈕 -->
         <button class="btnSearch" @click="search">搜尋</button>
       </div>
 
@@ -103,6 +117,8 @@ const selectedCategory = ref(""); // 當前選中的標籤
 const currentPage = ref(1);
 const query = ref(""); // 🔍 搜尋關鍵字
 let debounceTimer = null;    // 防抖計時器
+const pageSizeOptions = [10, 15, 20, 30]; // 下拉選單選項
+const pageSize = ref(20); // 預設 10 筆
 
 const faqs = ref({
   page: 1,
@@ -152,6 +168,12 @@ function search() {
 function changePage(page) {
   if (page < 1 || page > faqs.value.totalPages) return;
   fetchFaqs(page);
+
+  // ✨ 加上這段，分頁時自動滑回最上方
+  window.scrollTo({
+    top: 400,
+    behavior: 'smooth' // 平滑滾動
+  });
 }
 
 // 格式化日期
@@ -184,12 +206,17 @@ function getCategoryClass(categoryNo) {
   }
 }
 
+// 下拉選單改變
+function onPageSizeChange() {
+  fetchFaqs(1); // 改變每頁筆數後從第1頁抓
+}
+
 //呼叫API
 async function fetchFaqs(page) {
   try {
     const keywordParam = encodeURIComponent(query.value.trim());
     const categoryParam = selectedCategory.value ? `&categoryNo=${selectedCategory.value}` : "";
-    const res = await fetch(`${baseFaqsUrl}?page=${page}&pageSize=20&keyword=${keywordParam}${categoryParam}`);
+    const res = await fetch(`${baseFaqsUrl}?page=${page}&pageSize=${pageSize.value}&keyword=${keywordParam}${categoryParam}`);
     if (!res.ok) {
       alert("API取得失敗");
       faqs.value.items = [];
@@ -375,7 +402,7 @@ onMounted(() => {
   border: none;
   border-bottom: 2px solid #ccc;
   background: transparent;
-  padding: 12px 0 6px;
+  padding: 8px 0 6px;
   color: #fff;
   font-size: 18px;
   transition: all 0.3s ease;
@@ -446,5 +473,48 @@ onMounted(() => {
 .btnCategory.active {
   background-color: #ffa500;
   color: #000;
+}
+
+.page-size-select{
+  position: relative;
+}
+
+.page-size-select select {
+  background-color: transparent; /* 背景透明 */
+  color: #fff; /* 白色文字 */
+  border: none;
+  border-bottom: 2px solid #b294ff; /* 主題紫色邊框 */
+  padding: 9px 16px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s ease;
+  appearance: none; /* 隱藏預設箭頭 */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  min-width: 130px; /* 給一個固定寬度 */
+}
+
+/* focus 效果 */
+.page-size-select select:focus {
+  outline: none;
+}
+
+/* 自訂箭頭圖示 */
+.page-size-select::after {
+  content: "▼";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #b294ff;
+  pointer-events: none;
+  font-size: 12px;
+}
+
+/* 選單選項樣式 */
+.page-size-select select option {
+  background-color: #2e2e2e; /* 深色背景 */
+  color: #fff;
+  font-size: 15px;
 }
 </style>
