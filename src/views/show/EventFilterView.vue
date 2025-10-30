@@ -3,7 +3,7 @@
     <!-- 固定背景圖區 -->
     <section class="about-hero">
       <div class="overlayAbout">
-        <p class="text-center m-0">活動篩選</p>
+        <p class="text-center m-0">活動篩選結果</p>
       </div>
     </section>
 
