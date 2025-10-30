@@ -22,19 +22,19 @@
           <table class="table table-bordered">
             <thead class="column-header">
               <tr>
-                
+
                 <th>圖片</th>
                 <th>名稱</th>
                 <th>數量</th>
                 <th>單價</th>
                 <th>小計</th>
-                
+
               </tr>
             </thead>
 
             <tbody>
               <tr v-for="item in category.cartItems" :key="item.cartItemId">
-                
+
                 <td><img :src="item.product?.image || item.ticket?.image" alt="" width="80" /></td>
                 <td>
                   {{ item.product?.name || item.ticket?.name }}
@@ -42,23 +42,23 @@
                 </td>
                 <td>
                   <div class="qty-control">
-                    
+
                     <span>{{ item.quantity }}</span>
-                  
+
                   </div>
                 </td>
                 <td>{{ item.product?.price || item.ticket?.price }}</td>
                 <td>{{ (item.quantity * (item.product?.price || item.ticket?.price)).toLocaleString() }}</td>
-                
-                 
+
+
               </tr>
 
               <!-- 寄送方式與分類小計（我保留原本的設計：shipping 選項 + 欄位） -->
               <tr>
                 <td colspan="7" style="background-color: #AE97C7; text-align: center; padding: 15px;">
-                 
 
-               
+
+
 
                   <!-- 顯示該分類小計資訊（保留並使用你原本的計算函式） -->
                   <div style="margin-top:12px; color:white;">
@@ -75,12 +75,12 @@
           <!-- 結帳區域 -->
     <div class="paybox">
       <h4 style="font-weight: bold; color: #733DB1;">總金額</h4>
-      <div class="payway"> 
+      <div class="payway">
         <p>原價:10000元</p>
       <p>優惠:-800元</p>
       <p>總計:92000元</p>
      </div>
-     
+
       <hr style=" border: 3px dotted black ;">
       <h4 style="font-weight: bold; color: #733DB1;">付款方式</h4>
       <div class="payway">
@@ -104,19 +104,19 @@
     ECpay
   </label>
       </div>
-      
-      
-      
+
+
+
       </div>
       <br>
 
-<RouterLink to="/paydone"><button class="checkout-btn" >確認付款</button></RouterLink>
+<RouterLink to="/shop/paydone"><button class="checkout-btn" >確認付款</button></RouterLink>
 
     </div>
       </div>
 
- 
-      
+
+
     </main>
   </div>
 </template>
@@ -275,7 +275,7 @@ body {
   background-position: center;
   background-attachment: fixed;
   color: #fff;
-  
+
 }
 
 .cart-header {
@@ -321,7 +321,7 @@ h1 {
   margin: 0 auto;
   width: 850px;
   flex: 3.5;
-  
+
   background-color: rgba(255, 255, 255, 0.88);
   border-radius: 1px;
   border: #8e8e91f9  inset 15px;
@@ -552,6 +552,6 @@ width: 850px;
   display: flex;
   justify-content: center;
   gap: 40px;
- 
+
 }
 </style>

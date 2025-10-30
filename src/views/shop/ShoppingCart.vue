@@ -1,9 +1,9 @@
 <template>
-  <div id="app">
-    <header class="cart-header">
+  <div id="card-bg">
+    <div class="cart-header">
       <h1> 線上購物管理 Galactic Shopping Cart</h1>
       <p style="font-size: 16px; text-align: center;">Welcome to Galactic Shopping Cart — where shopping goes beyond the stars.</p>
-    </header>
+    </div>
 
     <!-- 時間軸 -->
     <div class="progress-container">
@@ -14,7 +14,7 @@
     </div>
 
     <!-- 主要內容：左商品 + 右結帳摘要 -->
-    <main class="main-layout">
+    <div class="main-layout">
       <div class="left-section">
         <div v-for="category in carts" :key="category.no" class="product-list">
           <h2 style="color:#4a2c7a; font-weight:bold; text-align:center;">{{ category.category }}</h2>
@@ -92,27 +92,27 @@
       <!-- 右側：結帳摘要（匯總勾選） -->
       <aside class="right-summary">
         <div v-if="anyDeliverySelected" class="summary-card">
-    <h3>出貨資訊</h3>
-    <div class="mb-3">
-      <label class="form-label">收件人</label>
-      <input type="text" class="form-control" id="recipient-name" placeholder="李小龍">
-    </div>
-    <div class="mb-3">
-      <label class="form-label">收件電話</label>
-      <input type="text" class="form-control" id="recipient-tel" placeholder="09xx-xxx-xxx">
-    </div>
-    <div class="mb-3">
-      <label class="form-label">收件地址</label>
-      <input type="text" class="form-control" id="recipient-address" placeholder="桃園市中壢區...">
-    </div>
-    <div class="mb-3">
-      <label class="form-label">備註</label>
-      <textarea class="form-control" id="order-note" rows="2"></textarea>
-    </div>
-    <div class="d-grid">
-      <button id="confirm-info" class="checkout-btn">確認出貨資訊</button>
-    </div>
-  </div>
+          <h3>出貨資訊</h3>
+          <div class="mb-3">
+            <label class="form-label">收件人</label>
+            <input type="text" class="form-control" id="recipient-name" placeholder="李小龍">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">收件電話</label>
+            <input type="text" class="form-control" id="recipient-tel" placeholder="09xx-xxx-xxx">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">收件地址</label>
+            <input type="text" class="form-control" id="recipient-address" placeholder="桃園市中壢區...">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">備註</label>
+            <textarea class="form-control" id="order-note" rows="2"></textarea>
+          </div>
+          <div class="d-grid">
+            <button id="confirm-info" class="checkout-btn">確認出貨資訊</button>
+          </div>
+        </div>
 
         <div class="summary-card">
           <h3>結帳摘要</h3>
@@ -121,10 +121,10 @@
           <p>運費總計（已勾選）：{{ totalSelectedShipping }}</p>
           <hr />
           <p><strong>應付金額（已勾選）：{{ finalSelectedTotal.toLocaleString() }}</strong></p>
-          <RouterLink to="/checkout"><button class="checkout-btn" @click="goCheckout">準備結帳</button></RouterLink>
+          <RouterLink to="/shop/checkout"><button class="checkout-btn" @click="goCheckout">準備結帳</button></RouterLink>
         </div>
       </aside>
-    </main>
+    </div>
   </div>
 </template>
 
@@ -227,13 +227,6 @@ const updateCart = async (item) => {
   }
 };
 
-// ===== per-category 計算函式 =====
-const categoryTotalQty = (category) =>
-  category.cartItems.reduce((sum, item) => sum + (item.quantity || 0), 0);
-
-const categoryTotalPrice = (category) =>
-  category.cartItems.reduce((sum, item) => sum + (item.product?.price || item.ticket?.price || 0) * (item.quantity || 0), 0);
-
 // ✅ 只算勾選
 const categorySelectedQty = (category) =>
   category.cartItems.filter(i => i.selected).reduce((sum, i) => sum + (i.quantity || 0), 0);
@@ -280,25 +273,21 @@ const anyDeliverySelected = computed(() =>
 
 </script>
 
-
-
-
-
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Elsie Swash Caps&display=swap');
+/* @import url('https://fonts.googleapis.com/css2?family=Elsie Swash Caps&display=swap');
 
 body {
   font-family: 'Poppins', sans-serif;
-}
+} */
 /* ===== 背景與主架構 ===== */
-#app {
+#card-bg {
   min-height: 100vh;
   background-color: white;
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
   color: #fff;
-  
+
 }
 
 .cart-header {
@@ -344,7 +333,7 @@ h1 {
   margin-left: 20%;
  width: 620px;
   flex: 1;
-  
+
   background-color: rgba(255, 255, 255, 0.88);
   border-radius: 1px;
   border: #8e8e91f9  inset 15px;
@@ -389,7 +378,7 @@ h1 {
 
 .qty-control button:hover {
   background-color: #8c7cb2;
-  
+
 }
 
 /* ===== 總計區塊 ===== */

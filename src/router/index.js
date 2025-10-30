@@ -1,26 +1,23 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
-import Cart from '../views/shop/Cart.vue'
-import CheckOut from '../views/shop/CheckOut.vue'
-import PayDone from '../views/shop/PayDone.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      path: '/',
-      name: 'home',
+      path: "/",
+      name: "home",
       component: HomeView,
     },
     {
-      path: '/about',
-      name: 'about',
-      component: () => import('../views/AboutView.vue'),
+      path: "/about",
+      name: "about",
+      component: () => import("../views/AboutView.vue"),
     },
     {
-      path: '/cart',
-      name: 'cart',
-      component: Cart, // 直接引入購物車頁面
+      path: "/shop/cart",
+      name: "shopCart",
+      component: () => import("../views/shop/ShoppingCart.vue"),
     },
     {
       path: "/shop",
@@ -129,14 +126,14 @@ const router = createRouter({
     },
 
     {
-      path: '/checkout',
-      name: 'checkout',
-      component: CheckOut, // 直接引入結帳頁面
+      path: "/shop/checkout",
+      name: "shopCheckout",
+      component: () => import("../views/shop/CheckOut.vue"),
     },
     {
-      path: '/paydone',
-      name: 'paydone',
-      component: PayDone, // 直接引入付款完成頁面
+      path: "/shop/paydone",
+      name: "shopPaydone",
+      component: () => import("../views/shop/PayDone.vue"),
     },
     {
       path: "/star/forecast",
@@ -149,10 +146,13 @@ const router = createRouter({
     {
       path: "/member",
       name: "member",
-      component: () => import("../views/MemberHome.vue"), // 新增這頁
+      component: () => import("../views/Member/MemberHome.vue"), // 新增這頁
     },
-    { path: "/login", component: () => import("@/views/LoginView.vue") },
+    {
+      path: "/login",
+      component: () => import("@/views/Member/LoginView.vue"),
+    },
   ],
-})
+});
 
 export default router

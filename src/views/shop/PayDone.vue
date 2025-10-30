@@ -14,27 +14,27 @@
     </div>
 
     <!-- 主要內容：左商品 + 右結帳摘要 -->
-    
+
           <!-- 結帳區域 -->
     <div class="paybox">
       <h4 style="font-weight: bold; color: #733DB1;"> <i class="fa-solid fa-circle-check"></i> 感謝您的購買</h4>
-      <div class="payway"> 
-  
+      <div class="payway">
+
      </div>
-     
+
       <hr style=" border: 3px dotted black ;">
-    
-  
+
+
       <br>
 
-<RouterLink to="/paydone"><button class="checkout-btn" >查看訂單</button></RouterLink>
+<RouterLink to="/shop/paydone"><button class="checkout-btn" >查看訂單</button></RouterLink>
 
     </div>
       </div>
 
- 
-      
-   
+
+
+
 </template>
 
 <script setup>
@@ -64,7 +64,7 @@ body {
   background-position: center;
   background-attachment: fixed;
   color: #fff;
-  
+
 }
 
 .cart-header {
@@ -301,7 +301,7 @@ width: 850px;
   display: flex;
   justify-content: center;
   gap: 40px;
- 
+
 }
 </style>
 
