@@ -1,71 +1,100 @@
 <template>
-<header class="topbar">
-    <!-- 左邊 LOGO -->
-    <h3 class="m-0 train mx-5">APOLLO</h3>
+  <header class="topbar">
+    <RouterLink to="/" class="title-link">
+      <h3 class="m-0 train mx-5">APOLLO</h3>
+    </RouterLink>
 
-    <!-- 中間導航 -->
     <nav class="nav flex-grow-1 ms-5">
       <ul>
-        <li><a href="#">最新消息</a></li>
+        <li><RouterLink to="/New" class="nav-link">最新消息</RouterLink></li>
         <li>
-          <a href="#">參觀指南</a>
+          <RouterLink to="/guide" class="nav-link">參觀指南</RouterLink>
           <ul>
-            <li><a href="#">認識天文館</a></li>
-            <li><a href="#">開放時間</a></li>
-            <li><a href="#">門票資訊</a></li>
-            <li><a href="#">來館交通</a></li>
-            <li><a href="#">參觀須知</a></li>
+            <li><RouterLink to="/guide/about">認識天文館</RouterLink></li>
+            <li><RouterLink to="/guide/time">開放時間</RouterLink></li>
+            <li><RouterLink to="/guide/ticket">門票資訊</RouterLink></li>
+            <li><RouterLink to="/guide/transport">來館交通</RouterLink></li>
+            <li><RouterLink to="/guide/rules">參觀須知</RouterLink></li>
           </ul>
         </li>
-        <li><a href="#">展覽活動</a></li>
-
+        <li><RouterLink to="/exhibition" class="nav-link">展覽活動</RouterLink></li>
         <li>
-          <a href="#">星空探索</a>
+          <RouterLink to="/star" class="nav-link">星空探索</RouterLink>
           <ul>
-            <li><a href="#">宇宙新知</a></li>
-            <li><a href="#">天象預報</a></li>
-            <li><a href="#">線上觀星</a></li>
-            <li><a href="#">觀星指南</a></li>
+            <li><RouterLink to="/star/knowledge">宇宙新知</RouterLink></li>
+            <li><RouterLink to="/star/forecast">天象預報</RouterLink></li>
+            <li><RouterLink to="/star/online">線上觀星</RouterLink></li>
+            <li><RouterLink to="/star/guide">觀星指南</RouterLink></li>
           </ul>
         </li>
-        <li><a href="#">星際論壇</a></li>
-        <li><a href="#">線上商城</a>
-           <ul>
-            <li><a href="#">紀念品商城</a></li>
-            <li><a href="#">展場票券站</a></li>
-            <router-link to="/Cart" class="nav-link">
-            我的購物車
-          </router-link>
-            
-            
-          </ul>
-        
+        <li><RouterLink to="/forum" class="nav-link">星際論壇</RouterLink></li>
+        <li><RouterLink to="/shop" class="nav-link">線上商城</RouterLink>
+        <ul>
+            <li><RouterLink to="/cart">購物車</RouterLink>購物車</li>
+            <li><RouterLink to="/star/Cart">我的訂單</RouterLink></li>
+        </ul>
         </li>
         <li>
-          <a href="#">服務中心</a>
+          <RouterLink to="/service" class="nav-link">服務中心</RouterLink>
           <ul>
-            <li><a href="#">常見問題</a></li>
-            <li><a href="#">失物招領</a></li>
-            <li><a href="#">聯絡我們</a></li>
+            <li><RouterLink to="/service/faq">常見問題</RouterLink></li>
+            <li><RouterLink to="/service/lost">失物招領</RouterLink></li>
+            <li><RouterLink to="/service/contact">聯絡我們</RouterLink></li>
           </ul>
         </li>
-        <li><a href="#">關於我們</a></li>
+        <li><RouterLink to="/about" class="nav-link">關於我們</RouterLink></li>
       </ul>
     </nav>
 
-    <!-- 右邊會員中心 -->
     <div class="member me-5">
-      <a href="#" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
-        data-bs-title="會員中心" data-bs-trigger="hover"><i class="fi fi-tr-circle-user"
-          style="width: 30px;height: 30px; display:flex; align-items: center;"></i></a>
+      <RouterLink to="/member" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
+        data-bs-title="會員中心" data-bs-trigger="hover">
+        <i class="fi fi-tr-circle-user" style="width: 30px;height: 30px; display:flex; align-items: center;"></i>
+      </RouterLink>
     </div>
   </header>
 </template>
 
 <script>
+/* global bootstrap, $ */
+import { RouterLink, useRoute } from 'vue-router';
+import { watch, onMounted, onBeforeUnmount } from 'vue';
+
 export default {
   name: 'TopBar',
-  props: {
+  components: { RouterLink },
+  setup() {
+    const route = useRoute();
+
+    const handleScroll = () => {
+      if (route.path === '/') {
+        // 首頁滾動透明到紫色
+        if ($(window).scrollTop() > 200) {
+          $(".topbar").addClass("fixed");
+        } else {
+          $(".topbar").removeClass("fixed");
+        }
+      } else {
+        // 非首頁一開始就紫色
+        $(".topbar").addClass("fixed");
+      }
+    };
+
+    onMounted(() => {
+      $(window).on("scroll.topbar", handleScroll);
+      handleScroll(); // 初始化
+      // bootstrap tooltip
+      document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+    });
+
+    onBeforeUnmount(() => {
+      $(window).off("scroll.topbar");
+    });
+
+    // 監控路由切換
+    watch(() => route.path, () => {
+      handleScroll();
+    });
   }
 }
 </script>
@@ -89,7 +118,7 @@ export default {
 
     .topbar.fixed {
       position: fixed;
-      background: rgba(48, 30, 82, 0.925);
+      background: #733DB1!important;
       color: white;
       opacity: 1;
 
@@ -131,21 +160,35 @@ export default {
     /* 下拉選單 */
     .nav ul li ul {
       position: absolute;
-      top: 100%;
-      left: 0;
+      text-align: center;
+      border-radius: 15px;
+      top: 48px;
+      left: -21px;
       background: white;
       padding: 10px 0;
       list-style: none;
-      min-width: 120px;
+      min-width: 130px;
       display: none;
       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
     }
 
     .nav ul li ul li a {
+      display: inline-block;     /* 讓底線寬度可控 */
       color: black;
+      border-bottom: 1px solid rgba(184, 180, 180, 0.904);
+      width: 80%;                /* 👈 控制線的長度 (例：80%) */
     }
 
-    .nav ul li:hover ul {
+    .nav ul li ul li a:hover {
+      color: #733DB1;
+    }
+
+    .nav ul li ul li:last-child a {
+      border-bottom: none;
+    }
+
+    .nav ul li:hover > ul,
+    .nav ul li ul:hover {
       display: block;
     }
 
@@ -171,6 +214,25 @@ export default {
     /* hover 第一層 li 時，底線展開 (包含子選單範圍) */
     .nav>ul>li:hover>a::after {
       width: 78%;
+    }
+
+    .nav>ul>li>a:hover,.nav>ul>li>a:focus{
+      color: #FFFFFF;
+      text-decoration: none;
+    }
+
+    /* 針對 RouterLink 移除底線與 hover/focus 變色 */
+    .title-link {
+      text-decoration: none; /* 移除底線 */
+      color: #FFFFFF;        /* 文字顏色 */
+      cursor: pointer;       /* 手型 */
+    }
+
+    .title-link:hover,
+    .title-link:focus,
+    .title-link:active {
+      text-decoration: none; /* 確保 hover/focus/active 無底線 */
+      color: #FFFFFF;        /* 顏色不變 */
     }
 
 </style>

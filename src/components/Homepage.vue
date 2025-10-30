@@ -304,228 +304,228 @@ export default {
   name: 'HomePage',
   setup(){
     onMounted(() => {
+       // 預設選中地球
+        const earthRadio = document.getElementById("earth");
+        if (earthRadio) earthRadio.checked = true;
+        
         let animationStarted = false;
 
-    function Star(id, x, y) {
-      this.id = id;
-      this.x = x;
-      this.y = y;
-      this.r = Math.floor(Math.random() * 2) + 1;
-      var alpha = (Math.floor(Math.random() * 15) + 1) / 10 / 2;
-      // 隨機生成顏色
-      var colors = [
-        "255,255,255",
-        "165,131,153",
-        "217,171,210"
-      ];
+        function Star(id, x, y) {
+          this.id = id;
+          this.x = x;
+          this.y = y;
+          this.r = Math.floor(Math.random() * 2) + 1;
+          var alpha = (Math.floor(Math.random() * 15) + 1) / 10 / 2;
+          // 隨機生成顏色
+          var colors = [
+            "255,255,255",
+            "165,131,153",
+            "217,171,210"
+          ];
 
-      var randColor = colors[Math.floor(Math.random() * colors.length)];
-      this.color = "rgba(" + randColor + "," + alpha + ")";
-    }
+          var randColor = colors[Math.floor(Math.random() * colors.length)];
+          this.color = "rgba(" + randColor + "," + alpha + ")";
+        }
 
-    Star.prototype.draw = function () {
-      ctx.fillStyle = this.color;
-      ctx.shadowBlur = this.r * 2;
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.r, 0, 2 * Math.PI, false);
-      ctx.closePath();
-      ctx.fill();
-    }
+        Star.prototype.draw = function () {
+          ctx.fillStyle = this.color;
+          ctx.shadowBlur = this.r * 2;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.r, 0, 2 * Math.PI, false);
+          ctx.closePath();
+          ctx.fill();
+        }
 
-    Star.prototype.move = function () {
-      this.y -= .15 + 0 / 100;
-      if (this.y <= -10) this.y = HEIGHT + 10;
-      this.draw();
-    }
+        Star.prototype.move = function () {
+          this.y -= .15 + 0 / 100;
+          if (this.y <= -10) this.y = HEIGHT + 10;
+          this.draw();
+        }
 
-    function Dot(id, x, y) {
-      this.id = id;
-      this.x = x;
-      this.y = y;
-      this.r = Math.floor(Math.random() * 2) + 1;
-      this.maxLinks = 2;
-      this.speed = .5;
-      this.a = .5;
-      this.aReduction = .005;
-      this.color = "rgba(255,255,255," + this.a + ")";
-      this.linkColor = "rgba(255,255,255," + this.a / 4 + ")";
+        function Dot(id, x, y) {
+          this.id = id;
+          this.x = x;
+          this.y = y;
+          this.r = Math.floor(Math.random() * 2) + 1;
+          this.maxLinks = 2;
+          this.speed = .5;
+          this.a = .5;
+          this.aReduction = .005;
+          this.color = "rgba(255,255,255," + this.a + ")";
+          this.linkColor = "rgba(255,255,255," + this.a / 4 + ")";
+          this.dir = Math.floor(Math.random() * 140) + 200;
+        }
 
-      this.dir = Math.floor(Math.random() * 140) + 200;
-    }
+        Dot.prototype.draw = function () {
+          ctx.fillStyle = this.color;
+          ctx.shadowBlur = this.r * 2;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.r, 0, 2 * Math.PI, false);
+          ctx.closePath();
+          ctx.fill();
+        }
 
-    Dot.prototype.draw = function () {
-      ctx.fillStyle = this.color;
-      ctx.shadowBlur = this.r * 2;
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.r, 0, 2 * Math.PI, false);
-      ctx.closePath();
-      ctx.fill();
-    }
+        Dot.prototype.link = function () {
+          if (this.id == 0) return;
+          var previousDot1 = getPreviousDot(this.id, 1);
+          var previousDot2 = getPreviousDot(this.id, 2);
+          var previousDot3 = getPreviousDot(this.id, 3);
+          if (!previousDot1) return;
+          ctx.strokeStyle = this.linkColor;
+          ctx.moveTo(previousDot1.x, previousDot1.y);
+          ctx.beginPath();
+          ctx.lineTo(this.x, this.y);
+          if (previousDot2 != false) ctx.lineTo(previousDot2.x, previousDot2.y);
+          if (previousDot3 != false) ctx.lineTo(previousDot3.x, previousDot3.y);
+          ctx.stroke();
+          ctx.closePath();
+        }
 
-    Dot.prototype.link = function () {
-      if (this.id == 0) return;
-      var previousDot1 = getPreviousDot(this.id, 1);
-      var previousDot2 = getPreviousDot(this.id, 2);
-      var previousDot3 = getPreviousDot(this.id, 3);
-      if (!previousDot1) return;
-      ctx.strokeStyle = this.linkColor;
-      ctx.moveTo(previousDot1.x, previousDot1.y);
-      ctx.beginPath();
-      ctx.lineTo(this.x, this.y);
-      if (previousDot2 != false) ctx.lineTo(previousDot2.x, previousDot2.y);
-      if (previousDot3 != false) ctx.lineTo(previousDot3.x, previousDot3.y);
-      ctx.stroke();
-      ctx.closePath();
-    }
+        function getPreviousDot(id, stepback) {
+          if (id == 0 || id - stepback < 0) return false;
+          if (typeof dots[id - stepback] != "undefined") return dots[id - stepback];
+          else return false;//getPreviousDot(id - stepback);
+        }
 
-    function getPreviousDot(id, stepback) {
-      if (id == 0 || id - stepback < 0) return false;
-      if (typeof dots[id - stepback] != "undefined") return dots[id - stepback];
-      else return false;//getPreviousDot(id - stepback);
-    }
+        Dot.prototype.move = function () {
+          this.a -= this.aReduction;
+          if (this.a <= 0) {
+            this.die();
+            return
+          }
+          this.color = "rgba(255,255,255," + this.a + ")";
+          this.linkColor = "rgba(255,255,255," + this.a / 4 + ")";
+          this.x = this.x + Math.cos(degToRad(this.dir)) * (this.speed + 0 / 100),
+            this.y = this.y + Math.sin(degToRad(this.dir)) * (this.speed + 0 / 100);
 
-    Dot.prototype.move = function () {
-      this.a -= this.aReduction;
-      if (this.a <= 0) {
-        this.die();
-        return
+          this.draw();
+          this.link();
+        }
+
+        Dot.prototype.die = function () {
+          dots[this.id] = null;
+          delete dots[this.id];
+        }
+
+        var mouseStar = {
+          x: 0,
+          y: 0,
+          r: 3,
+          color: "rgba(255,255,255,1)"
+        };
+
+
+        var canvas = document.getElementById('canvas'),
+          ctx = canvas.getContext('2d'),
+          WIDTH,
+          HEIGHT,
+          mouseMoving = false,
+          mouseMoveChecker,
+          mouseX,
+          mouseY,
+          stars = [],
+          initStarsPopulation = 150,
+          dots = [];
+
+        setCanvasSize();
+        init();
+
+        // 視窗大小變動時，自動更新 canvas 尺寸並重新初始化星空
+        window.addEventListener("resize", function () {
+          setCanvasSize();
+          init();
+        });
+
+        function setCanvasSize() {
+          WIDTH = document.documentElement.clientWidth,
+            HEIGHT = document.documentElement.clientHeight;
+
+          canvas.setAttribute("width", WIDTH);
+          canvas.setAttribute("height", HEIGHT);
+        }
+
+        function init() {
+          ctx.strokeStyle = "white";
+          ctx.shadowColor = "white";
+          for (var i = 0; i < initStarsPopulation; i++) {
+            stars[i] = new Star(i, Math.floor(Math.random() * WIDTH), Math.floor(Math.random() * HEIGHT));
+            //stars[i].draw();
+          }
+          ctx.shadowBlur = 0;
+          // 只在第一次呼叫 init() 時啟動動畫
+          if (!animationStarted) {
+            animate();
+            animationStarted = true;
+          }
+        }
+
+        function animate() {
+          ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+          for (let star of stars) {
+            if (!star) continue;   // 若 star 為 null 或 undefined 就跳過
+            star.move();
+          }
+
+          for (let dot of dots) {
+            if (!dot) continue;    // 若 dot 為 null 或 undefined 就跳過
+            dot.move();
+          }
+          drawIfMouseMoving();
+          requestAnimationFrame(animate);
+
+          // 畫恆亮星星
+          ctx.fillStyle = mouseStar.color;
+          ctx.shadowBlur = mouseStar.r * 2;
+          ctx.beginPath();
+          ctx.arc(mouseStar.x, mouseStar.y, mouseStar.r, 0, 2 * Math.PI);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        window.onmousemove = function (e) {
+          mouseMoving = true;
+          var rect = canvas.getBoundingClientRect(); // 取得 canvas 在頁面的位置
+          mouseX = e.clientX - rect.left;  // 調整成相對 canvas 的 X
+          mouseY = e.clientY - rect.top;   // 調整成相對 canvas 的 Y
+
+          mouseStar.x = mouseX;
+          mouseStar.y = mouseY;
+
+          clearInterval(mouseMoveChecker);
+          mouseMoveChecker = setTimeout(function () {
+            mouseMoving = false;
+          }, 100);
+        }
+
+
+        function drawIfMouseMoving() {
+          if (!mouseMoving) return;
+
+          if (dots.length == 0) {
+            dots[0] = new Dot(0, mouseX, mouseY);
+            dots[0].draw();
+            return;
+          }
+
+          // 隨機 50% 機率生成 dot
+          if (Math.random() < 0.6) return;
+
+          var xVariation = Math.random() > .5 ? -1 : 1;
+          xVariation = xVariation * Math.floor(Math.random() * 50) + 1;
+          var yVariation = Math.random() > .5 ? -1 : 1;
+          yVariation = yVariation * Math.floor(Math.random() * 50) + 1;
+          dots[dots.length] = new Dot(dots.length, mouseX + xVariation, mouseY + yVariation);
+          dots[dots.length - 1].draw();
+        }
+        //setInterval(drawIfMouseMoving, 17);
+
+        function degToRad(deg) {
+          return deg * (Math.PI / 180);
+        }
+        })
       }
-      this.color = "rgba(255,255,255," + this.a + ")";
-      this.linkColor = "rgba(255,255,255," + this.a / 4 + ")";
-      this.x = this.x + Math.cos(degToRad(this.dir)) * (this.speed + 0 / 100),
-        this.y = this.y + Math.sin(degToRad(this.dir)) * (this.speed + 0 / 100);
-
-      this.draw();
-      this.link();
     }
-
-    Dot.prototype.die = function () {
-      dots[this.id] = null;
-      delete dots[this.id];
-    }
-
-    var mouseStar = {
-      x: 0,
-      y: 0,
-      r: 3,
-      color: "rgba(255,255,255,1)"
-    };
-
-
-    var canvas = document.getElementById('canvas'),
-      ctx = canvas.getContext('2d'),
-      WIDTH,
-      HEIGHT,
-      mouseMoving = false,
-      mouseMoveChecker,
-      mouseX,
-      mouseY,
-      stars = [],
-      initStarsPopulation = 150,
-      dots = [];
-
-    setCanvasSize();
-    init();
-
-    // 視窗大小變動時，自動更新 canvas 尺寸並重新初始化星空
-    window.addEventListener("resize", function () {
-      setCanvasSize();
-      init();
-    });
-
-    function setCanvasSize() {
-      WIDTH = document.documentElement.clientWidth,
-        HEIGHT = document.documentElement.clientHeight;
-
-      canvas.setAttribute("width", WIDTH);
-      canvas.setAttribute("height", HEIGHT);
-    }
-
-
-
-    function init() {
-      ctx.strokeStyle = "white";
-      ctx.shadowColor = "white";
-      for (var i = 0; i < initStarsPopulation; i++) {
-        stars[i] = new Star(i, Math.floor(Math.random() * WIDTH), Math.floor(Math.random() * HEIGHT));
-        //stars[i].draw();
-      }
-      ctx.shadowBlur = 0;
-      // 只在第一次呼叫 init() 時啟動動畫
-      if (!animationStarted) {
-        animate();
-        animationStarted = true;
-      }
-    }
-
-    function animate() {
-      ctx.clearRect(0, 0, WIDTH, HEIGHT);
-
-        for (let star of stars) {
-    if (!star) continue;   // 若 star 為 null 或 undefined 就跳過
-    star.move();
-}
-
-for (let dot of dots) {
-    if (!dot) continue;    // 若 dot 為 null 或 undefined 就跳過
-    dot.move();
-}
-      drawIfMouseMoving();
-      requestAnimationFrame(animate);
-
-      // 畫恆亮星星
-      ctx.fillStyle = mouseStar.color;
-      ctx.shadowBlur = mouseStar.r * 2;
-      ctx.beginPath();
-      ctx.arc(mouseStar.x, mouseStar.y, mouseStar.r, 0, 2 * Math.PI);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    window.onmousemove = function (e) {
-      mouseMoving = true;
-      var rect = canvas.getBoundingClientRect(); // 取得 canvas 在頁面的位置
-      mouseX = e.clientX - rect.left;  // 調整成相對 canvas 的 X
-      mouseY = e.clientY - rect.top;   // 調整成相對 canvas 的 Y
-
-      mouseStar.x = mouseX;
-      mouseStar.y = mouseY;
-
-      clearInterval(mouseMoveChecker);
-      mouseMoveChecker = setTimeout(function () {
-        mouseMoving = false;
-      }, 100);
-    }
-
-
-    function drawIfMouseMoving() {
-      if (!mouseMoving) return;
-
-      if (dots.length == 0) {
-        dots[0] = new Dot(0, mouseX, mouseY);
-        dots[0].draw();
-        return;
-      }
-
-      // 隨機 50% 機率生成 dot
-      if (Math.random() < 0.6) return;
-
-      var xVariation = Math.random() > .5 ? -1 : 1;
-      xVariation = xVariation * Math.floor(Math.random() * 50) + 1;
-      var yVariation = Math.random() > .5 ? -1 : 1;
-      yVariation = yVariation * Math.floor(Math.random() * 50) + 1;
-      dots[dots.length] = new Dot(dots.length, mouseX + xVariation, mouseY + yVariation);
-      dots[dots.length - 1].draw();
-    }
-    //setInterval(drawIfMouseMoving, 17);
-
-    function degToRad(deg) {
-      return deg * (Math.PI / 180);
-    }
-    })
-  }
-}
-
   </script>
 
 <style>
