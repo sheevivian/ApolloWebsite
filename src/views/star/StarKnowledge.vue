@@ -12,48 +12,57 @@
 
       <!-- 旋轉木馬 -->
       <div class="carouselSize">
-        <div id="carouselExampleIndicators" class="carousel slide position-relative h-100">
+        <div id="carouselExampleIndicators" class="carousel slide position-relative h-100" data-bs-ride="carousel">
           <!-- 底部小圓點 -->
           <div class="carousel-indicators">
-            <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="0" class="active"
-              aria-current="true" aria-label="Slide 1"></button>
-            <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="1"
-              aria-label="Slide 2"></button>
-            <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="2"
-              aria-label="Slide 3"></button>
+            <button
+              v-for="(img, index) in fristNew.images"
+              :key="index"
+              type="button"
+              data-bs-target="#carouselExampleIndicators"
+              :data-bs-slide-to="index"
+              :class="{ active: index === 0 }"
+              :aria-label="`Slide ${index + 1}`"
+            ></button>
           </div>
 
           <!-- 圖片區 -->
           <div class="carousel-inner h-100">
-            <div class="carousel-item active h-100">
-              <img
-                src="https://media.istockphoto.com/id/184103864/zh/%E7%85%A7%E7%89%87/clouds-on-sky.jpg?s=612x612&w=0&k=20&c=hqHHLtASaARsE9y65V5AsfKmBASBbBiKLDlMUy2wdlY="
-                class="d-block w-100 h-100" alt="...">
-            </div>
-            <div class="carousel-item h-100">
-              <img src="https://images.pexels.com/photos/1169754/pexels-photo-1169754.jpeg"
-                class="d-block w-100 h-100" alt="...">
-            </div>
-            <div class="carousel-item h-100">
-              <img src="https://images.pexels.com/photos/301599/pexels-photo-301599.jpeg"
-                class="d-block w-100 h-100" alt="...">
+            <div
+              v-for="(img, index) in fristNew.images"
+              :key="index"
+              class="carousel-item h-100"
+              :class="{ active: index === 0 }"
+            >
+              <img :src="img" class="d-block w-100 h-100" alt="news image" />
             </div>
           </div>
 
           <!-- 左右箭頭 -->
-          <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="prev">
+          <button
+            class="carousel-control-prev"
+            type="button"
+            data-bs-target="#carouselExampleIndicators"
+            data-bs-slide="prev"
+          >
             <span class="carousel-control-prev-icon" aria-hidden="true"></span>
             <span class="visually-hidden">Previous</span>
           </button>
-          <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="next">
+          <button
+            class="carousel-control-next"
+            type="button"
+            data-bs-target="#carouselExampleIndicators"
+            data-bs-slide="next"
+          >
             <span class="carousel-control-next-icon" aria-hidden="true"></span>
             <span class="visually-hidden">Next</span>
           </button>
         </div>
       </div>
 
-
-
+      <div>
+        
+      </div>
     </div>
   </div>
 </template>
@@ -66,7 +75,7 @@ const baseFaqsUrl = "https://localhost:7231/api/News";
 const query = ref("");
 const currentPage = ref(1);
 const pageSize = ref(10);
-const fristNew
+const fristNew = ref([]);
 
 const news = ref({
   page: 1,
@@ -86,6 +95,7 @@ async function fetchNews(page) {
     if (!res.ok) throw new Error("API 取得失敗");
 
     const data = await res.json();
+    console.log(data)
     news.value = data;
     currentPage.value = data.page;
   } catch (error) {
@@ -99,19 +109,20 @@ async function fetchFristNews() {
   try {
     const res = await fetch(`${baseFaqsUrl}/Latest`);
     if (!res.ok) throw new Error("API 取得失敗");
-
     const data = await res.json();
-    news.value = data;
+    console.log(data)
+    fristNew.value = data;
   } catch (error) {
     console.error(error);
-    news.value.items = [];
+    fristNew.value = [];
   }
 }
 
 onMounted(()=>{
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  fetchNews(1)
+  fetchNews(1);
+  fetchFristNews()
 })
 
 
@@ -170,11 +181,17 @@ onMounted(()=>{
   top: 50%;
   transform: translateY(-50%);
   width: 10%;
+  height: 100%;
 }
 
 /* 讓下方圓點回來顯示 */
 .carousel-indicators {
   bottom: 10px;
   z-index: 2;
+}
+
+/* 圓點大小與顏色可調整 */
+.carousel-indicators button {
+  width: 40px;
 }
 </style>
