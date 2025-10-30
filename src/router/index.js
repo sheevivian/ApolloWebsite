@@ -22,6 +22,111 @@ const router = createRouter({
       name: 'cart',
       component: Cart, // 直接引入購物車頁面
     },
+    {
+      path: "/shop",
+      name: "shop",
+      component: () => import("../views/shop/ShopView.vue"),
+    },
+    {
+      path: "/shop/:category/:id", // 動態路由參數
+      name: "shop-detail",
+      component: () => import("../views/shop/ProductDetail.vue"),
+      props: true, // ✅ 讓 route 參數以 props 傳入 component
+    },
+    {
+      path: "/shop/:category", // 動態路由參數
+      name: "shop-category",
+      component: () => import("../views/shop/ShopCategoryView.vue"),
+      props: true, // ✅ 讓 route 參數以 props 傳入 component
+    },
+    {
+      path: "/aboutus",
+      name: "aboutus",
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import("../views/AboutUs.vue"),
+    },
+    {
+      path: "/guide/about",
+      name: "guideabout",
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import("../views/guide/GuideAbout.vue"),
+    },
+    {
+      path: "/star/staronline",
+      name: "staronline",
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import("../views/star/StarOnline.vue"),
+    },
+    {
+      path: "/guide/transport",
+      name: "guidetransport",
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import("../views/guide/GuideTransport.vue"),
+    },
+    {
+      path: "/guide/time",
+      name: "guidetime",
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import("../views/guide/GuideTime.vue"),
+    },
+    {
+      path: "/guide/rules",
+      name: "guiderules",
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import("../views/guide/GuideRules.vue"),
+    },
+    {
+      path: "/guide/ticket",
+      name: "guideticket",
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import("../views/guide/GuideTicket.vue"),
+    },
+    {
+      path: "/guide",
+      name: "guide",
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import("../views/guide/GuideView.vue"),
+    },
+    {
+      path: "/show",
+      name: "show",
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import("../views/show/ShowView.vue"),
+    },
+    {
+      path: "/star",
+      name: "star",
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import("../views/star/StarView.vue"),
+    },
+    {
+      path: "/service",
+      name: "service",
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import("../views/service/ServiceView.vue"),
+    },
 
     {
       path: '/checkout',
@@ -33,6 +138,20 @@ const router = createRouter({
       name: 'paydone',
       component: PayDone, // 直接引入付款完成頁面
     },
+    {
+      path: "/star/forecast",
+      name: "starforecast",
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import("../views/star/StarForecast.vue"),
+    },
+    {
+      path: "/member",
+      name: "member",
+      component: () => import("../views/MemberHome.vue"), // 新增這頁
+    },
+    { path: "/login", component: () => import("@/views/LoginView.vue") },
   ],
 })
 

@@ -1,6 +1,6 @@
 <script setup>
-  /* global bootstrap */
-  import { ref, onMounted, computed, watch, nextTick } from 'vue';
+  /* global bootstrap, $ */
+  import { ref, onMounted, computed, watch, nextTick, onBeforeUnmount } from 'vue';
   import ShopCategory from '@/components/ShopCategory.vue';
 
   const baseAddress = 'https://localhost:7231';
@@ -40,12 +40,20 @@
     return pages
   })
 
-  console.log(pagedProducts.value);
-
   // 網頁載入時自動呼叫 API
   onMounted(() => {
     fetchLatestProducts();
     fetchTopSellingProducts();
+
+    $('#ShopCateMenu').addClass('displayNone')
+
+    $(window).on('scroll.shopmenu', function () {
+      if ($(window).scrollTop() > 400) {
+        $('#ShopCateMenu').fadeIn()
+      } else {
+        $('#ShopCateMenu').fadeOut()
+      }
+    })
   });
 
   watch(pagedProducts, async () => {
@@ -57,12 +65,16 @@
       carousel.to(0); // 跳到第一頁
     }
   });
+
+  onBeforeUnmount(() => {
+    // 清除事件避免影響其他頁
+    $(window).off('scroll.shopmenu');
+  });
 </script>
 
 <template>
-  <div class="bg-white" style="height: 100%;">
-    <ShopCategory/>
-
+  <ShopCategory/>
+  <div class="bg-white" style="margin-top: -45px; padding-bottom: 30px;">
     <!-- 輪播Banner -->
     <div id="carouselExampleIndicators" class="carousel slide custom-carousel mx-auto">
       <div class="carousel-indicators">
@@ -90,7 +102,7 @@
         <span class="visually-hidden">Next</span>
       </button>
     </div>
-
+    <!-- 商品列表 -->
     <div class="container">
       <!-- 新品上市 -->
       <div class="displayItem">
@@ -98,11 +110,11 @@
           <span class="deco_block me-3"></span>新品上市
         </h3>
         <div class="d-flex flex-row gap-3 flex-wrap">
-          <RouterLink v-for="product in latestProducts" :key="product.productNo" :to="`/shop/${product.productNo}`" class="d-flex flex-column text-decoration-none" style="width: 200px;">
+          <RouterLink v-for="product in latestProducts" :key="product.productNo" :to="`/shop/${product.productCategoryNo}/${product.productNo}`" class="d-flex flex-column text-decoration-none" style="width: 200px;">
             <div class="product-card d-flex flex-column position-relative">
               <img :src="product.imageUrl" alt="" style="width: 200px; height: 200px; object-fit: cover; border-radius: 15px;">
               <template v-if="product.salePrice">
-                <div class="rounded-start" style="position:absolute; top: 18px; right: 0px; padding-left: 5px; padding-right: 3px; background-color: #FF5449; box-shadow: -3px 3px 5px #948F94; font-weight: bold; ">
+                <div class="rounded-start" style="position:absolute; top: 18px; right: 0px; padding-left: 8px; padding-right: 5px; background-color: #FF5449; box-shadow: -3px 3px 3px rgba(148, 143, 148, 0.5); font-weight: bold; ">
                   <span style="font-size: 20px; color: #FFFFFF;">{{ Math.round(product.salePrice / product.originalPrice * 100) }}</span>
                   <span style="color: #FFDAD6;">折</span>
                 </div>
@@ -145,7 +157,7 @@
             <!-- 分頁 CarouselItem -->
             <div v-for="(page, pageIndex) in pagedProducts" :key="pageIndex" :class="['carousel-item', { active: pageIndex === 0 }]">
               <div class="d-flex justify-content-center gap-3 flex-wrap">
-                <RouterLink v-for="(product, index) in page" :key="product.productNo" :to="`/shop/${product.productNo}`" class="d-flex flex-column text-decoration-none" style="display: block;">
+                <RouterLink v-for="(product, index) in page" :key="product.productNo" :to="`/shop/${product.productCategoryNo}/${product.productNo}`" class="d-flex flex-column text-decoration-none" style="display: block;">
                   <div class="d-flex flex-column position-relative bg-white p-3 product-card" style="width: 232px; border-radius: 15px;">
                     <!-- 勳章序號 -->
                     <div class="medal position-absolute top-0 start-0 rounded-circle m-2 text-center">
@@ -153,6 +165,12 @@
                     </div>
                     <!-- 商品圖片 -->
                     <img :src="product.imageUrl" alt="" style="width:200px; height:200px; object-fit:cover; border-top-left-radius: 50px; border-top-right-radius: 50px;"/>
+                    <template v-if="product.salePrice">
+                      <div class="rounded-start" style="position:absolute; top: 18px; right: 0px; padding-left: 8px; padding-right: 5px; background-color: #FF5449; box-shadow: -3px 3px 3px rgba(148, 143, 148, 0.5); font-weight: bold; ">
+                        <span style="font-size: 20px; color: #FFFFFF;">{{ Math.round(product.salePrice / product.originalPrice * 100) }}</span>
+                        <span style="color: #FFDAD6;">折</span>
+                      </div>
+                    </template>
                     <!-- 商品名稱與價格 -->
                     <div class="d-flex flex-column pt-2">
                       <span class="text-limit-2" style="font-size: 18px; font-weight: bold; color: #000000;">
@@ -385,24 +403,24 @@
       </div>
 
       <!-- 精選文章 -->
-      <div class="row displayItem">
+      <!-- <div class="row displayItem">
         <h3 class="fs-3 title-style">
           <span class="deco_block me-3"></span>天文知識庫
         </h3>
-      </div>
+      </div> -->
     </div>
   </div>
 </template>
 
 
 
-<style>
-/* body {
-    background-color: #FFFFFF;
-  } */
+
+<style scoped>
+  .displayNone{
+    display: none;
+  }
 
   .custom-carousel {
-    margin-top: -45px;
     height: 650px;
     width: 100vw;
   }

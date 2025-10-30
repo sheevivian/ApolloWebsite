@@ -67,8 +67,11 @@ export default {
     const route = useRoute();
 
     const handleScroll = () => {
-      if (route.path === '/') {
-        // 首頁滾動透明到紫色
+
+      if (route.path.includes('/shop')) {
+          $(".topbar").addClass("remove");
+      } else {
+        $(".topbar").removeClass("remove");
         if ($(window).scrollTop() > 200) {
           $(".topbar").addClass("fixed");
         } else {
