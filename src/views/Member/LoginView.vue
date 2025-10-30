@@ -31,10 +31,12 @@ const login = async () => {
   }
 
   try {
-   const res = await axios.post('https://localhost:7231/api/Auth/Login', {
-   Account: account.value,
-   Password: password.value
-  })
+   const res = await axios.post('https://localhost:7231/api/Auth/Login'
+, {
+  Account: account.value,
+  Password: password.value
+})
+
 
     if (res.data.success) {
       localStorage.setItem('token', res.data.token)
