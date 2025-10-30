@@ -4,17 +4,37 @@
       <h2 class="mb-4">會員登入</h2>
 
       <form class="login-form" @submit.prevent="login">
-        <input type="text" placeholder="帳號或 Email" v-model="account" />
-        <input type="password" placeholder="密碼" v-model="password" />
+        <input
+          type="text"
+          placeholder="帳號或 Email"
+          v-model="account"
+        />
+        <input
+          type="password"
+          placeholder="密碼"
+          v-model="password"
+        />
 
-        <button type="submit" class="login-btn">
-          登入
+        <button type="submit" class="login-btn" :disabled="loading">
+          {{ loading ? '登入中...' : '登入' }}
         </button>
       </form>
+
       <p class="mt-3">
-  還沒有帳號嗎？
-  <RouterLink to="/register" class="register-link">立即註冊</RouterLink>
-</p>
+        還沒有帳號嗎？
+        <RouterLink to="/register" class="register-link">立即註冊</RouterLink>
+      </p>
+
+      <div class="divider">或使用社群帳號登入</div>
+
+      <div class="social-login">
+        <button class="google-btn" @click="loginWithGoogle">
+          <i class="fab fa-google"></i> Google
+        </button>
+        <button class="facebook-btn" @click="loginWithFacebook">
+          <i class="fab fa-facebook-f"></i> Facebook
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -26,6 +46,7 @@ import { useRouter } from 'vue-router'
 
 const account = ref('')
 const password = ref('')
+const loading = ref(false)
 const router = useRouter()
 
 const login = async () => {
@@ -34,28 +55,52 @@ const login = async () => {
     return
   }
 
-  try {
-   const res = await axios.post('https://localhost:7231/api/Auth/Login'
-, {
-  Account: account.value,
-  Password: password.value
-})
+  loading.value = true
 
+  try {
+    const res = await axios.post('https://localhost:7231/api/Auth/Login', {
+      Account: account.value,
+      Password: password.value
+    })
 
     if (res.data.success) {
+      // 儲存 Token
       localStorage.setItem('token', res.data.token)
+      localStorage.setItem('user', JSON.stringify(res.data.user))
+
       alert('登入成功！')
-      router.push('/member') // 登入成功跳會員中心
+
+      // 判斷是否需要完善資料
+      if (res.data.needsProfile) {
+        router.push('/member/complete-profile')
+      } else {
+        router.push('/member')
+      }
     } else {
       alert('登入失敗：' + res.data.message)
     }
   } catch (err) {
-    alert('登入錯誤：請確認伺服器是否啟動')
+    if (err.response) {
+      alert('登入失敗：' + (err.response.data.message || '帳號或密碼錯誤'))
+    } else {
+      alert('無法連接伺服器，請確認伺服器是否啟動')
+    }
     console.error(err)
+  } finally {
+    loading.value = false
   }
 }
-</script>
 
+// 🔜 之後實作 Google 登入
+const loginWithGoogle = () => {
+  alert('Google 登入功能開發中...')
+}
+
+// 🔜 之後實作 Facebook 登入
+const loginWithFacebook = () => {
+  alert('Facebook 登入功能開發中...')
+}
+</script>
 
 <style scoped>
 .login-page {
@@ -99,8 +144,13 @@ const login = async () => {
   transition: background 0.3s;
 }
 
-.login-btn:hover {
+.login-btn:hover:not(:disabled) {
   background: #5c2f8f;
+}
+
+.login-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .register-link {
@@ -134,6 +184,7 @@ const login = async () => {
   color: white;
   cursor: pointer;
   transition: opacity 0.3s;
+  font-size: 14px;
 }
 
 .google-btn {

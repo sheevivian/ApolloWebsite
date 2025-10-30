@@ -52,7 +52,7 @@
         <li><RouterLink to="/aboutus" class="nav-link">關於我們</RouterLink></li>
       </ul>
     </nav>
-    <div class="member me-5">
+  <div class="member me-5">
   <ul>
     <li class="member-item" v-if="isLoggedIn">
   <!-- 已登入時顯示下拉選單 -->

@@ -19,24 +19,34 @@ import axios from 'axios'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
+const name = ref('')
 const account = ref('')
 const email = ref('')
 const password = ref('')
 const router = useRouter()
 
 const register = async () => {
-  if (!account.value || !email.value || !password.value) {
+  if (!name.value || !account.value || !email.value || !password.value) {
     alert('請完整輸入資料')
     return
   }
 
   try {
-    const res = await axios.post('https://localhost:7231/api/Auth/Register', {
-  Account: account.value,
-  Email: email.value,
-  Password: password.value
-})
+    console.log('準備送出的資料：', {
+      Name: name.value,
+      Account: account.value,
+      Email: email.value,
+      Password: password.value
+    })
 
+    const res = await axios.post('https://localhost:7231/api/Auth/Register', {
+      Name: name.value,
+      Account: account.value,
+      Email: email.value,
+      Password: password.value
+    })
+
+    console.log('回應：', res.data)
 
     if (res.data.success) {
       alert('註冊成功！請登入')
@@ -45,8 +55,21 @@ const register = async () => {
       alert('註冊失敗：' + res.data.message)
     }
   } catch (err) {
-    console.error(err)
-    alert('註冊時發生錯誤，請確認伺服器是否啟動')
+    console.error('完整錯誤：', err)
+    console.error('錯誤回應：', err.response)
+
+    if (err.response) {
+      // 伺服器有回應但是錯誤
+      console.error('錯誤狀態碼：', err.response.status)
+      console.error('錯誤資料：', err.response.data)
+      alert(`註冊失敗 (${err.response.status})：\n${err.response.data.message || err.response.data}`)
+    } else if (err.request) {
+      // 請求已發出但沒有收到回應
+      alert('無法連接伺服器，請確認伺服器是否啟動')
+    } else {
+      // 其他錯誤
+      alert('發生未知錯誤：' + err.message)
+    }
   }
 }
 </script>
