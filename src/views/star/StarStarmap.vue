@@ -41,6 +41,7 @@
             <!-- flex-column 讓內容上下排列 -->
             <div class="card-body d-flex flex-column">
                 <p class="card-title fw-bold text-truncate-1 ">{{item.name}}</p>
+
                 <!-- 限制描述文字只顯示兩行 -->
                 <span class="card-text text-truncate-2 mb-2 ">
                     {{ item.desc }}
@@ -86,7 +87,7 @@ const router = useRouter();
 
 const starMap = ref({
   page: 1,
-  pageSize: 8,
+  pageSize: 12,
   total: 0,
   totalPages: 0,
   items: []
@@ -96,7 +97,7 @@ const starMap = ref({
 async function fetchStarMaps(page) {
   try{
     const keywordParam = encodeURIComponent(query.value.trim());
-    const res = await fetch(`${baseFaqsUrl}?page=${page}&pageSize=8&keyword=${keywordParam}`)
+    const res = await fetch(`${baseFaqsUrl}?page=${page}&pageSize=12&keyword=${keywordParam}`)
      if (!res.ok) {
       alert("API取得失敗");
       starMap.value.items = [];
@@ -138,7 +139,6 @@ function goDetail(id) {
 }
 
 onMounted (()=>{
-  window.scrollTo({ top: 0, behavior: 'smooth' });
   AOS.init({
     duration: 1000, // 動畫持續時間
     once: false     // 滾動一次就停留動畫
@@ -254,7 +254,7 @@ onMounted (()=>{
 .cardDetail {
     border: none;
     border-radius: 1rem;
-    background: #6b6b6b52; /* 深色卡片 */
+    background: #2e2e2e; /* 深色卡片 */
     box-shadow: 0 4px 12px rgba(0,0,0,0.6); /* 卡片陰影 */
     transition: transform 0.3s ease, box-shadow 0.3s ease;
     display: flex;
