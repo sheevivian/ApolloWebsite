@@ -113,9 +113,8 @@ async function loadTags() {
     const data = Array.isArray(result) ? result : [];
 
     tags.value = data.map((t) => ({
-      // 嘗試使用小寫的 'no' 和 'name' 來對應 JSON 鍵
       no: t.No || t.no,
-      name: t.Name || t.name // <-- 關鍵修改：嘗試讀取 'name' 鍵
+      name: t.Name || t.name
     }));
 
     console.log("[Tags Loaded] Count:", tags.value.length, tags.value); // 再次檢查 Console
@@ -132,13 +131,12 @@ function syncQueryToUrl() {
 
 function onSelectTag(t) {
   query.tag = t?.name || t;
-  router.push({ path: "/event-filter", query: { tag: query.tag || undefined, }, });
+  router.push({ path: "/show/event-filter", query: { tag: query.tag || undefined, }, });
 }
 
 function clearTag() {
   query.tag = "";
-  // 導航到 event-filter 頁面，移除 tag 查詢參數
-  router.push({ path: "/event-filter", query: { tag: undefined, }, });
+  router.push({ path: "/show/event-filter", query: { tag: undefined, }, });
 }
 
 function removeAllFilters() {
@@ -148,7 +146,7 @@ function removeAllFilters() {
 
 watch(() => route.query, (q) => {
   query.tag = (q.tag ?? "").toString();
-  if (route.path === '/show/EventFilterView.vue' || route.path === '/event-filter') { load(); loadTags();}
+  if (route.path === '/show/EventFilterView.vue' || route.path === '/show/event-filter') { load(); loadTags(); }
 }, { deep: true });
 
 onMounted(() => {
@@ -182,30 +180,18 @@ function formatPermanentEventTime(startDateStr) {
         <p class="hero__title">活動總覽</p>
       </div>
     </section>
-    <div class="page__container">
-      <BreadCrumb class="page__breadcrumb" />
-
+    <div class="container text-white mt-2 mb-5">
+      <BreadCrumb />
       <section class="m-filter-tags-direct">
-        <RouterLink
-          v-for="tag in tags"
-          :key="tag.no || tag.name"
-          :to="{ path: '/event-filter', query: { tag: tag.name } }"
-          :class="['m-filter__tag-item', { 'm-filter__tag-item--active': query.tag === tag.name }]"
-          @click.prevent="onSelectTag(tag)"
-
-          :style="{
-            height: 'auto',
-            minHeight: '42px',
-            lineHeight: '1.5',
-            color: query.tag === tag.name ? '#fff' : '#333', /* 確保文字顏色是可見的深色/白色 */
-            background: query.tag === tag.name ? '#733db1' : '#fff' /* 確保背景是可見的顏色 */
-          }"
-        >
+        <RouterLink v-for="tag in tags" :key="tag.no || tag.name"
+          :to="{ path: '/show/event-filter', query: { tag: tag.name } }"
+          :class="['m-arrowRight-tags', { 'm-arrowRight-tags--active': query.tag === tag.name }]"
+          @click.prevent="onSelectTag(tag)">
           {{ tag.name }}
         </RouterLink>
       </section>
 
-      <section v-if="route.path === '/event-filter' && (query.tag)" class="m-searchPanel">
+      <section v-if="route.path === '/show/event-filter' && (route.query.tag)" class="m-searchPanel">
         <div class="searchPanel">
           <p class="searchPanel__title">篩選條件:</p>
           <ul class="searchPanel__list">
@@ -318,13 +304,7 @@ function formatPermanentEventTime(startDateStr) {
   color: #4d4d4d;
 }
 
-.page__container {
-  width: min(1200px, 92%);
-  margin: 0 auto;
-  padding: 24px 0 56px;
-}
-
-.page__breadcrumb {
+page__breadcrumb {
   margin: 12px 0 24px;
 }
 
@@ -333,6 +313,10 @@ function formatPermanentEventTime(startDateStr) {
   width: 100%;
   height: 450px;
   background: url("/img/eventcover.jpg")center bottom/cover no-repeat;
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: cover;
+  background-attachment: fixed
 }
 
 .hero__overlay {
@@ -340,7 +324,7 @@ function formatPermanentEventTime(startDateStr) {
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(107, 107, 107, 0.082);
 }
 
 .hero__title {
@@ -358,51 +342,60 @@ function formatPermanentEventTime(startDateStr) {
   flex-wrap: wrap;
   align-items: center;
 }
+
 .m-filter__tag-item {
- padding: 10px 16px;
- background: #fff;
- border: 1px solid #ddd;
- color: #333;
- font-size: 14px;
+  padding: 10px 16px;
+  background: url("/img/NicePng_ticket-png_364966.png") center center / contain no-repeat;
+  border: none;
+  color: #333;
+  font-size: 14px;
   display: inline-block;
-  justify-content: center; /* 水平居中 */
-  align-items: center; /* 垂直居中 */
- height: auto !important;
- min-height: 0; /* 移除最小高度限制 */
- line-height: normal; /* 移除行高限制 */
+  justify-content: center;
+  align-items: center;
+  height: auto !important;
+  min-height: 0;
+  line-height: normal;
+  text-align: center;
+  /* 確保文字居中 */
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  white-space: nowrap;
+  /* box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); */
 }
 
 .m-filter-tags-direct .m-filter__tag-item {
- padding: 10px 16px;
- background: #fff;
- border: 1px solid #ddd;
- cursor: pointer;
- transition: all 0.2s;
- text-decoration: none;
- color: #333 !important;
- font-size: 14px;
- border-radius: 0;
- white-space: nowrap;
- display: block;
- text-align: center;
- box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-height: auto !important;
- min-height: 42px;
- line-height: 1.5;
+  padding: 10px 16px;
+  border: none;
+  /* <-- 移除邊框 */
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  color: #333 !important;
+  font-size: 14px;
+  border-radius: 0;
+  /* 如果 border 移除，這個可能就不那麼重要了 */
+  white-space: nowrap;
+  display: block;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  height: auto !important;
+  min-height: 42px;
+  line-height: 1.5;
 }
 
 .m-filter__tag-item:hover {
   border-color: #733db1;
-  background: #f8f8f8;
+
   color: #733db1;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 .m-filter__tag-item--active {
   border-color: #733db1 !important;
- background: #733db1 !important;
- color: #fff !important;
- box-shadow: 0 4px 8px rgba(115, 61, 177, 0.3);
+  background: #733db1 !important;
+  color: #fff !important;
+  box-shadow: 0 4px 8px rgba(115, 61, 177, 0.3);
 }
 
 .icon-close {
@@ -457,7 +450,7 @@ height: auto !important;
 }
 
 .m-arrowRight {
-  padding: 10px 24px;
+  padding: 10px 14px;
   background: transparent;
   border: 2px solid #733db1;
   color: #d4ebff;
@@ -1000,9 +993,37 @@ height: auto !important;
   z-index: 9999;
 }
 
+.m-arrowRight-tags {
+  padding: 8px 8px;
+  background: transparent;
+  border: 2px solid #733db193;
+  color: #AE97C7;
+  font-size: 16px;
+  text-decoration: none;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.m-arrowRight-tags:hover {
+  background: #733db1;
+  color: #fff;
+  border-color: black;
+}
+
+.m-arrowRight-tags--active {
+  background: #733db1 !important;
+  color: #fff !important;
+  border-color: white;
+  box-shadow: 0 2px 4px rgba(115, 61, 177, 0.5);
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
   }
+}
+
+.m-expoInfo__date{
+  color:#958E98 ;
 }
 </style>

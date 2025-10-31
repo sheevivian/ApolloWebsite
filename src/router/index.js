@@ -83,10 +83,10 @@ const router = createRouter({
       name: 'event',
       component: () => import('../views/show/EventView.vue'),
     },
-    
+
     {// 活動篩選結果
       path: '/show/event-filter',
-      name: 'eventfilter',
+      name: 'event-filter',
       component: () => import('../views/show/EventFilterView.vue'),
     },
     {// 回顧活動總覽
