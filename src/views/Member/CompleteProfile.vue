@@ -11,6 +11,7 @@
         </div>
 
         <form @submit.prevent="submitProfile">
+          <!-- 姓名 -->
           <div class="mb-3">
             <label class="form-label">
               <i class="fi fi-rr-user me-2"></i>姓名 <span class="text-danger">*</span>
@@ -24,6 +25,7 @@
             />
           </div>
 
+          <!-- 手機 -->
           <div class="mb-3">
             <label class="form-label">
               <i class="fi fi-rr-phone-call me-2"></i>手機號碼 <span class="text-danger">*</span>
@@ -40,18 +42,19 @@
             <small class="text-muted">請輸入 10 位數字</small>
           </div>
 
+          <!-- 地址改為下拉選單 -->
           <div class="mb-4">
             <label class="form-label">
-              <i class="fi fi-rr-marker me-2"></i>地址（選填）
+              <i class="fi fi-rr-marker me-2"></i>居住城市
             </label>
-            <input
-              type="text"
-              class="form-control"
-              v-model="address"
-              placeholder="請輸入地址"
-            />
+            <select class="form-select" v-model="address">
+              <option disabled value="">請選擇城市</option>
+              <option v-for="city in cities" :key="city">{{ city }}</option>
+            </select>
+            <small class="text-muted">選擇主要居住縣市即可</small>
           </div>
 
+          <!-- 按鈕 -->
           <button
             type="submit"
             class="btn btn-primary w-100 mb-2"
@@ -85,7 +88,14 @@ const address = ref('')
 const loading = ref(false)
 const router = useRouter()
 
-// ✅ 使用 fetch async 改寫
+// ✅ 台灣縣市清單
+const cities = [
+  '台北市', '新北市', '基隆市', '桃園市', '新竹市', '新竹縣', '苗栗縣',
+  '台中市', '彰化縣', '南投縣', '雲林縣', '嘉義市', '嘉義縣', '台南市',
+  '高雄市', '屏東縣', '宜蘭縣', '花蓮縣', '台東縣', '澎湖縣', '金門縣', '連江縣'
+]
+
+// ✅ 送出資料（fetch async）
 const submitProfile = async () => {
   if (!name.value || !phone.value) {
     alert('請填寫姓名和手機號碼')
@@ -116,11 +126,10 @@ const submitProfile = async () => {
       body: JSON.stringify({
         Name: name.value.trim(),
         Phone: phone.value.trim(),
-        Address: address.value.trim() || null
+        Address: address.value || null
       })
     })
 
-    // 嘗試解析 JSON
     const data = await res.json().catch(() => null)
     console.log('🔹 回應資料：', data)
 
@@ -146,6 +155,7 @@ const submitProfile = async () => {
   }
 }
 
+// ✅ 略過填寫
 const skipProfile = () => {
   if (confirm('確定要稍後再填嗎？您可以隨時在會員中心補充資料')) {
     router.push('/member')
@@ -213,6 +223,14 @@ const skipProfile = () => {
   padding: 10px;
   transition: all 0.3s;
 }
+
+.profile-card {
+  max-width: 480px;
+  background: #fff;
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 0 20px rgba(0,0,0,0.1);
+  }
 
 .btn-outline-secondary:hover {
   background: #f8f9fa;
