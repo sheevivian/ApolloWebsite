@@ -76,7 +76,6 @@
 </template>
 
 <script setup>
-import axios from 'axios'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -86,6 +85,7 @@ const address = ref('')
 const loading = ref(false)
 const router = useRouter()
 
+// ✅ 使用 fetch async 改寫
 const submitProfile = async () => {
   if (!name.value || !phone.value) {
     alert('請填寫姓名和手機號碼')
@@ -97,39 +97,50 @@ const submitProfile = async () => {
     return
   }
 
+  const token = localStorage.getItem('token')
+  if (!token) {
+    alert('登入已過期，請重新登入')
+    router.push('/login')
+    return
+  }
+
   loading.value = true
 
   try {
-    const token = localStorage.getItem('token')
-    const res = await axios.post(
-      'https://localhost:7231/api/Auth/CompleteProfile',
-      {
-        Name: name.value,
-        Phone: phone.value,
-        Address: address.value || null
+    const res = await fetch('https://localhost:7231/api/Auth/CompleteProfile', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
       },
-      {
-        headers: { Authorization: `Bearer ${token}` }
-      }
-    )
+      body: JSON.stringify({
+        Name: name.value.trim(),
+        Phone: phone.value.trim(),
+        Address: address.value.trim() || null
+      })
+    })
 
-    if (res.data.success) {
-      alert('資料已儲存！')
-      router.push('/member')
-    } else {
-      alert('儲存失敗：' + res.data.message)
-    }
-  } catch (err) {
-    console.error('更新資料錯誤：', err)
+    // 嘗試解析 JSON
+    const data = await res.json().catch(() => null)
+    console.log('🔹 回應資料：', data)
 
-    if (err.response?.status === 401) {
+    if (res.status === 401) {
       alert('登入已過期，請重新登入')
       localStorage.removeItem('token')
       localStorage.removeItem('user')
       router.push('/login')
-    } else {
-      alert('儲存失敗，請稍後再試')
+      return
     }
+
+    if (res.ok && data?.success) {
+      alert(data.message || '資料已儲存！')
+      router.push('/member')
+    } else {
+      alert('儲存失敗：' + (data?.message || '伺服器未回應'))
+    }
+  } catch (err) {
+    console.error('❌ 發生錯誤：', err)
+    alert('連線失敗或伺服器錯誤')
   } finally {
     loading.value = false
   }
