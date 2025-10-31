@@ -124,7 +124,13 @@ const router = createRouter({
   path: '/member/complete-profile',
   name: 'CompleteProfile',
   component: () => import('../views/Member/CompleteProfile.vue')  // ← 改成 Member 資料夾下
+},
+{
+  path: '/auth/callback',
+  name: 'AuthCallback',
+  component: () => import('@/views/Member/AuthCallbackView.vue')
 }
+
   ],
 })
 

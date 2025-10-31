@@ -95,16 +95,25 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'   // ✅ 加這行
 import MemberSidebar from '@/components/MemberSidebar.vue'
 import NasaApod from '@/components/NasaApod.vue'
 
 const user = ref(null)
+const router = useRouter()               // ✅ 宣告 router
 
 onMounted(() => {
-  // 從 localStorage 讀取使用者資料
   const userData = localStorage.getItem('user')
   if (userData) {
     user.value = JSON.parse(userData)
+
+    // 檢查資料完整度
+    if (!user.value.Name || !user.value.Phone) {
+      alert('請先完善個人資料')
+      router.push('/member/complete-profile')
+    }
+  } else {
+    router.push('/login')
   }
 })
 </script>
