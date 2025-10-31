@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch,onMounted  } from 'vue';
+import { ref, watch, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import BreadCrumb from "../../components/BreadCrumb.vue";
 import AOS from "aos";
@@ -92,11 +92,11 @@ onMounted(() => {
     <div class="container text-white mt-2 mb-5">
       <BreadCrumb />
       <div class="event-list-section mt-4">
-        <div class="list-header-controls" >
+        <div class="list-header-controls">
           <h3 data-aos="fade-right" data-aos-delay="200">與「{{ currentTag }}」相關的活動</h3>
           <div class="m-titleBox__btn">
-            <RouterLink to="/show/event" class="m-arrowRight" data-aos="fade" data-aos-delay="200"><i class="fa-solid fa-rocket fa-rotate-270"
-                style="color: #ff5449"></i> 返回活動總覽</RouterLink>
+            <RouterLink to="/show/event" class="m-arrowRight" data-aos="fade" data-aos-delay="200"><i
+                class="fa-solid fa-rocket fa-rotate-270" style="color: #ff5449"></i> 返回活動總覽</RouterLink>
           </div>
         </div>
         <div v-if="loading">
@@ -105,10 +105,14 @@ onMounted(() => {
         <div v-else-if="events.length > 0">
           <p data-aos="fade-right" data-aos-delay="200">共 {{ events.length }} 筆</p>
           <div class="m-permanentList">
-            <div v-for="event in events" :key="event.id" class="m-permanentList__item" data-aos="flip-right" data-aos-delay="200">
+            <div v-for="event in events" :key="event.id" class="m-permanentList__item" data-aos="flip-right"
+              data-aos-delay="200">
               <RouterLink :to="`/events/${event.id}`">
-                <div class="m-permanentList__img"><img :src="event.image || '/img/eventcover.jpg'" :alt="event.title" />
+                <div class="m-permanentList__img">
+                  <img :src="event.image || '/img/eventcover.jpg'" :alt="event.title" />
                 </div>
+                <div v-if="event.isFree" class="free-stamp-logo"></div>
+
                 <div class="m-permanentList__content">
                   <h4>{{ event.title }}</h4>
                   <div class="floorGuide"><i class="fa-solid fa-location-dot" style="color: #ff5449;"></i> {{
@@ -150,9 +154,12 @@ onMounted(() => {
   height: 450px;
   background: url("/img/eventcover.jpg")center bottom/cover no-repeat;
   background-repeat: no-repeat;
-  background-position: center bottom; /* 水平置中，底部對齊 */
-  background-size: cover;             /* 填滿容器 */
-  background-attachment: fixed;       /* 背景固定 */
+  background-position: center bottom;
+  /* 水平置中，底部對齊 */
+  background-size: cover;
+  /* 填滿容器 */
+  background-attachment: fixed;
+  /* 背景固定 */
 }
 
 /* 遮罩與文字 */
@@ -162,7 +169,8 @@ onMounted(() => {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(107, 107, 107, 0.082); /* 半透明遮罩 */
+  background: rgba(107, 107, 107, 0.082);
+  /* 半透明遮罩 */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -222,7 +230,9 @@ onMounted(() => {
   background: #fff;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  transition: all 0.3s
+  transition: all 0.3s;
+  position: relative;
+  /* <-- 關鍵：允許內部元素使用絕對定位 */
 }
 
 .m-permanentList__item:hover {
@@ -240,7 +250,8 @@ onMounted(() => {
 
 .m-permanentList__img {
   width: 100%;
-  overflow: hidden
+  overflow: visible;
+  /* <-- 調整為 visible 確保印章不被裁切 */
 }
 
 .m-permanentList__img img {
@@ -301,5 +312,24 @@ onMounted(() => {
 
 .m-permanentList__item:hover .m-expoInfo__date span {
   color: #fff
+}
+
+/* --- 新增：免費印章樣式 --- */
+.free-stamp-logo {
+  position: absolute;
+  bottom: 10px;
+  /* 距離卡片底部 */
+  right: 10px;
+  /* 距離卡片右側 */
+  width: 70px;
+  /* 印章寬度 */
+  height: 70px;
+  /* 印章高度 */
+  z-index: 5;
+  /* 確保在圖片之上 */
+  background: url("/img/freelogo.jpg") center center / contain no-repeat;
+  transform: rotate(15deg);
+  /* 模擬蓋章的傾斜效果 */
+  opacity: 0.95;
 }
 </style>

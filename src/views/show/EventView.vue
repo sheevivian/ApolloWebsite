@@ -207,7 +207,7 @@ function formatPermanentEventTime(startDateStr) {
         </div>
       </section>
       <section v-if="!noResult && specialEvents.length > 0" class="s-specialEvents">
-        <div class="m-titleBox" >
+        <div class="m-titleBox">
           <div class="m-titleBox__txt" data-aos="fade-right" data-aos-delay="200">
             <h4 class="m-titleDeco"><span>推薦</span></h4>
             <h6>期間限定</h6>
@@ -220,7 +220,8 @@ function formatPermanentEventTime(startDateStr) {
         <div class="m-specialList">
           <div v-for="item in specialEvents" :key="item.no" class="m-specialList__post">
             <RouterLink :to="`/events/${item.no}`" class="m-specialList__pic"
-              :style="{ backgroundImage: `url('/img/eventhomeheropic.jpg')` }" data-aos="fade-right" data-aos-delay="200"></RouterLink>
+              :style="{ backgroundImage: `url('/img/eventhomeheropic.jpg')` }" data-aos="fade-right"
+              data-aos-delay="200"></RouterLink>
             <div class="m-specialList__infoBox" data-aos="fade-left" data-aos-delay="100">
               <RouterLink :to="`/events/${item.no}`" class="m-expoInfo">
                 <div class="m-specialList__infoInner">
@@ -244,17 +245,20 @@ function formatPermanentEventTime(startDateStr) {
       <section v-if="!noResult && activities.length > 0" class="s-permanentEvents">
         <div class="m-titleBox">
           <div class="m-titleBox__txt" data-aos="fade-right" data-aos-delay="200">
-            <h4 class="m-titleDeco" ><span>當期</span></h4>
+            <h4 class="m-titleDeco"><span>當期</span></h4>
             <p>報名下一趟星際旅程</p>
           </div>
         </div>
         <div class="m-permanentList">
-          <div v-for="item in activities" :key="item.no" class="m-permanentList__item" data-aos="flip-right" data-aos-delay="200">
+          <div v-for="item in activities" :key="item.no" class="m-permanentList__item" data-aos="flip-right"
+            data-aos-delay="200">
             <RouterLink :to="`/events/${item.no}`">
-              <div v-if="item.isFree" class="m-item__freeBadge"><i class="fa-solid fa-dollar-sign"
-                  style="color: #ffffff;"></i>免費</div>
-              <div class="m-permanentList__img"><img :src="item.image || '/img/eventcover.jpg'" :alt="item.title" />
+              <div class="m-permanentList__img">
+                <img :src="item.image || '/img/eventcover.jpg'" :alt="item.title" />
               </div>
+
+              <div v-if="item.isFree" class="free-stamp-logo"></div>
+
               <div class="m-permanentList__content">
                 <h4>{{ item.title }}</h4>
                 <div class="floorGuide"><i class="fa-solid fa-location-dot" style="color: #ff5449;"></i> {{
@@ -273,12 +277,14 @@ function formatPermanentEventTime(startDateStr) {
             <p>重溫星空下的美好</p>
           </div>
           <div class="m-titleBox__btn">
-            <RouterLink to="/exhibitions/permanent" class="m-arrowRight" data-aos="fade-left" data-aos-delay="200">了解更多 <i class="fa-solid fa-satellite"
-                style="color: #ff5449"></i></RouterLink>
+            <RouterLink to="/exhibitions/permanent" class="m-arrowRight" data-aos="fade-left" data-aos-delay="200">了解更多
+              <i class="fa-solid fa-satellite" style="color: #ff5449"></i>
+            </RouterLink>
           </div>
         </div>
         <div class="m-permanentList">
-          <div v-for="item in permanentEvents" :key="item.no" class="m-permanentList__item" data-aos="flip-right" data-aos-delay="200">
+          <div v-for="item in permanentEvents" :key="item.no" class="m-permanentList__item" data-aos="flip-right"
+            data-aos-delay="200">
             <RouterLink :to="`/events/${item.no}`">
               <div class="m-permanentList__img"><img :src="item.image || '/img/eventcover.jpg'" :alt="item.title" />
               </div>
@@ -736,6 +742,8 @@ page__breadcrumb {
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   transition: all 0.3s;
+  position: relative;
+  /* <-- 關鍵樣式 */
 }
 
 .m-permanentList__item:hover {
@@ -751,29 +759,15 @@ page__breadcrumb {
   position: relative;
 }
 
+/* 隱藏舊的免費徽章 */
 .m-item__freeBadge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 5;
-  min-width: 60px;
-  height: 30px;
-  background-color: #FF5449;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: 16px;
-  text-align: center;
-  line-height: 1;
-  padding: 0 8px;
-  transform: translate(0, 0);
+  display: none !important;
 }
 
 .m-permanentList__img {
   width: 100%;
-  overflow: hidden;
+  overflow: visible;
+  /* <-- 調整為 visible 確保印章不被裁切 */
 }
 
 .m-permanentList__img img {
@@ -841,6 +835,28 @@ page__breadcrumb {
 .m-permanentList__item:hover .m-expoInfo__date span {
   color: #fff;
 }
+
+/* --- 新增：免費印章樣式 --- */
+.free-stamp-logo {
+  position: absolute;
+  bottom: 10px;
+  /* 距離卡片底部 */
+  right: 10px;
+  /* 距離卡片右側 */
+  width: 70px;
+  /* 印章寬度 */
+  height: 70px;
+  /* 印章高度 */
+  z-index: 5;
+  /* 確保在圖片之上，但在 hover 效果之下 */
+  background: url("/img/freelogo.jpg") center center / contain no-repeat;
+  transform: rotate(15deg);
+  /* 模擬蓋章的傾斜效果 */
+  opacity: 0.95;
+}
+
+/* -------------------------- */
+
 
 .s-expoEvents {
   margin-bottom: 56px;
@@ -1010,7 +1026,7 @@ page__breadcrumb {
 .m-arrowRight-tags:hover {
   background: #733db1;
   color: #fff;
-  border-color: #D4EBFF ;
+  border-color: #D4EBFF;
 }
 
 .m-arrowRight-tags--active {
@@ -1026,7 +1042,7 @@ page__breadcrumb {
   }
 }
 
-.m-expoInfo__date{
-  color:#958E98 ;
+.m-expoInfo__date {
+  color: #958E98;
 }
 </style>
