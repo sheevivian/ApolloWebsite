@@ -327,7 +327,7 @@ onMounted(() => {
   /* 印章高度 */
   z-index: 5;
   /* 確保在圖片之上 */
-  background: url("/img/freelogo.jpg") center center / contain no-repeat;
+  background: url("/img/freelogo.png") center center / contain no-repeat;
   transform: rotate(15deg);
   /* 模擬蓋章的傾斜效果 */
   opacity: 0.95;
