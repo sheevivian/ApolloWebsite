@@ -90,13 +90,13 @@ const router = createRouter({
       component: () => import('../views/show/EventFilterView.vue'),
     },
     {// 回顧活動總覽
-      path: '/events/past',
-      name: 'events-past',
+      path: '/show/event-past',
+      name: 'event-past',
       component: () => import('../views/show/PastEventsView.vue'),
     },
     {// 單一活動詳情
-      path: '/events/:no',
-      name: 'events-detail',
+      path: '/show/event-detail/:No',
+      name: 'event-detail',
       component: () => import('../views/show/EventDetailView.vue'),
       props: true,
     },

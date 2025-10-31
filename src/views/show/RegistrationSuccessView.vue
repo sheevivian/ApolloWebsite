@@ -1,54 +1,52 @@
-<script setup>
-import { useRoute } from 'vue-router'
-const route = useRoute()
-const no = route.params.no
-const regNo = route.query.reg || '(待提供)'
-</script>
-
 <template>
-  <div class="page page--center">
-    <div class="success">
-      <h2 class="success__title">報名成功！</h2>
-      <p class="success__no">報名單號：<strong>{{ regNo }}</strong></p>
-      <p class="success__hint">我們已寄出確認信（含 QR 憑證）。</p>
-      <div class="success__actions">
-        <RouterLink :to="`/events/${no}`" class="btn btn-outline-light">回到活動頁</RouterLink>
-        <RouterLink to="/me/events" class="btn btn-light">查看我的活動</RouterLink>
+  <div>
+    <!-- 固定背景圖區 -->
+    <section class="about-hero">
+      <div class="overlayAbout">
+        <p class="text-center m-0">報名成功</p>
       </div>
+    </section>
+
+    <div class="container text-white mt-2 mb-5">
+      <BreadCrumb />
+
     </div>
   </div>
 </template>
 
+<script setup>
+import BreadCrumb from "../../components/BreadCrumb.vue";
+
+</script>
+
 <style scoped>
-.page--center {
-  color: #fff;
-  display: grid;
-  min-height: 60vh;
-  place-items: center;
+/* =============== 頁首區（背景圖固定） =============== */
+.about-hero {
+  position: relative;
+  width: 100%;
+  height: 450px;
+  background: url("/img/eventcover.jpg")center bottom/cover no-repeat;
+  background-repeat: no-repeat;
+  background-position: center bottom; /* 水平置中，底部對齊 */
+  background-size: cover;             /* 填滿容器 */
+  background-attachment: fixed;       /* 背景固定 */
 }
 
-.success {
-  text-align: center;
-}
-
-.success__title {
-  margin-bottom: 8px;
-  font-size: 32px;
-  font-weight: 800;
-}
-
-.success__no {
-  margin: 0 0 8px;
-}
-
-.success__hint {
-  margin: 0 0 16px;
-  opacity: .9;
-}
-
-.success__actions {
+/* 遮罩與文字 */
+.overlayAbout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(107, 107, 107, 0.082); /* 半透明遮罩 */
   display: flex;
-  gap: 10px;
   justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: 60px;
+  font-weight: 500;
+  text-align: center;
+  letter-spacing: 20px;
 }
 </style>
