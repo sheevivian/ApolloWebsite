@@ -1,9 +1,12 @@
 <script setup>
-import { ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router'; // 引入 useRouter
+import { ref, watch,onMounted  } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import BreadCrumb from "../../components/BreadCrumb.vue";
+import AOS from "aos";
+import "aos/dist/aos.css";
+
 const route = useRoute();
-const router = useRouter(); // 實例化 router
+const router = useRouter();
 const API = "https://localhost:7231/api";
 const currentTag = ref('');
 const events = ref([]);
@@ -52,10 +55,7 @@ fetchEventsByTag(initialTag);
 watch(() => route.query.tag, (newTag) => {
   fetchEventsByTag(newTag);
 }, { immediate: false });
-function removeTagFilter() {
-  // 點擊後導航到主活動列表頁面 (假設路由為 /events)
-  router.push('/show/event');
-}
+
 function getDayOfWeek(dayIndex) {
   const days = ['日', '一', '二', '三', '四', '五', '六'];
   return `(${days[dayIndex]})`;
@@ -71,22 +71,31 @@ function formatPermanentEventTime(startDateStr) {
   const startTime = `${String(startDate.getHours()).padStart(2, "0")}:${String(startDate.getMinutes()).padStart(2, "0")}`;
   return `${startY}.${startM}.${startD} ${startDayOfWeek} ${startTime}`;
 }
+
+onMounted(() => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  AOS.init({
+    duration: 1000,
+    once: false,
+    mirror: true,
+  });
+});
 </script>
 
 <template>
   <div class="page">
     <section class="about-hero">
       <div class="overlayAbout">
-        <p class="text-center m-0">鎖定特定航線</p>
+        <p class="text-center m-0">活動篩選結果</p>
       </div>
     </section>
     <div class="container text-white mt-2 mb-5">
       <BreadCrumb />
       <div class="event-list-section mt-4">
-        <div class="list-header-controls">
-          <h3>與「{{ currentTag }}」相關的活動</h3>
+        <div class="list-header-controls" >
+          <h3 data-aos="fade-right" data-aos-delay="200">與「{{ currentTag }}」相關的活動</h3>
           <div class="m-titleBox__btn">
-            <RouterLink to="/show/event" class="m-arrowRight"><i class="fa-solid fa-rocket fa-rotate-270"
+            <RouterLink to="/show/event" class="m-arrowRight" data-aos="fade" data-aos-delay="200"><i class="fa-solid fa-rocket fa-rotate-270"
                 style="color: #ff5449"></i> 返回活動總覽</RouterLink>
           </div>
         </div>
@@ -94,9 +103,9 @@ function formatPermanentEventTime(startDateStr) {
           <p>正在載入活動...</p>
         </div>
         <div v-else-if="events.length > 0">
-          <p>共 {{ events.length }} 筆</p>
+          <p data-aos="fade-right" data-aos-delay="200">共 {{ events.length }} 筆</p>
           <div class="m-permanentList">
-            <div v-for="event in events" :key="event.id" class="m-permanentList__item">
+            <div v-for="event in events" :key="event.id" class="m-permanentList__item" data-aos="flip-right" data-aos-delay="200">
               <RouterLink :to="`/events/${event.id}`">
                 <div class="m-permanentList__img"><img :src="event.image || '/img/eventcover.jpg'" :alt="event.title" />
                 </div>

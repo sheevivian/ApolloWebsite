@@ -2,8 +2,8 @@
 import { ref, reactive, watch, onMounted, onBeforeUnmount } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import BreadCrumb from "@/components/BreadCrumb.vue";
-// EventCard 在此組件中未直接使用，但保留引入
-// import EventCard from "@/components/EventCard.vue";
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 const API = "https://localhost:7231/api";
 const route = useRoute();
@@ -13,11 +13,27 @@ const activities = ref([]);
 const permanentEvents = ref([]);
 const loading = ref(false);
 const error = ref(null);
-// 移除 openTags, tagsBoxRef
 
 const query = reactive({ tag: (route.query.tag ?? "").toString() });
-const tags = ref([]); // 用來顯示所有可用的 Tag
+const tags = ref([]);
 const noResult = ref(false);
+
+
+onMounted(() => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  load();
+  loadTags();
+  AOS.init({
+    duration: 1000,
+    once: false,
+    mirror: true,
+  });
+});
+
+onBeforeUnmount(() => {
+  abort?.abort();
+});
+
 
 function toQuery(obj) {
   const p = new URLSearchParams();
@@ -78,7 +94,6 @@ async function load() {
   loading.value = true; error.value = null; noResult.value = false;
   abort?.abort();
   abort = new AbortController();
-  // 查詢參數現在需要根據當前路由路徑判斷是否需要包含 Tag
   const common = { Tag: query.tag || undefined, IncludePast: false, IncludeFutureRegardlessStatus: true, Sort: "TimeAsc" };
   try {
     await loadFeatured();
@@ -117,7 +132,7 @@ async function loadTags() {
       name: t.Name || t.name
     }));
 
-    console.log("[Tags Loaded] Count:", tags.value.length, tags.value); // 再次檢查 Console
+    console.log("[Tags Loaded] Count:", tags.value.length, tags.value);
 
   } catch (e) {
     console.error("[EventView] load tags error", e);
@@ -149,17 +164,6 @@ watch(() => route.query, (q) => {
   if (route.path === '/show/EventFilterView.vue' || route.path === '/show/event-filter') { load(); loadTags(); }
 }, { deep: true });
 
-onMounted(() => {
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  // document.removeEventListener("click", clickOutside); // 已移除
-  load();
-  loadTags();
-});
-
-onBeforeUnmount(() => {
-  abort?.abort();
-});
-
 function formatPermanentEventTime(startDateStr) {
   if (!startDateStr) return '時間未定';
   const startDate = new Date(startDateStr);
@@ -182,7 +186,7 @@ function formatPermanentEventTime(startDateStr) {
     </section>
     <div class="container text-white mt-2 mb-5">
       <BreadCrumb />
-      <section class="m-filter-tags-direct">
+      <section class="m-filter-tags-direct" data-aos="fade-up" data-aos-duration="1000">
         <RouterLink v-for="tag in tags" :key="tag.no || tag.name"
           :to="{ path: '/show/event-filter', query: { tag: tag.name } }"
           :class="['m-arrowRight-tags', { 'm-arrowRight-tags--active': query.tag === tag.name }]"
@@ -203,12 +207,12 @@ function formatPermanentEventTime(startDateStr) {
         </div>
       </section>
       <section v-if="!noResult && specialEvents.length > 0" class="s-specialEvents">
-        <div class="m-titleBox">
-          <div class="m-titleBox__txt">
+        <div class="m-titleBox" >
+          <div class="m-titleBox__txt" data-aos="fade-right" data-aos-delay="200">
             <h4 class="m-titleDeco"><span>推薦</span></h4>
             <h6>期間限定</h6>
           </div>
-          <div class="m-titleBox__btn">
+          <div class="m-titleBox__btn" data-aos="fade" data-aos-delay="200">
             <RouterLink to="/exhibitions/special" class="m-arrowRight">了解更多 <i class="fa-solid fa-meteor"
                 style="color: #ff5449"></i></RouterLink>
           </div>
@@ -216,8 +220,8 @@ function formatPermanentEventTime(startDateStr) {
         <div class="m-specialList">
           <div v-for="item in specialEvents" :key="item.no" class="m-specialList__post">
             <RouterLink :to="`/events/${item.no}`" class="m-specialList__pic"
-              :style="{ backgroundImage: `url('/img/eventhomeheropic.jpg')` }"></RouterLink>
-            <div class="m-specialList__infoBox">
+              :style="{ backgroundImage: `url('/img/eventhomeheropic.jpg')` }" data-aos="fade-right" data-aos-delay="200"></RouterLink>
+            <div class="m-specialList__infoBox" data-aos="fade-left" data-aos-delay="100">
               <RouterLink :to="`/events/${item.no}`" class="m-expoInfo">
                 <div class="m-specialList__infoInner">
                   <div class="m-specialList__tag-preAnnounce"><span>熱烈報名中</span></div>
@@ -239,13 +243,13 @@ function formatPermanentEventTime(startDateStr) {
       </section>
       <section v-if="!noResult && activities.length > 0" class="s-permanentEvents">
         <div class="m-titleBox">
-          <div class="m-titleBox__txt">
-            <h4 class="m-titleDeco"><span>當期</span></h4>
+          <div class="m-titleBox__txt" data-aos="fade-right" data-aos-delay="200">
+            <h4 class="m-titleDeco" ><span>當期</span></h4>
             <p>報名下一趟星際旅程</p>
           </div>
         </div>
         <div class="m-permanentList">
-          <div v-for="item in activities" :key="item.no" class="m-permanentList__item">
+          <div v-for="item in activities" :key="item.no" class="m-permanentList__item" data-aos="flip-right" data-aos-delay="200">
             <RouterLink :to="`/events/${item.no}`">
               <div v-if="item.isFree" class="m-item__freeBadge"><i class="fa-solid fa-dollar-sign"
                   style="color: #ffffff;"></i>免費</div>
@@ -264,17 +268,17 @@ function formatPermanentEventTime(startDateStr) {
       </section>
       <section v-if="!noResult && permanentEvents.length > 0" class="s-permanentEvents">
         <div class="m-titleBox">
-          <div class="m-titleBox__txt">
+          <div class="m-titleBox__txt" data-aos="fade-right" data-aos-delay="200">
             <h4 class="m-titleDeco"><span>回顧</span></h4>
             <p>重溫星空下的美好</p>
           </div>
           <div class="m-titleBox__btn">
-            <RouterLink to="/exhibitions/permanent" class="m-arrowRight">了解更多 <i class="fa-solid fa-satellite"
+            <RouterLink to="/exhibitions/permanent" class="m-arrowRight" data-aos="fade-left" data-aos-delay="200">了解更多 <i class="fa-solid fa-satellite"
                 style="color: #ff5449"></i></RouterLink>
           </div>
         </div>
         <div class="m-permanentList">
-          <div v-for="item in permanentEvents" :key="item.no" class="m-permanentList__item">
+          <div v-for="item in permanentEvents" :key="item.no" class="m-permanentList__item" data-aos="flip-right" data-aos-delay="200">
             <RouterLink :to="`/events/${item.no}`">
               <div class="m-permanentList__img"><img :src="item.image || '/img/eventcover.jpg'" :alt="item.title" />
               </div>
@@ -374,7 +378,6 @@ page__breadcrumb {
   color: #333 !important;
   font-size: 14px;
   border-radius: 0;
-  /* 如果 border 移除，這個可能就不那麼重要了 */
   white-space: nowrap;
   display: block;
   text-align: center;
@@ -1007,7 +1010,7 @@ page__breadcrumb {
 .m-arrowRight-tags:hover {
   background: #733db1;
   color: #fff;
-  border-color: black;
+  border-color: #D4EBFF ;
 }
 
 .m-arrowRight-tags--active {
