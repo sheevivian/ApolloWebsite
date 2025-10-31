@@ -112,7 +112,7 @@ import "aos/dist/aos.css";
 
 const result = ref({})
 const randomResult = ref({})
-const route = useRoute();
+const route = useRoute()
 const router = useRouter()
 const id = route.params.id;
 const baseFaqsUrl = "https://localhost:7231/api/StarMap";

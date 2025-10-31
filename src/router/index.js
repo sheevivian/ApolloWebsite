@@ -111,6 +111,15 @@ const router = createRouter({
       component: () => import('../views/star/StarKnowledge.vue'),
     },
     {
+      path: '/star/knowledge/:id',
+      name: 'starknowledgeDetail',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/star/StarKnowledgeDetail.vue'),
+      props: true, // 讓 id 可以自動傳入 props
+    },
+    {
       path: '/star/starmap',
       name: 'starstarmap',
       // route level code-splitting

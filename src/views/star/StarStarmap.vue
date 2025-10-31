@@ -272,6 +272,49 @@ onMounted (()=>{
   background-color: rgba(157, 122, 255, 0.397);
 }
 
+.page-size-select{
+  position: relative;
+}
+
+.page-size-select select {
+  background-color: transparent; /* 背景透明 */
+  color: #fff; /* 白色文字 */
+  border: none;
+  border-bottom: 2px solid #b294ff; /* 主題紫色邊框 */
+  padding: 9px 16px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s ease;
+  appearance: none; /* 隱藏預設箭頭 */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  min-width: 130px; /* 給一個固定寬度 */
+}
+
+/* focus 效果 */
+.page-size-select select:focus {
+  outline: none;
+}
+
+/* 自訂箭頭圖示 */
+.page-size-select::after {
+  content: "▼";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #b294ff;
+  pointer-events: none;
+  font-size: 12px;
+}
+
+/* 選單選項樣式 */
+.page-size-select select option {
+  background-color: #2e2e2e; /* 深色背景 */
+  color: #fff;
+  font-size: 15px;
+}
+
 /* ===== 觀星地圖卡片 ===== */
 .row.row-cols-1.row-cols-md-3.row-cols-lg-4.g-4.my-3 {
     margin-top: 20px;
@@ -382,48 +425,5 @@ onMounted (()=>{
 
 .fs12px{
     font-size:12px;
-}
-
-.page-size-select{
-  position: relative;
-}
-
-.page-size-select select {
-  background-color: transparent; /* 背景透明 */
-  color: #fff; /* 白色文字 */
-  border: none;
-  border-bottom: 2px solid #b294ff; /* 主題紫色邊框 */
-  padding: 9px 16px;
-  font-size: 16px;
-  cursor: pointer;
-  transition: 0.3s ease;
-  appearance: none; /* 隱藏預設箭頭 */
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  min-width: 130px; /* 給一個固定寬度 */
-}
-
-/* focus 效果 */
-.page-size-select select:focus {
-  outline: none;
-}
-
-/* 自訂箭頭圖示 */
-.page-size-select::after {
-  content: "▼";
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #b294ff;
-  pointer-events: none;
-  font-size: 12px;
-}
-
-/* 選單選項樣式 */
-.page-size-select select option {
-  background-color: #2e2e2e; /* 深色背景 */
-  color: #fff;
-  font-size: 15px;
 }
 </style>
