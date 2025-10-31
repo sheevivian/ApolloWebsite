@@ -4,20 +4,20 @@ import FullCalendar from '@fullcalendar/vue3'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin from '@fullcalendar/interaction'
-import { INITIAL_EVENTS } from '../event-utils'
 
 export default defineComponent({
-  components: {
-    FullCalendar,
+  name: 'CalendarWeek',
+  components: { FullCalendar },
+  props: {
+    events: {
+      type: Array,
+      default: () => []
+    }
   },
   data() {
     return {
       calendarOptions: {
-        plugins: [
-          dayGridPlugin,
-          timeGridPlugin,
-          interactionPlugin // needed for dateClick
-        ],
+        plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin],
         headerToolbar: {
           left: 'prev,next today',
           center: 'title',
@@ -29,46 +29,34 @@ export default defineComponent({
           week: "週",
           day: "日"
         },
-        views: {
-          dayGridMonth: {
-            titleFormat: { year: 'numeric', month: 'numeric' }
-          },
-          timeGridWeek: {
-            titleFormat: { year: 'numeric', month: 'numeric', day: 'numeric' },
-          },
-          timeGridDay: {
-            titleFormat: { year: 'numeric', month: 'numeric', day: 'numeric' }
-          }
-        },
+        events: [],   // ← 初始化先空
         initialView: 'dayGridMonth',
         locale:'zh-tw',
-        initialEvents: INITIAL_EVENTS, // alternatively, use the `events` setting to fetch from a feed
         dayMaxEvents: true,
         weekends: true,
-        eventClick: this.handleEventClick,
-        eventsSet: this.handleEvents,
-        dayCellContent: function(arg) {
-          return arg.dayNumberText.replace('日','');
+        dayCellContent: (arg) => arg.dayNumberText.replace('日',''),
+        // 🔹 限制日期範圍
+        validRange: () => {
+          const now = new Date();
+          const start = new Date(now.getFullYear(), now.getMonth(), 1); // 當月第一天
+          const end = new Date(now.getFullYear(), now.getMonth() + 4, 0); // 三個月後的最後一天
+          return { start, end };
         },
-        /* you can update a remote database when these fire:
-        eventAdd:
-        eventChange:
-        eventRemove:
-        */
       },
       currentEvents: [],
     }
   },
-  methods: {
-    handleWeekendsToggle() {
-      this.calendarOptions.weekends = !this.calendarOptions.weekends // update a property
-    },
-    handleEvents(events) {
-      this.currentEvents = events
-    },
+  watch: {
+    events: {
+      handler(newEvents) {
+        // 父元件傳下來的 events 更新時，同步到 calendarOptions.events
+        this.calendarOptions.events = newEvents
+      },
+      deep: true,
+      immediate: true
+    }
   }
 })
-
 </script>
 
 <template>
@@ -79,8 +67,10 @@ export default defineComponent({
         :options='calendarOptions'
       >
         <template v-slot:eventContent='arg'>
-          <b>{{ arg.timeText }}</b>
-          <i>{{ arg.event.title }}</i>
+          <div class="event-content">
+            <b>{{ arg.timeText }}</b>
+            <span class="event-title">{{ arg.event.title }}</span>
+          </div>
         </template>
       </FullCalendar>
     </div>
@@ -88,6 +78,25 @@ export default defineComponent({
 </template>
 
 <style lang='css'>
+/* 針對事件外層容器加圓角 */
+.fc-event, .fc-event .fc-event-main {
+  border-radius: 15px !important;  /* 強制圓角 */
+  overflow: hidden;                /* 避免文字超出邊框 */
+}
+
+.event-content {
+  display: flex;
+  flex-direction: column; /* 垂直排列時間和標題 */
+  align-items: center;    /* 水平置中 */
+  justify-content: center;
+  width: 100%;
+}
+
+.event-title {
+  font-size: 12px;       /* 調整字體大小 */
+  color: white;          /* 依需求調整顏色 */
+}
+
 b { /* used for event dates/times */
   margin-right: 3px;
 }
