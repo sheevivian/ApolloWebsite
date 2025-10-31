@@ -4,16 +4,8 @@
       <h2 class="mb-4">會員登入</h2>
 
       <form class="login-form" @submit.prevent="login">
-        <input
-          type="text"
-          placeholder="帳號或 Email"
-          v-model="account"
-        />
-        <input
-          type="password"
-          placeholder="密碼"
-          v-model="password"
-        />
+        <input type="text" placeholder="帳號或 Email" v-model="account" />
+        <input type="password" placeholder="密碼" v-model="password" />
 
         <button type="submit" class="login-btn" :disabled="loading">
           {{ loading ? '登入中...' : '登入' }}
@@ -40,7 +32,6 @@
 </template>
 
 <script setup>
-import axios from 'axios'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -57,35 +48,44 @@ const login = async () => {
 
   loading.value = true
 
+  const requestData = {
+    Account: account.value,
+    Password: password.value
+  }
+
+  console.log('🔹 登入送出的資料：', requestData)
+
   try {
-    const res = await axios.post('https://localhost:7231/api/Auth/Login', {
-      Account: account.value,
-      Password: password.value
+    const res = await fetch('https://localhost:7231/api/Auth/Login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(requestData)
     })
 
-    if (res.data.success) {
-      // 儲存 Token
-      localStorage.setItem('token', res.data.token)
-      localStorage.setItem('user', JSON.stringify(res.data.user))
+    const data = await res.json()
+    console.log('🔹 登入回應：', data)
+
+    if (res.ok && data.success) {
+      localStorage.setItem('token', data.token)
+      localStorage.setItem('user', JSON.stringify(data.user))
 
       alert('登入成功！')
 
-      // 判斷是否需要完善資料
-      if (res.data.needsProfile) {
+      if (data.needsProfile) {
         router.push('/member/complete-profile')
       } else {
         router.push('/member')
       }
     } else {
-      alert('登入失敗：' + res.data.message)
+      alert('登入失敗：' + (data.message || '帳號或密碼錯誤'))
     }
   } catch (err) {
-    if (err.response) {
-      alert('登入失敗：' + (err.response.data.message || '帳號或密碼錯誤'))
-    } else {
+    console.error('完整錯誤：', err)
+    if (err.message.includes('Failed to fetch')) {
       alert('無法連接伺服器，請確認伺服器是否啟動')
+    } else {
+      alert('發生錯誤：' + err.message)
     }
-    console.error(err)
   } finally {
     loading.value = false
   }
@@ -101,6 +101,7 @@ const loginWithFacebook = () => {
   alert('Facebook 登入功能開發中...')
 }
 </script>
+
 
 <style scoped>
 .login-page {
