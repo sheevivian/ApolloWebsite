@@ -92,9 +92,16 @@ const login = async () => {
 }
 
 // 🔜 之後實作 Google 登入
-const loginWithGoogle = () => {
-  alert('Google 登入功能開發中...')
+const loginWithGoogle = async () => {
+  try {
+    // 🔹 呼叫 Google OAuth 視窗
+    const googleAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=你的GoogleClientID&redirect_uri=http://localhost:5173/auth/callback&response_type=token&scope=email%20profile`;
+    window.location.href = googleAuthUrl;
+  } catch (err) {
+    console.error('Google 登入錯誤：', err);
+  }
 }
+
 
 // 🔜 之後實作 Facebook 登入
 const loginWithFacebook = () => {
