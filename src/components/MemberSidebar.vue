@@ -18,13 +18,23 @@
         </RouterLink>
       </li>
       <li>
-        <RouterLink to="/member/profile" class="nav-link" :class="{ active: isActive('/member/profile') }">
-          <i class="fi fi-rr-user me-2"></i> 個人資料
+        <RouterLink to="/member/complete-profile" class="nav-link" :class="{ active: isActive('/member/complete-profile') }">
+          <i class="fi fi-rr-edit me-2"></i> 完善資料
         </RouterLink>
       </li>
       <li>
         <RouterLink to="/member/complete-profile" class="nav-link" :class="{ active: isActive('/member/complete-profile') }">
-          <i class="fi fi-rr-edit me-2"></i> 完善資料
+          <i class="fi fi-rr-edit me-2"></i> 會員等級
+        </RouterLink>
+      </li>
+      <li>
+        <RouterLink to="/member/complete-profile" class="nav-link" :class="{ active: isActive('/member/complete-profile') }">
+          <i class="fi fi-rr-edit me-2"></i> 我的活動/票券
+        </RouterLink>
+      </li>
+      <li>
+        <RouterLink to="/member/complete-profile" class="nav-link" :class="{ active: isActive('/member/complete-profile') }">
+          <i class="fi fi-rr-edit me-2"></i> 收藏
         </RouterLink>
       </li>
       <li>
