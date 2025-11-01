@@ -1,3 +1,54 @@
+<template>
+  <div class="page">
+    <section class="about-hero">
+      <div class="overlayAbout">
+        <p class="text-center m-0">活動篩選結果</p>
+      </div>
+    </section>
+    <div class="container text-white mt-2 mb-5">
+      <BreadCrumb />
+      <div class="event-list-section mt-4">
+        <div class="list-header-controls">
+          <h3 data-aos="fade-right" data-aos-delay="200">與「{{ currentTag }}」相關的活動</h3>
+          <div class="m-titleBox__btn">
+            <RouterLink to="/show/event" class="m-arrowRight" data-aos="fade" data-aos-delay="200"><i
+                class="fa-solid fa-rocket fa-rotate-270" style="color: #ff5449"></i> 返回活動總覽</RouterLink>
+          </div>
+        </div>
+        <div v-if="loading">
+          <p>正在載入活動...</p>
+        </div>
+        <div v-else-if="events.length > 0">
+          <p data-aos="fade-right" data-aos-delay="200">共 {{ events.length }} 筆</p>
+          <div class="m-permanentList">
+            <div v-for="event in events" :key="event.id" class="m-permanentList__item" data-aos="flip-right"
+              data-aos-delay="200">
+              <RouterLink :to="`/events/${event.id}`">
+                <div class="m-permanentList__img">
+                  <img :src="event.image || '/img/eventcover.jpg'" :alt="event.title" />
+                </div>
+                <div v-if="event.isFree" class="free-stamp-logo"></div>
+
+                <div class="m-permanentList__content">
+                  <h4>{{ event.title }}</h4>
+                  <div class="floorGuide"><i class="fa-solid fa-location-dot" style="color: #ff5449;"></i> {{
+                    event.location || "待定" }}</div>
+                  <div class="m-expoInfo__date"><i class="fa-solid fa-clock" style="color: #958e98;"></i><span>{{
+                    event.startDate ? formatPermanentEventTime(event.startDate) : '時間待定' }}</span></div>
+                </div>
+              </RouterLink>
+            </div>
+          </div>
+        </div>
+        <div v-else>
+          <p>目前沒有符合「{{ currentTag }}」標籤的活動。</p>
+        </div>
+        <div v-if="error" class="alert alert-danger mt-3">錯誤: {{ error }}</div>
+      </div>
+    </div>
+  </div>
+</template>
+
 <script setup>
 import { ref, watch, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -81,57 +132,6 @@ onMounted(() => {
   });
 });
 </script>
-
-<template>
-  <div class="page">
-    <section class="about-hero">
-      <div class="overlayAbout">
-        <p class="text-center m-0">活動篩選結果</p>
-      </div>
-    </section>
-    <div class="container text-white mt-2 mb-5">
-      <BreadCrumb />
-      <div class="event-list-section mt-4">
-        <div class="list-header-controls">
-          <h3 data-aos="fade-right" data-aos-delay="200">與「{{ currentTag }}」相關的活動</h3>
-          <div class="m-titleBox__btn">
-            <RouterLink to="/show/event" class="m-arrowRight" data-aos="fade" data-aos-delay="200"><i
-                class="fa-solid fa-rocket fa-rotate-270" style="color: #ff5449"></i> 返回活動總覽</RouterLink>
-          </div>
-        </div>
-        <div v-if="loading">
-          <p>正在載入活動...</p>
-        </div>
-        <div v-else-if="events.length > 0">
-          <p data-aos="fade-right" data-aos-delay="200">共 {{ events.length }} 筆</p>
-          <div class="m-permanentList">
-            <div v-for="event in events" :key="event.id" class="m-permanentList__item" data-aos="flip-right"
-              data-aos-delay="200">
-              <RouterLink :to="`/events/${event.id}`">
-                <div class="m-permanentList__img">
-                  <img :src="event.image || '/img/eventcover.jpg'" :alt="event.title" />
-                </div>
-                <div v-if="event.isFree" class="free-stamp-logo"></div>
-
-                <div class="m-permanentList__content">
-                  <h4>{{ event.title }}</h4>
-                  <div class="floorGuide"><i class="fa-solid fa-location-dot" style="color: #ff5449;"></i> {{
-                    event.location || "待定" }}</div>
-                  <div class="m-expoInfo__date"><i class="fa-solid fa-clock" style="color: #958e98;"></i><span>{{
-                    event.startDate ? formatPermanentEventTime(event.startDate) : '時間待定' }}</span></div>
-                </div>
-              </RouterLink>
-            </div>
-          </div>
-        </div>
-        <div v-else>
-          <p>目前沒有符合「{{ currentTag }}」標籤的活動。</p>
-        </div>
-        <div v-if="error" class="alert alert-danger mt-3">錯誤: {{ error }}</div>
-      </div>
-    </div>
-  </div>
-</template>
 
 <style scoped>
 .page {
@@ -314,22 +314,15 @@ onMounted(() => {
   color: #fff
 }
 
-/* --- 新增：免費印章樣式 --- */
 .free-stamp-logo {
   position: absolute;
   bottom: 10px;
-  /* 距離卡片底部 */
   right: 10px;
-  /* 距離卡片右側 */
   width: 70px;
-  /* 印章寬度 */
   height: 70px;
-  /* 印章高度 */
   z-index: 5;
-  /* 確保在圖片之上 */
   background: url("/img/freelogo.png") center center / contain no-repeat;
   transform: rotate(15deg);
-  /* 模擬蓋章的傾斜效果 */
   opacity: 0.95;
 }
 </style>

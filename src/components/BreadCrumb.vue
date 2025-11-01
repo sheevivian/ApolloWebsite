@@ -4,13 +4,8 @@
       <li class="breadcrumb-item">
         <a href="http://localhost:5174/"><i class="fa-solid fa-house me-2"></i>首頁</a>
       </li>
-      <li
-        v-for="(crumb, index) in crumbs"
-        :key="index"
-        class="breadcrumb-item"
-        :class="{ active: index === crumbs.length - 1 }"
-        aria-current="page"
-      >
+      <li v-for="(crumb, index) in crumbs" :key="index" class="breadcrumb-item"
+        :class="{ active: index === crumbs.length - 1 }" aria-current="page">
         <template v-if="index !== crumbs.length - 1">
           <router-link :to="crumb.path">{{ crumb.name }}</router-link>
         </template>
@@ -28,6 +23,14 @@ import { useRoute } from 'vue-router';
 
 const route = useRoute();
 
+//YY活動詳情最後一項欲顯示活動標題而非編號
+const props = defineProps({
+  finalName: {
+    type: String,
+    default: null,
+  }
+});
+
 // 可選：URL 與顯示名稱對照表
 const nameMap = {
   guide: '參觀指南',
@@ -41,6 +44,7 @@ const nameMap = {
   exhibition: '展覽資訊',
   event: '活動總覽',
   'event-filter': '活動篩選結果',//YY
+  registration: '活動報名',//YY
 
   star: '星空探索',
   knowledge: '宇宙新知',
@@ -70,16 +74,20 @@ const crumbs = computed(() => {
       path: fullPath,
     });
   });
+  // YY如果有傳入 finalName，則替換最後一個 crumb 的名稱
+  if (props.finalName && result.length > 0) {
+    result[result.length - 1].name = props.finalName;
+  }
   return result;
 });
 </script>
 
 <style scoped>
-nav{
+nav {
   margin-bottom: 1.5rem;
 }
 
-.breadcrumb-item+.breadcrumb-item::before{
+.breadcrumb-item+.breadcrumb-item::before {
   color: #d6dadf !important;
 }
 

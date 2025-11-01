@@ -94,14 +94,14 @@ const router = createRouter({
       name: 'event-past',
       component: () => import('../views/show/PastEventsView.vue'),
     },
-    {// 單一活動詳情
-      path: '/show/event-detail/:No',
+    {// 活動詳情頁
+      path: '/show/event/:no',
       name: 'event-detail',
       component: () => import('../views/show/EventDetailView.vue'),
       props: true,
     },
     {// 報名頁（純填資料）
-      path: '/registration/:no',
+      path: '/show/registration/:no',
       name: 'registration',
       component: () => import('../views/show/RegistrationView.vue'),
       props: true,

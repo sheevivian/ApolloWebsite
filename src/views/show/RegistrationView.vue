@@ -15,7 +15,19 @@
 </template>
 
 <script setup>
+import { ref, computed, onMounted } from "vue";
+import { useRoute } from "vue-router";
 import BreadCrumb from "../../components/BreadCrumb.vue";
+import AOS from "aos";
+import "aos/dist/aos.css";
+
+const props = defineProps({
+  no: {
+    type: [String, Number],
+    required: true,
+  },
+});
+const eventNo = ref(props.no);
 
 </script>
 
