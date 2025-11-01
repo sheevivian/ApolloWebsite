@@ -352,7 +352,7 @@ onMounted (()=>{
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.3s ease;
+    transition: transform 0.5s ease;
 }
 
 .cardDetail:hover img {

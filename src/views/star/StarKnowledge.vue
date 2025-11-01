@@ -464,8 +464,8 @@ onMounted(async () => {
 }
 
 .news-card-link:hover .news-card {
-  transform: translateY(-2px);
-  transition: 0.3s;
+  transform: translateY(-5px);
+  transition: 0.5s;
 }
 
 .news-meta {
@@ -545,8 +545,8 @@ onMounted(async () => {
 }
 
 .allnews-card-link:hover .allnews-card {
-  transform: translateY(-2px);
-  transition: 0.3s;
+  transform: translateY(-5px);
+  transition: 0.5s;
 }
 
 .allnews-meta {
@@ -644,7 +644,7 @@ onMounted(async () => {
 }
 
 .carousel-link img {
-  transition: transform 0.4s ease;
+  transition: transform 0.8s ease;
 }
 
 .carousel-link:hover img {
