@@ -129,8 +129,12 @@ const router = createRouter({
   path: '/auth/callback',
   name: 'AuthCallback',
   component: () => import('@/views/Member/AuthCallbackView.vue')
+},
+{
+  path: '/auth/line-callback',
+  name: 'LineCallback',
+  component: () => import('@/views/Member/LineCallbackView.vue')
 }
-
   ],
 })
 

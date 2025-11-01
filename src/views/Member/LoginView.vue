@@ -19,7 +19,7 @@
 
       <div class="divider">或使用社群帳號登入</div>
 
-     <div class="social-login">
+      <div class="social-login">
         <button class="google-btn" @click="loginWithGoogle">
           <i class="fab fa-google"></i> Google
         </button>
@@ -29,6 +29,15 @@
         <button class="line-btn" @click="loginWithLine">
           <i class="fab fa-line"></i> LINE
         </button>
+      </div>
+
+      <!-- 🔹 審核用授權說明 -->
+      <div class="privacy-hint mt-4">
+        <small>
+          登入即表示您同意本服務的
+          <a href="https://apollo.tw/privacy" target="_blank">隱私權政策</a>，
+          並授權我們從 LINE 取得您的基本資料（包含名稱與 Email）。
+        </small>
       </div>
     </div>
   </div>
@@ -43,6 +52,7 @@ const password = ref('')
 const loading = ref(false)
 const router = useRouter()
 
+// 🔹 一般登入
 const login = async () => {
   if (!account.value || !password.value) {
     alert('請輸入帳號與密碼')
@@ -65,15 +75,10 @@ const login = async () => {
     if (res.ok && data.success) {
       localStorage.setItem('token', data.token)
       localStorage.setItem('user', JSON.stringify(data.user))
-
       alert('登入成功！')
 
-      // 🔹 判斷是否需補資料
-      if (data.needsProfile) {
-        router.push('/member/complete-profile')
-      } else {
-        router.push('/member')
-      }
+      if (data.needsProfile) router.push('/member/complete-profile')
+      else router.push('/member')
     } else {
       alert('登入失敗：' + (data.message || '帳號或密碼錯誤'))
     }
@@ -85,39 +90,45 @@ const login = async () => {
   }
 }
 
-// Google 登入
-const loginWithGoogle = async () => {
+// 🔹 Google 登入
+const loginWithGoogle = () => {
   const clientId = '537815570379-53462outm1tgh6hqprbsq9ppceqntgq9.apps.googleusercontent.com'
   const redirectUri = 'http://localhost:5173/auth/callback'
   const scope = 'email profile'
   const responseType = 'token'
-
   const googleAuthUrl =
-    `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=${responseType}&scope=${scope}`
-
+    `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}` +
+    `&redirect_uri=${redirectUri}` +
+    `&response_type=${responseType}` +
+    `&scope=${scope}`
   window.location.href = googleAuthUrl
 }
 
+// 🔹 Facebook 登入 (預留)
 const loginWithFacebook = () => {
   alert('Facebook 登入功能開發中...')
 }
 
-const loginWithLine = async () => {
+// 🔹 LINE 登入
+const loginWithLine = () => {
   const clientId = '2008400744'
   const redirectUri = 'http://localhost:5173/auth/line-callback'
   const scope = 'profile openid email'
   const responseType = 'code'
+
+  // 🔹 產生安全隨機 state
+  const state = crypto.randomUUID()
+  localStorage.setItem('line_oauth_state', state)
 
   const lineAuthUrl =
     `https://access.line.me/oauth2/v2.1/authorize?response_type=${responseType}` +
     `&client_id=${clientId}` +
     `&redirect_uri=${encodeURIComponent(redirectUri)}` +
     `&scope=${encodeURIComponent(scope)}` +
-    `&state=${crypto.randomUUID()}`
+    `&state=${state}`
 
   window.location.href = lineAuthUrl
 }
-
 </script>
 
 <style scoped>
@@ -194,7 +205,8 @@ const loginWithLine = async () => {
 }
 
 .google-btn,
-.facebook-btn {
+.facebook-btn,
+.line-btn {
   flex: 1;
   border: none;
   border-radius: 8px;
@@ -213,21 +225,23 @@ const loginWithLine = async () => {
   background: #4267b2;
 }
 
-.google-btn:hover,
-.facebook-btn:hover {
-  opacity: 0.8;
-}
-
 .line-btn {
   background: #06C755;
-  color: white;
-  border: none;
-  padding: 10px;
-  border-radius: 8px;
-  font-size: 14px;
 }
+
+.google-btn:hover,
+.facebook-btn:hover,
 .line-btn:hover {
   opacity: 0.8;
 }
 
+.privacy-hint {
+  margin-top: 20px;
+  font-size: 12px;
+  color: #666;
+}
+.privacy-hint a {
+  color: #733DB1;
+  text-decoration: underline;
+}
 </style>
