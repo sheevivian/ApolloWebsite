@@ -48,7 +48,7 @@
     $('#ShopCateMenu').addClass('displayNone')
 
     $(window).on('scroll.shopmenu', function () {
-      if ($(window).scrollTop() > 400) {
+      if ($(window).scrollTop() > 350) {
         $('#ShopCateMenu').fadeIn()
       } else {
         $('#ShopCateMenu').fadeOut()
@@ -115,7 +115,15 @@
               <img :src="product.imageUrl" alt="" style="width: 200px; height: 200px; object-fit: cover; border-radius: 15px;">
               <template v-if="product.salePrice">
                 <div class="rounded-start" style="position:absolute; top: 18px; right: 0px; padding-left: 8px; padding-right: 5px; background-color: #FF5449; box-shadow: -3px 3px 3px rgba(148, 143, 148, 0.5); font-weight: bold; ">
-                  <span style="font-size: 20px; color: #FFFFFF;">{{ Math.round(product.salePrice / product.originalPrice * 100) }}</span>
+                  <span style="font-size: 20px; color: #FFFFFF;">
+                    {{
+                      (() => {
+                        const discount = Math.round(product.salePrice / product.originalPrice * 100);
+                        if (discount === 100) return ""; // 原價，不顯示折數
+                        return discount % 10 === 0 ? discount / 10 : discount;
+                      })()
+                    }}
+                  </span>
                   <span style="color: #FFDAD6;">折</span>
                 </div>
               </template>
@@ -153,7 +161,7 @@
           <span class="deco_block me-3"></span>熱銷排行榜
         </h3>
         <div id="multiCarousel" class="carousel slide hotsale" data-bs-ride="carousel">
-          <div class="carousel-inner carousel-box">
+          <div class="carousel-inner carousel-box" style="z-index: 1;">
             <!-- 分頁 CarouselItem -->
             <div v-for="(page, pageIndex) in pagedProducts" :key="pageIndex" :class="['carousel-item', { active: pageIndex === 0 }]">
               <div class="d-flex justify-content-center gap-3 flex-wrap">
@@ -167,7 +175,15 @@
                     <img :src="product.imageUrl" alt="" style="width:200px; height:200px; object-fit:cover; border-top-left-radius: 50px; border-top-right-radius: 50px;"/>
                     <template v-if="product.salePrice">
                       <div class="rounded-start" style="position:absolute; top: 18px; right: 0px; padding-left: 8px; padding-right: 5px; background-color: #FF5449; box-shadow: -3px 3px 3px rgba(148, 143, 148, 0.5); font-weight: bold; ">
-                        <span style="font-size: 20px; color: #FFFFFF;">{{ Math.round(product.salePrice / product.originalPrice * 100) }}</span>
+                        <span style="font-size: 20px; color: #FFFFFF;">
+                          {{
+                            (() => {
+                              const discount = Math.round(product.salePrice / product.originalPrice * 100);
+                              if (discount === 100) return ""; // 原價，不顯示折數
+                              return discount % 10 === 0 ? discount / 10 : discount;
+                            })()
+                          }}
+                        </span>
                         <span style="color: #FFDAD6;">折</span>
                       </div>
                     </template>
@@ -203,10 +219,10 @@
             </div>
           </div>
           <!-- 左右切換按鈕 -->
-          <button class="carousel-control-prev justify-content-start ms-2" type="button" data-bs-target="#multiCarousel" data-bs-slide="prev">
+          <button class="carousel-control-prev justify-content-start ms-2" type="button" data-bs-target="#multiCarousel" data-bs-slide="prev" style="width: 30px;">
             <span class="carousel-control-prev-icon"></span>
           </button>
-          <button class="carousel-control-next justify-content-end me-2" type="button" data-bs-target="#multiCarousel" data-bs-slide="next">
+          <button class="carousel-control-next justify-content-end me-2" type="button" data-bs-target="#multiCarousel" data-bs-slide="next" style="width: 30px;">
             <span class="carousel-control-next-icon"></span>
           </button>
         </div>

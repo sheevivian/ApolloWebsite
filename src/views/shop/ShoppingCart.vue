@@ -133,17 +133,20 @@ import { ref, onMounted, computed } from "vue";
 import axios from "axios";
 import Swal from 'sweetalert2';
 
+const baseAddress = "https://localhost:7231";
+
 // ===== 步驟星星 =====
 const steps = ['選擇訂單', '確認訂單', '訂單完成'];
 const currentStep = 0;
 
 // ===== 購物車資料 =====
 const carts = ref([]);
+const userNo = 11;
 
 // 取得購物車資料
 onMounted(async () => {
   try {
-    const res = await axios.get("https://localhost:7231/api/Cart/user/11/withCategories");
+    const res = await axios.get(`${ baseAddress }/api/Cart/user/${ userNo }/withCategories`);
     carts.value = res.data.map(c => ({
       ...c,
       shipping: "pickup",

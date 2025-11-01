@@ -25,6 +25,12 @@ const router = createRouter({
       component: () => import("../views/shop/ShopView.vue"),
     },
     {
+      path: "/shop/search", // 動態路由參數
+      name: "shop-search",
+      component: () => import("../views/shop/ShopSearch.vue"),
+      props: true, // ✅ 讓 route 參數以 props 傳入 component
+    },
+    {
       path: "/shop/:category/:id", // 動態路由參數
       name: "shop-detail",
       component: () => import("../views/shop/ProductDetail.vue"),

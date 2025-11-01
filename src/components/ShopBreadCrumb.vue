@@ -24,6 +24,7 @@ const route = useRoute();
 
 // 可選：URL 與顯示名稱對照表
 const nameMap = {
+  search: '搜尋結果',
   PROCAR: '卡片書籤',
   PROCLO: '服包飾品',
   PROGAM: '益智桌遊',
