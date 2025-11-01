@@ -20,41 +20,111 @@
         <p>{{ error }}</p>
       </div>
 
-      <div v-if="eventDetail" class="m-shareMedia">
-        <span class="m-shareMedia__title">Share on</span>
-        <div class="m-shareMedia__list">
-          <a href="javascript:void(0);" @click="share('facebook')" class="m-shareMedia__item">
-            <span class="-none">facebook</span>
-            <i class="fi fi-brands-facebook"></i> </a>
+      <div v-else-if="eventDetail">
 
-          <a href="javascript:void(0);" @click="share('line')" class="m-shareMedia__item">
-            <span class="-none">line</span>
-            <i class="fi fi-brands-line"></i> </a>
-
-          <a href="javascript:void(0);" @click="share('twitter')" class="m-shareMedia__item">
-            <span class="-none">twitter</span>
-            <i class="fi fi-brands-twitter"></i> </a>
+        <div class="m-shareMedia">
+          <span class="m-shareMedia__title">分 享</span>
+          <div class="m-shareMedia__list">
+            <a href="javascript:void(0);" @click="share('facebook')" class="m-shareMedia__item">
+              <span class="-none">facebook</span>
+              <i class="fa-brands fa-facebook-f"></i>
+            </a>
+            <a href="javascript:void(0);" @click="share('line')" class="m-shareMedia__item">
+              <span class="-none">LINE</span>
+              <i class="fa-brands fa-line"></i>
+            </a>
+            <a href="javascript:void(0);" @click="share('threads')" class="m-shareMedia__item">
+              <span class="-none">Threads</span>
+              <i class="fa-brands fa-threads"></i>
+            </a>
+            <a href="javascript:void(0);" @click="share('twitter')" class="m-shareMedia__item">
+              <span class="-none">X-twitter</span>
+              <i class="fa-brands fa-x-twitter"></i>
+            </a>
+            <a href="javascript:void(0);" @click="share('email')" class="m-shareMedia__item">
+              <span class="-none">Email</span>
+              <i class="fa-regular fa-envelope"></i>
+            </a>
+          </div>
         </div>
-      </div>
 
-      <div v-else-if="eventDetail" class="row align-items-start event-detail-layout">
-
-        <div v-else-if="eventDetail" class="row align-items-start event-detail-layout">
+        <div class="row align-items-start event-detail-layout">
 
           <div class="col-lg-6 col-md-12 mb-4" data-aos="fade-right" data-aos-delay="200">
+
             <h1 class="event-main-title mb-4">{{ eventDetail.title }}</h1>
+
+            <div class="time-card d-flex align-items-start mb-3 p-3 info-card">
+              <div class="card-content">
+                <div class="card-icon mx-3 text-info">
+                  <i class="fi fi-tr-calendar-check"></i>
+                </div>
+                <div class="card-text">
+                  <h5>時間</h5>
+                  <p class="mb-0">{{ formattedStartDate }} - {{ formattedEndDate }}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="time-card d-flex align-items-start mb-3 p-3 info-card">
+              <div class="card-content">
+                <div class="card-icon mx-3 text-danger">
+                  <i class="fi fi-ts-land-layer-location"></i>
+                </div>
+                <div class="card-text">
+                  <h5>地點</h5>
+                  <p class="mb-0">{{ eventDetail.location }}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="time-card d-flex align-items-start mb-3 p-3 info-card">
+              <div class="card-content">
+                <div class="card-icon mx-3 text-warning">
+                  <i class="fi fi-tr-ticket"></i>
+                </div>
+                <div class="card-text">
+                  <h5>費用</h5>
+                  <p class="mb-0">NT $ {{ formattedFee }}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="time-card d-flex align-items-start mb-3 p-3 info-card">
+              <div class="card-content">
+                <div class="card-icon mx-3 text-primary">
+                  <i class="fi fi-tr-user-astronaut"></i>
+                </div>
+                <div class="card-text">
+                  <h5>名額限制</h5>
+                  <p class="mb-0"> {{ formattedCapacity }}（僅此一場，即將額滿）</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-0 description-section">
+              <p v-html="eventDetail.description.replace(/\n/g, '<br>')"></p>
+            </div>
+
           </div>
 
           <div class="col-lg-6 col-md-12" data-aos="fade-left" data-aos-delay="300">
+            <img :src="eventDetail.image || '/img/event_detail_img.jpg'" :alt="eventDetail.title"
+              class="img-fluid vertical-event-image">
+            <Router-link :to="{ name: 'registration', params: { no: eventDetail.no } }"
+              class="btn btn-primary chimei-button mt-4 w-100">
+              立即報名
+            </router-link>
           </div>
         </div>
-
-        <div v-else-if="eventDetail === null && !loading && !error" class="text-center py-5">
-          <p>找不到該活動的資料。</p>
-        </div>
-
       </div>
+
+      <div v-else class="text-center py-5">
+        <p>找不到該活動的資料。</p>
+      </div>
+
     </div>
+  </div>
 </template>
 
 <script setup>
@@ -141,15 +211,25 @@ function share(platform) {
 
   switch (platform) {
     case 'facebook':
-      // Facebook 官方分享 URL
+      // Facebook 分享 URL
       shareUrl = `http://www.facebook.com/sharer/sharer.php?u=${url}`;
       break;
+    case 'threads':
+      // Threads 分享 URL
+      shareUrl = `https://www.threads.net/intent/post?url=${url}&text=${title}`;
+      break;
     case 'line':
-      // Line 官方分享 URL (可選：加上 utm 參數追蹤來源)
+      // Line 分享 URL
       shareUrl = `https://social-plugins.line.me/lineit/share?url=${url}`;
       break;
+
+    case 'email':
+      // Email 分享：使用 mailto: 協定
+      shareUrl = `mailto:?subject=${title}&body=活動詳情請見此連結：${window.location.href}`;
+      break;
+
     case 'twitter': {
-      // Twitter 官方分享 URL (可選：加上活動標題作為推文內容)
+      // Twitter 分享 URL
       const text = encodeURIComponent(eventDetail.value?.title || '精彩活動不容錯過！');
       shareUrl = `https://twitter.com/intent/tweet?url=${url}&text=${text}`;
       break;
@@ -158,8 +238,13 @@ function share(platform) {
       return;
   }
 
-  // 開啟新視窗，設定視窗大小以獲得較好的分享體驗
+  // 開啟新視窗進行分享
   window.open(shareUrl, '_blank', 'width=600,height=400,resizable=yes');
+  if (platform !== 'email') {
+      window.open(shareUrl, '_blank', 'width=600,height=400,resizable=yes');
+  } else {
+      window.location.href = shareUrl; // Email 直接使用 mailto:
+  }
 }
 
 onMounted(() => {
@@ -360,7 +445,7 @@ const formattedCapacity = computed(() => {
 .vertical-event-image {
   width: 100%;
   height: auto;
-  border-radius: 8px;
+  border-radius: 2px;
   box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
 }
 
@@ -393,23 +478,25 @@ const formattedCapacity = computed(() => {
 
 .m-shareMedia {
   position: fixed;
-  left: 20px;
+  left: 120px;
   top: 50%;
   transform: translateY(-50%);
   z-index: 1000;
-  display: flex;
+  display: none;
+  opacity: 0;
   flex-direction: column;
   padding: 10px 0;
+  transition: opacity 0.3s ease-in-out;
 }
 
 .m-shareMedia__title {
-  transform: rotate(-90deg);
+  writing-mode: vertical-rl;
   transform-origin: top left;
   position: absolute;
   top: 0;
-  left: -15px;
-  font-size: 14px;
-  color: #ccc;
+  left: 12px;
+  font-size: 23px;
+  color: #fff;
   white-space: nowrap;
 }
 
@@ -424,11 +511,11 @@ const formattedCapacity = computed(() => {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 40px;
-  height: 40px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background-color: #ffffff;
+  color: #733DB1;
   text-decoration: none;
   font-size: 20px;
   transition: background-color 0.3s, color 0.3s;
@@ -436,17 +523,15 @@ const formattedCapacity = computed(() => {
 }
 
 .m-shareMedia__item:hover {
-  background-color: #007bff;
-  color: white;
+  border: 1px solid transparent;
+  background-color: #733DB1;
+
 }
 
-.m-shareMedia__item:nth-child(2):hover {
-  background-color: #00b900;
+.m-shareMedia__item:hover i {
+  color: #fff
 }
 
-.m-shareMedia__item:nth-child(3):hover {
-  background-color: #1DA1F2;
-}
 
 .-none {
   position: absolute;
@@ -459,9 +544,20 @@ const formattedCapacity = computed(() => {
   border: 0;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 991px) {
   .m-shareMedia {
-    display: none;
+    left: 10px;
+  }
+
+  .m-shareMedia__title {
+    font-size: 20px;
+    right: 5px;
+  }
+
+  .m-shareMedia__item {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
   }
 }
 

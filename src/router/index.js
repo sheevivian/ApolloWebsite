@@ -85,7 +85,7 @@ const router = createRouter({
     },
 
     {// 活動篩選結果
-      path: '/show/event-filter',
+      path: '/show/event/event-filter',
       name: 'event-filter',
       component: () => import('../views/show/EventFilterView.vue'),
     },

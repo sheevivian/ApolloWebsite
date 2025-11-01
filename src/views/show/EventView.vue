@@ -278,7 +278,7 @@ function syncQueryToUrl() {
 
 function onSelectTag(t) {
   query.tag = t?.name || t;
-  router.push({ path: "/show/event-filter", query: { tag: query.tag || undefined, }, });
+  router.push({ path: "/show/event/event-filter", query: { tag: query.tag || undefined, }, });
 }
 
 function clearTag() {
