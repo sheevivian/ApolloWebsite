@@ -11,7 +11,7 @@
       <BreadCrumb />
       <div class="row align-items-center">
         <!-- 左側文字區（由左滑入） -->
-        <div class="col-lg-12 col-md-12" data-aos="fade-right" data-aos-delay="200">
+        <div class="col-lg-12 col-md-12" data-aos="fade-up" data-aos-delay="200">
           <!-- 時間資訊卡片 -->
           <div class="time-card d-flex align-items-center mb-3 p-2 bg-card">
             <div class="card-icon mx-3">
@@ -24,7 +24,7 @@
         </div>
 
         <!-- 左側文字區（由左滑入） -->
-        <div class="col-lg-12 col-md-12" data-aos="fade-right" data-aos-delay="200">
+        <div class="col-lg-12 col-md-12" data-aos="fade-up" data-aos-delay="200">
           <!-- 時間資訊卡片 -->
           <div class="time-card d-flex align-items-center mb-3 p-2 bg-card">
             <div class="card-icon mx-3">
@@ -37,7 +37,7 @@
         </div>
 
         <!-- 左側文字區（由左滑入） -->
-        <div class="col-lg-12 col-md-12" data-aos="fade-right" data-aos-delay="200">
+        <div class="col-lg-12 col-md-12" data-aos="fade-up" data-aos-delay="200">
           <!-- 時間資訊卡片 -->
           <div class="time-card d-flex align-items-center mb-3 p-2 bg-card">
             <div class="card-icon mx-3">
@@ -50,7 +50,7 @@
         </div>
 
         <!-- 左側文字區（由左滑入） -->
-        <div class="col-lg-12 col-md-12" data-aos="fade-right" data-aos-delay="200">
+        <div class="col-lg-12 col-md-12" data-aos="fade-up" data-aos-delay="200">
           <!-- 時間資訊卡片 -->
           <div class="time-card d-flex align-items-center mb-3 p-2 bg-card">
             <div class="card-icon mx-3">
@@ -63,7 +63,7 @@
         </div>
 
         <!-- 左側文字區（由左滑入） -->
-        <div class="col-lg-12 col-md-12" data-aos="fade-right" data-aos-delay="200">
+        <div class="col-lg-12 col-md-12" data-aos="fade-up" data-aos-delay="200">
           <!-- 時間資訊卡片 -->
           <div class="time-card d-flex align-items-center mb-3 p-2 bg-card">
             <div class="card-icon mx-3">
@@ -76,7 +76,7 @@
         </div>
 
         <!-- 左側文字區（由左滑入） -->
-        <div class="col-lg-12 col-md-12" data-aos="fade-right" data-aos-delay="200">
+        <div class="col-lg-12 col-md-12" data-aos="fade-up" data-aos-delay="200">
           <!-- 時間資訊卡片 -->
           <div class="time-card d-flex align-items-center mb-3 p-2 bg-card">
             <div class="card-icon mx-3 text-danger">
@@ -89,7 +89,7 @@
         </div>
 
         <!-- 左側文字區（由左滑入） -->
-        <div class="col-lg-12 col-md-12" data-aos="fade-right" data-aos-delay="200">
+        <div class="col-lg-12 col-md-12" data-aos="fade-up" data-aos-delay="200">
           <!-- 時間資訊卡片 -->
           <div class="time-card d-flex align-items-center mb-3 p-2 bg-card">
             <div class="card-icon mx-3 text-danger">
@@ -102,7 +102,7 @@
         </div>
 
         <!-- 左側文字區（由左滑入） -->
-        <div class="col-lg-12 col-md-12" data-aos="fade-right" data-aos-delay="200">
+        <div class="col-lg-12 col-md-12" data-aos="fade-up" data-aos-delay="200">
           <!-- 時間資訊卡片 -->
           <div class="time-card d-flex align-items-center mb-3 p-2 bg-card">
             <div class="card-icon mx-3 text-danger">
@@ -115,7 +115,7 @@
         </div>
 
         <!-- 左側文字區（由左滑入） -->
-        <div class="col-lg-12 col-md-12" data-aos="fade-right " data-aos-delay="200">
+        <div class="col-lg-12 col-md-12" data-aos="fade-up " data-aos-delay="200">
           <!-- 時間資訊卡片 -->
           <div class="time-card d-flex align-items-center mb-3 p-2 bg-card">
             <div class="card-icon mx-3 text-danger">
@@ -128,7 +128,7 @@
         </div>
 
         <!-- 左側文字區（由左滑入） -->
-        <div class="col-lg-12 col-md-12" data-aos="fade-right" data-aos-delay="200">
+        <div class="col-lg-12 col-md-12" data-aos="fade-up" data-aos-delay="200">
           <!-- 時間資訊卡片 -->
           <div class="time-card d-flex align-items-center mb-3 p-2 bg-card">
             <div class="card-icon mx-3 text-danger">

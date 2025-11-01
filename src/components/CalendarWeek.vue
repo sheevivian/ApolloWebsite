@@ -39,7 +39,7 @@ export default defineComponent({
         validRange: () => {
           const now = new Date();
           const start = new Date(now.getFullYear(), now.getMonth(), 1); // 當月第一天
-          const end = new Date(now.getFullYear(), now.getMonth() + 4, 0); // 三個月後的最後一天
+          const end = new Date(now.getFullYear(), now.getMonth() + 4, 1); // 三個月後的最後一天
           return { start, end };
         },
       },
@@ -103,7 +103,7 @@ b { /* used for event dates/times */
 
 .demo-app-main {
   padding: 1em;
-  background-color: #383838;
+  background-color: #383838a4;
   border-radius: 15px;
 }
 

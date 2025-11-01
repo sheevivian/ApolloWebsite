@@ -12,7 +12,7 @@
     <nav ref="navRef" :class="['nav', 'flex-grow-1', 'ms-5', { open: menuOpen || !isMobile }]">
 
       <ul>
-        <li><RouterLink to="/New" class="nav-link">最新消息</RouterLink></li>
+        <li><RouterLink to="/new" class="nav-link">最新消息</RouterLink></li>
         <li>
           <RouterLink to="/guide" class="nav-link">參觀指南</RouterLink>
           <ul>

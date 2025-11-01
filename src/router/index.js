@@ -23,12 +23,20 @@ const router = createRouter({
       component: () => import('../views/AboutUs.vue'),
     },
     {
-      path: '/New',
-      name: 'New',
+      path: '/new',
+      name: 'new',
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
       component: () => import('../views/NewPage.vue'),
+    },
+    {
+      path: '/new/:id',
+      name: 'newdetail',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/NewDetail.vue'),
     },
     {
       path: '/guide/about',

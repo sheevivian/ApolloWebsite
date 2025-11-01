@@ -59,6 +59,7 @@ const nameMap = {
   contact: '聯絡我們',
 
   aboutus: '關於我們',
+  new: '最新消息',
 };
 
 const crumbs = computed(() => {

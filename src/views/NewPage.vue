@@ -38,7 +38,7 @@
       </div>
 
       <!-- 篩選標籤 -->
-      <div class="category-tags my-3">
+      <div class="category-tags my-3 mb-5">
         <!-- 全部選項 -->
         <button
           :class="['btnCategory', { active: selectedCategory === 'all' }]"
@@ -57,13 +57,13 @@
       </div>
 
       <!-- 內容 -->
-      <div class="news-list my-4">
+      <div class="news-list my-4" data-aos="fade-up" data-aos-delay="200">
         <div v-if="news.items && news.items.length > 0">
-          <div
+          <RouterLink
             v-for="item in news.items"
             :key="item.no"
-            class="news-item d-flex p-3 mb-3"
-            @click="goToNewsDetail(item.no)"
+            class="news-item d-flex p-3 mb-4"
+            :to="`/new/${item.no}`"
             :class="[ getleftlineClass(item.category)]"
           >
             <div class="news-date-tag flex-shrink-0 me-4 text-center">
@@ -77,7 +77,7 @@
               <h3 class="news-title m-0">{{ item.title }}</h3>
               <div class="news-summary" v-html="stripHtml(item.content)"></div>
             </div>
-          </div>
+          </RouterLink>
         </div>
 
         <div v-else class="no-data-message text-center py-5">
@@ -105,6 +105,8 @@
 import BreadCrumb from "../components/BreadCrumb.vue";
 import PaginationPart from "@/components/PaginationPart.vue";
 import { onMounted, ref } from "vue";
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 const baseFaqsUrl = "https://localhost:7231/api/News";
 const query = ref("");
@@ -198,6 +200,11 @@ function getleftlineClass(category) {
   }
 }
 
+// 下拉選單改變
+function onPageSizeChange() {
+  fetchNews(1); // 改變每頁筆數後從第1頁抓
+}
+
 // 切換分類
 function changeCategory(cat) {
   selectedCategory.value = cat;
@@ -230,15 +237,13 @@ function changePage(page) {
   });
 }
 
-function goToNewsDetail(no) {
-  console.log(`導向新聞編號 ${no} 的詳細頁面`);
-  // 實際應用中，您會使用 Vue Router 進行跳轉
-  // if (router) {
-  //   router.push({ name: 'NewsDetail', params: { id: no } });
-  // }
-}
-
 onMounted(()=>{
+  AOS.init({
+    duration: 1000,
+    once: false,
+    mirror: true,
+  });
+
   window.scrollTo({ top: 0, behavior: 'smooth' });
   fetchNews(1)
 })
@@ -419,6 +424,7 @@ onMounted(()=>{
   transition: all 0.3s ease;
   cursor: pointer;
   border-left: 5px solid #AE97C7; /* 左側強調色 */
+  text-decoration: none; /* 移除底線 */
 }
 
 .news-item:hover {
@@ -470,7 +476,7 @@ onMounted(()=>{
 
 /* 類別顏色 */
 .tag-latest { background-color: #B4C672;  }
-.tag-venue { background-color: #9bc1d3; }
+.tag-venue { background-color: #9BD3CA; }
 .tag-exhibit { background-color: #dcb6eb; }
 .tag-event { background-color: #ff5858; }
 .tag-system { background-color: #ffc977; }
@@ -490,6 +496,7 @@ onMounted(()=>{
   padding-top: 5px;
   padding-bottom: 5px;
   padding-right: 10px;
+  align-self: center;
 }
 
 .news-title {
@@ -500,6 +507,7 @@ onMounted(()=>{
   line-height: 1.4;
   /* 點擊時顏色變化 */
   transition: color 0.3s;
+  letter-spacing: 2px;
 }
 
 .news-item:hover .news-title {
@@ -511,7 +519,7 @@ onMounted(()=>{
   font-size: 16px;
   line-height: 1.6;
   display: -webkit-box;
-  -webkit-line-clamp: 3; /* 兩行截斷 */
+  -webkit-line-clamp: 2; /* 兩行截斷 */
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;

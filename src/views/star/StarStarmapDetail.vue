@@ -97,7 +97,7 @@
       </div>
       </div>
       <div class="d-flex justify-content-center">
-        <button class="btn-back" @click="goBack"><i class="fa-solid fa-arrow-left"></i> 回到 觀星指南</button>
+        <button class="btn-back" @click="goBack"><i class="fa-solid fa-arrow-left me-2"></i> 回到 觀星指南</button>
       </div>
     </div>
   </div>

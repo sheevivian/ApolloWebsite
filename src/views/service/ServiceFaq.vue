@@ -117,8 +117,8 @@ const selectedCategory = ref(""); // 當前選中的標籤
 const currentPage = ref(1);
 const query = ref(""); // 🔍 搜尋關鍵字
 let debounceTimer = null;    // 防抖計時器
-const pageSizeOptions = [10, 15, 20, 30]; // 下拉選單選項
-const pageSize = ref(20); // 預設 10 筆
+const pageSizeOptions = [5, 10, 15, 20, 25, 30]; // 下拉選單選項
+const pageSize = ref(10); // 預設 10 筆
 
 const faqs = ref({
   page: 1,

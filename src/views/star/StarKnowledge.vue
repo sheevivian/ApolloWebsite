@@ -142,7 +142,7 @@
 
       <div class="row align-items-center mb-4">
         <!-- 右側圖片區（由右滑入） -->
-        <div class="col-lg-12 col-md-12 mb-4 mt-5" data-aos="fade-right" data-aos-delay="300">
+        <div class="col-lg-12 col-md-12 mb-4 mt-5" data-aos="fade-up" data-aos-delay="300">
           <div class="allnews-container">
             <RouterLink
               v-for="(item, index) in news.items"
@@ -309,6 +309,11 @@ function changeCategory(cat) {
   fetchNews(1); // 點擊標籤後重新抓資料
 }
 
+// 下拉選單改變
+function onPageSizeChange() {
+  fetchNews(1); // 改變每頁筆數後從第1頁抓
+}
+
 onMounted(async () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -333,8 +338,6 @@ onMounted(async () => {
     console.error(error);
   }
 });
-
-
 </script>
 
 <style scoped>
