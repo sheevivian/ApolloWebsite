@@ -106,7 +106,21 @@ const loginWithGoogle = () => {
 
 // 🔹 Facebook 登入 (預留)
 const loginWithFacebook = () => {
-  alert('Facebook 登入功能開發中...')
+  const clientId = '👉 這裡放你的 Facebook App ID 👈'
+  const redirectUri = 'http://localhost:5173/auth/facebook-callback'
+  const scope = 'email,public_profile'
+
+  // 🔹 state 防偽驗證
+  const state = crypto.randomUUID()
+  localStorage.setItem('fb_oauth_state', state)
+
+  const fbAuthUrl =
+    `https://www.facebook.com/v19.0/dialog/oauth?client_id=${clientId}` +
+    `&redirect_uri=${encodeURIComponent(redirectUri)}` +
+    `&state=${state}` +
+    `&scope=${encodeURIComponent(scope)}`
+
+  window.location.href = fbAuthUrl
 }
 
 // 🔹 LINE 登入
