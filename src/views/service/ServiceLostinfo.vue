@@ -34,47 +34,66 @@
         <button class="btnSearch" @click="search">搜尋</button>
       </div>
 
-      <!-- 卡片區 -->
-      <!-- 表格區 -->
-<table class="table table-dark table-hover mt-3 text-white">
-  <thead>
-    <tr>
-      <th scope="col">圖片</th>
-      <th scope="col">物品名稱</th>
-      <th scope="col">描述</th>
-      <th scope="col">撿到日期</th>
-      <th scope="col">狀態</th>
-      <th scope="col">聯絡資訊</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr v-for="item in lostInfo.items" :key="item.no" data-aos="fade-up">
-      <td>
-        <img
-          :src="item.image || 'https://placehold.co/100x80?text=No+Image'"
-          alt="失物圖片"
-          style="width:100px; height:80px; object-fit:cover; border-radius:8px;"
-        />
-      </td>
-      <td>{{ item.name }}</td>
-      <td>{{ item.desc }}</td>
-      <td>{{ formatDate(item.foundDate) }}</td>
-      <td>
-        <span
-          class="px-2 py-1 rounded"
-          :class="item.status === '已領取' ? 'bg-success' : 'bg-warning text-dark'"
+      <!-- 篩選標籤 -->
+      <div class="category-tags my-3 mb-5">
+        <!-- 全部選項 -->
+        <button
+          :class="['btnCategory', { active: selectedCategory === 'all' }]"
+          @click="changeCategory('all')"
         >
-          {{ item.status }}
-        </span>
-      </td>
-      <td>
-        <button class="btn btn-sm btn-outline-light" @click="showContact(item)">
-          聯絡
+          全部
         </button>
-      </td>
-    </tr>
-  </tbody>
-</table>
+        <button
+          v-for="cat in categories"
+          :key="cat"
+          :class="['btnCategory', { active: selectedCategory === cat }]"
+          @click="changeCategory(cat)"
+        >
+          {{ cat }}
+        </button>
+      </div>
+
+      <!-- 卡片區 -->
+      <div
+        class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 mt-3 justify-content-center"
+        data-aos="fade-up"
+        data-aos-delay="200"
+      >
+        <div class="col" v-for="item in lostInfo.items" :key="item.no">
+          <div
+            class="lost-square-card max-w-300 rounded-3 h-100 mx-auto clickable-card"
+            @click="showContact(item)"
+            role="button"
+            tabindex="0"
+          >
+            <div class="lost-square-img-wrap position-relative">
+              <img
+                :src="item.image || 'https://placehold.co/300x300?text=No+Image'"
+                alt="失物圖片"
+                class="lost-square-img"
+              />
+              <span
+                class="status-square-badge position-absolute top-0 start-0 m-2 px-2 py-1"
+                :class="item.status === '已領取' ? 'bg-success' : 'bg-warning text-dark'"
+              >
+                {{ item.status }}
+              </span>
+            </div>
+
+            <div class="p-3">
+              <h4 class="text-white text-truncate-1 mb-1 fw-bold">{{ item.name }}</h4>
+              <p class="fs16px mb-0">
+                <i class="bi bi-calendar-event me-1"></i>
+                {{ formatDate(item.foundDate) }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="!lostInfo.items || lostInfo.items.length === 0" class="col-12 text-center py-5">
+          <p class="text-secondary fs-4">目前沒有符合條件的失物記錄 😔</p>
+        </div>
+      </div>
 
       <!-- 分頁 -->
       <PaginationPart
@@ -96,8 +115,8 @@ import "aos/dist/aos.css";
 const baseFaqsUrl = "https://localhost:7231/api/LostInfoes";
 const query = ref("");
 const currentPage = ref(1);
-const pageSizeOptions = [10, 15, 20, 25];
-const pageSize = ref(10);
+const pageSizeOptions = [12, 24, 36, 48];
+const pageSize = ref(12);
 let debounceTimer = null;
 
 const lostInfo = ref({
@@ -147,7 +166,20 @@ function onPageSizeChange() {
 }
 
 function showContact(item) {
-  alert(`領取人姓名：${item.ownerName}\n領取人電話：${item.ownerPhone || "無資料"}`);
+  const contactInfo = item.ownerName
+    ? `領取人姓名：${item.ownerName}\n領取人電話：${item.ownerPhone || "無資料"}`
+    : "請聯繫管理員以確認領取資訊。";
+
+  alert(
+    `【物品詳情】\n` +
+      `物品名稱：${item.name}\n` +
+      `狀態：${item.status}\n` +
+      `撿到日期：${formatDate(item.foundDate)}\n` +
+      `---\n` +
+      `描述：${item.desc || "無詳細描述"}\n` +
+      `---\n` +
+      `${contactInfo}`
+  );
 }
 
 function formatDate(dateStr) {
@@ -264,100 +296,65 @@ onMounted(() => {
   color: #b294ff;
   font-size: 12px;
 }
-
-/* 選單選項樣式 */
 .page-size-select select option {
-  background-color: #2e2e2e; /* 深色背景 */
+  background-color: #2e2e2e;
   color: #fff;
   font-size: 15px;
 }
 
 /* =============== 卡片樣式 =============== */
-.lost-card {
-  background: #2e2e2e;
-  border: none;
-  border-radius: 1rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-.lost-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.7);
-}
-.card-img-container {
+.lost-square-img-wrap {
+  width: 100%;
+  padding-top: 100%;
   position: relative;
-  height: 200px;
   overflow: hidden;
-  border-top-left-radius: 1rem;
-  border-top-right-radius: 1rem;
 }
-.card-img-container img {
+.lost-square-img {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s ease;
-}
-.lost-card:hover img {
-  transform: scale(1.1);
-  filter: brightness(1.1);
-}
-
-/* 狀態標籤 */
-.status-badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  padding: 4px 10px;
   border-radius: 8px;
-  font-size: 14px;
-  font-weight: bold;
-  color: #fff;
-}
-.status-pending {
-  background-color: #ffb74d;
-}
-.status-done {
-  background-color: #66bb6a;
 }
 
-.card-body {
-  padding: 15px;
-}
-.card-title {
-  font-size: 20px;
-  color: #fff;
-}
-.card-text {
-  color: #ddd;
+.status-square-badge {
   font-size: 14px;
+  z-index: 10;
+  border-radius: 8px;
 }
-.fs12px {
-  font-size: 12px;
-  color: #aaa;
+
+.bg-success {
+  background-color: #66bb6a !important;
 }
-.btn-detail {
-  background-color: #6a48b92d;
-  color: #fff;
-  font-weight: 500;
-  font-size: 14px;
-  padding: 6px 12px;
-  border-radius: 20px;
-  border: #733db1 solid 1px;
-  transition: 0.3s;
+
+.bg-warning {
+  background-color: #ffb74d !important;
 }
-.btn-detail:hover {
-  background-color: #733db1;
-}
-.text-truncate-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
+
 .text-truncate-1 {
   display: -webkit-box;
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+.fs16px {
+  font-size: 16px;
+  color: #bdbbb8;
+  text-align: end;
+  font-weight: 600;
+}
+
+.max-w-300 {
+  max-width: 300px;
+}
+
+.clickable-card {
+  cursor: pointer;
+}
+
+.clickable-card:hover {
+  transform: translateY(-2px);
 }
 </style>
