@@ -13,7 +13,7 @@
       <div class="footer-col">
         <h4>快速連結</h4>
         <ul>
-          <li><RouterLink to="/New" class="nav-link">最新消息</RouterLink></li>
+          <li><RouterLink to="/new" class="nav-link">最新消息</RouterLink></li>
           <li><RouterLink to="/show/exhibition">展覽資訊</RouterLink></li>
           <li><RouterLink to="/show/event">活動總覽</RouterLink></li>
           <li><RouterLink to="/shop" class="nav-link">線上商城</RouterLink></li>

@@ -58,7 +58,7 @@
 
         <!-- 右側行事曆（由右滑入） -->
         <div class="col-lg-6 col-md-12" data-aos="fade-left" data-aos-delay="300">
-          <CalendarWeek />
+          <CalendarWeek :events="closedDays" />
         </div>
       </div>
     </div>
@@ -67,17 +67,46 @@
 
 <script setup>
 import CalendarWeek from '../../components/CalendarWeek.vue';
-import { onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import AOS from "aos";
 import "aos/dist/aos.css";
 import BreadCrumb from "../../components/BreadCrumb.vue";
 
+// 休館日資料
+const closedDays = ref([]);
+const baseFaqsUrl = "https://localhost:7231/api";
+
+// 從 API 取得休館時間
+async function fetchClosedDays() {
+  try {
+    const res = await fetch(`${baseFaqsUrl}/ClosedDays`);
+    if (!res.ok) throw new Error('API 取得失敗');
+    const data = await res.json();
+    console.log('取得休館資料：', data);
+    closedDays.value = data.map(item => ({
+      title: item.title || '休館',
+      start: item.start.split('T')[0], // 只取日期 YYYY-MM-DD
+      end: item.end.split('T')[0],     // 只取日期
+      backgroundColor: '#FF5449', // 背景橘色
+      borderColor: '#FF5449',     // 邊框同色
+      textColor: '#ffffff',       // 文字白色
+    }));
+    console.log(closedDays);
+
+  } catch (error) {
+    console.error('取得休館資料錯誤：', error);
+    closedDays.value = [];
+  }
+}
+
 onMounted(() => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   AOS.init({
     duration: 1000,
     once: false,
     mirror: true,
   });
+  fetchClosedDays()
 });
 </script>
 
@@ -134,5 +163,4 @@ onMounted(() => {
   margin: 0;
   font-size: 16px;
 }
-
 </style>
