@@ -51,8 +51,25 @@ const router = createRouter({
       component: () => import("../views/AboutUs.vue"),
     },
     {
-      path: "/guide/about",
-      name: "guideabout",
+
+      path: '/new',
+      name: 'new',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/NewPage.vue'),
+    },
+    {
+      path: '/new/:id',
+      name: 'newdetail',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/NewDetail.vue'),
+    },
+    {
+      path: '/guide/about',
+      name: 'guideabout',
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
@@ -128,8 +145,42 @@ const router = createRouter({
       component: () => import("../views/star/StarView.vue"),
     },
     {
-      path: "/service",
-      name: "service",
+      path: '/star/knowledge',
+      name: 'starknowledge',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/star/StarKnowledge.vue'),
+    },
+    {
+      path: '/star/knowledge/:id',
+      name: 'starknowledgeDetail',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/star/StarKnowledgeDetail.vue'),
+      props: true, // 讓 id 可以自動傳入 props
+    },
+    {
+      path: '/star/starmap',
+      name: 'starstarmap',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/star/StarStarmap.vue'),
+    },
+    {
+      path: '/star/starmap/:id',
+      name: 'StarDetail',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/star/StarStarmapDetail.vue'),
+      props: true, // 讓 id 可以自動傳入 props
+    },
+    {
+      path: '/service',
+      name: 'service',
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
@@ -147,8 +198,24 @@ const router = createRouter({
       component: () => import("../views/shop/PayDone.vue"),
     },
     {
-      path: "/star/forecast",
-      name: "starforecast",
+      path: '/service/faq',
+      name: 'servicefaq',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/service/ServiceFaq.vue'),
+    },
+    {
+      path: '/service/lostinfo',
+      name: 'servicelostinfo',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/service/ServiceLostinfo.vue'),
+    },
+    {
+      path: '/star/forecast',
+      name: 'starforecast',
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.

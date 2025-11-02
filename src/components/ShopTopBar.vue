@@ -143,7 +143,7 @@
     const categoryBtn = document.getElementById('categoryBtn');
     if (categoryBtn) categoryBtn.textContent = text;
   };
-
+  
   // -------------------- 初始化 dropdown --------------------
   onMounted(() => {
     document.querySelectorAll('.search-menu .dropdown-item').forEach(item => {
