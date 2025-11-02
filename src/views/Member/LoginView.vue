@@ -94,7 +94,7 @@ const login = async () => {
 const loginWithGoogle = () => {
   const clientId = '537815570379-53462outm1tgh6hqprbsq9ppceqntgq9.apps.googleusercontent.com'
   const redirectUri = 'http://localhost:5173/auth/callback'
-  const scope = 'email profile'
+  const scope = 'openid email profile'
   const responseType = 'token'
   const googleAuthUrl =
     `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}` +

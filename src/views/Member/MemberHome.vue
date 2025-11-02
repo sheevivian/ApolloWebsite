@@ -94,20 +94,28 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'   // ✅ 加這行
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vue-router'
 import MemberSidebar from '@/components/MemberSidebar.vue'
 import NasaApod from '@/components/NasaApod.vue'
 
+onBeforeUnmount(() => {
+  const topbar = document.querySelector('.topbar')
+  if (topbar) {
+    topbar.classList.remove('member-topbar')
+  }
+})
+
 const user = ref(null)
-const router = useRouter()               // ✅ 宣告 router
+const router = useRouter()
 
 onMounted(() => {
+  const topbar = document.querySelector('.topbar')
+  if (topbar) topbar.classList.add('member-topbar')
+
   const userData = localStorage.getItem('user')
   if (userData) {
     user.value = JSON.parse(userData)
-
-    // 檢查資料完整度
     if (!user.value.Name || !user.value.Phone) {
       alert('請先完善個人資料')
       router.push('/member/complete-profile')
@@ -117,6 +125,7 @@ onMounted(() => {
   }
 })
 </script>
+
 
 <style scoped>
 .member-content {
@@ -130,6 +139,16 @@ onMounted(() => {
   background: linear-gradient(135deg, #733DB1, #9b59d0);
   color: white;
 }
+
+/* 覆蓋 TopBar 在會員中心頁面的樣式 */
+:deep(.topbar.member-topbar) {
+  position: fixed !important;
+  background: #733DB1 !important;  /* 改成紫色或白底都行 */
+  color: white !important;
+  opacity: 1 !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
 
 /* 資訊卡樣式 */
 .info-card {
@@ -149,6 +168,8 @@ onMounted(() => {
   border-radius: 8px;
   padding: 12px;
 }
+
+
 
 /* 按鈕樣式 */
 .btn-outline-primary {

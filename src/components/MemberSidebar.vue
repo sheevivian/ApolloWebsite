@@ -1,5 +1,5 @@
 <template>
-  <div class="member-sidebar d-flex flex-column p-3 text-white" style="width: 240px; min-height: 100vh;">
+  <div class="member-sidebar d-flex flex-column p-3 text-white">
     <h4 class="mb-4 text-center">會員中心</h4>
 
     <!-- 使用者資訊 -->
@@ -18,23 +18,23 @@
         </RouterLink>
       </li>
       <li>
-        <RouterLink to="/member/complete-profile" class="nav-link" :class="{ active: isActive('/member/complete-profile') }">
-          <i class="fi fi-rr-edit me-2"></i> 完善資料
+        <RouterLink to="/member/profile" class="nav-link" :class="{ active: isActive('/member/profile') }">
+          <i class="fi fi-rr-user me-2"></i> 完善資料
         </RouterLink>
       </li>
       <li>
-        <RouterLink to="/member/complete-profile" class="nav-link" :class="{ active: isActive('/member/complete-profile') }">
-          <i class="fi fi-rr-edit me-2"></i> 會員等級
+        <RouterLink to="/member/level" class="nav-link" :class="{ active: isActive('/member/level') }">
+          <i class="fi fi-rr-badge me-2"></i> 會員等級
         </RouterLink>
       </li>
       <li>
-        <RouterLink to="/member/complete-profile" class="nav-link" :class="{ active: isActive('/member/complete-profile') }">
-          <i class="fi fi-rr-edit me-2"></i> 我的活動/票券
+        <RouterLink to="/member/tickets" class="nav-link" :class="{ active: isActive('/member/tickets') }">
+          <i class="fi fi-rr-ticket me-2"></i> 我的活動/票券
         </RouterLink>
       </li>
       <li>
-        <RouterLink to="/member/complete-profile" class="nav-link" :class="{ active: isActive('/member/complete-profile') }">
-          <i class="fi fi-rr-edit me-2"></i> 收藏
+        <RouterLink to="/member/favorite" class="nav-link" :class="{ active: isActive('/member/favorite') }">
+          <i class="fi fi-rr-heart me-2"></i> 收藏
         </RouterLink>
       </li>
       <li>
@@ -67,7 +67,6 @@ const user = ref(null)
 const isActive = (path) => route.path === path
 
 onMounted(() => {
-  // 從 localStorage 讀取使用者資料
   const userData = localStorage.getItem('user')
   if (userData) {
     user.value = JSON.parse(userData)
@@ -87,6 +86,13 @@ const logout = () => {
 <style scoped>
 .member-sidebar {
   background-color: #733DB1;
+  width: 240px;
+  min-height: calc(100vh - 55px); /* 扣掉 TopBar 的高度 */
+  margin-top: 55px; /* 👈 避免被 TopBar 壓住 */
+  position: sticky; /* 👈 可跟隨滾動但不重疊 TopBar */
+  top: 55px;
+  left: 0;
+  z-index: 1;
 }
 
 .user-info {
