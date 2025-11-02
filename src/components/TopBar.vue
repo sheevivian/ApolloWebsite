@@ -12,7 +12,7 @@
     <nav ref="navRef" :class="['nav', 'flex-grow-1', 'ms-5', { open: menuOpen || !isMobile }]">
 
       <ul>
-        <li><RouterLink to="/New" class="nav-link">最新消息</RouterLink></li>
+        <li><RouterLink to="/new" class="nav-link">最新消息</RouterLink></li>
         <li>
           <RouterLink to="/guide" class="nav-link">參觀指南</RouterLink>
           <ul>
@@ -45,7 +45,7 @@
           <RouterLink to="/service" class="nav-link">服務中心</RouterLink>
           <ul>
             <li><RouterLink to="/service/faq">常見問題</RouterLink></li>
-            <li><RouterLink to="/service/lost">失物招領</RouterLink></li>
+            <li><RouterLink to="/service/lostinfo">失物招領</RouterLink></li>
             <li><RouterLink to="/service/contact">聯絡我們</RouterLink></li>
           </ul>
         </li>
@@ -133,7 +133,7 @@ export default {
 
     // ================= 滾動控制 topbar 顏色 =================
     const handleScroll = () => {
-      if (route.path === '/shop') {
+      if (route.path.includes('/shop')) {
           $(".topbar").addClass("remove");
       } else {
         $(".topbar").removeClass("remove");

@@ -307,7 +307,7 @@ export default {
        // 預設選中地球
         const earthRadio = document.getElementById("earth");
         if (earthRadio) earthRadio.checked = true;
-
+        
         let animationStarted = false;
 
         function Star(id, x, y) {
@@ -528,7 +528,7 @@ export default {
     }
   </script>
 
-<style scoped>
+<style>
 /* 只針對這個 wrapper 內的元素覆蓋 box-sizing */
     .planet-wrapper,
     .planet-wrapper *,

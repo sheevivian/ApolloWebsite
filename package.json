@@ -18,10 +18,12 @@
     "@fullcalendar/interaction": "^6.1.19",
     "@fullcalendar/timegrid": "^6.1.19",
     "@fullcalendar/vue3": "^6.1.19",
+    "@microsoft/signalr": "^9.0.6",
     "aos": "^2.3.4",
     "axios": "^1.13.0",
     "dayjs": "^1.11.18",
     "jquery": "^3.7.1",
+    "sweetalert2": "^11.26.3",
     "vue": "^3.5.22",
     "vue-router": "^4.5.1"
   },

@@ -1,5 +1,5 @@
 <template>
-  <header class="topbar" id="shopping">
+  <header class="shopTopbar" id="shopping">
     <RouterLink to="/shop" class="title-link">
       <h3 class="m-0 train mx-5">APOLLO<i class="fi fi-ts-gift mx-1"></i>SHOP</h3>
     </RouterLink>
@@ -15,21 +15,29 @@
         </button>
 
         <ul class="search-menu dropdown-menu">
-          <li><a class="dropdown-item">全站</a></li>
-          <li><a class="dropdown-item">卡片書籤</a></li>
-          <li><a class="dropdown-item">服包飾品</a></li>
-          <li><a class="dropdown-item">益智桌遊</a></li>
-          <li><a class="dropdown-item">地球儀</a></li>
-          <li><a class="dropdown-item">生活雜貨</a></li>
-          <li><a class="dropdown-item">書籍刊物</a></li>
-          <li><a class="dropdown-item">餐廚用品</a></li>
-          <li><a class="dropdown-item">交通卡</a></li>
-          <li><a class="dropdown-item">設計文具</a></li>
-          <li><a class="dropdown-item">望遠鏡</a></li>
+          <li><a class="dropdown-item" data-value="">全站</a></li>
+          <li><a class="dropdown-item" data-value="PROCAR">卡片書籤</a></li>
+          <li><a class="dropdown-item" data-value="PROCLO">服包飾品</a></li>
+          <li><a class="dropdown-item" data-value="PROGAM">益智桌遊</a></li>
+          <li><a class="dropdown-item" data-value="PROGLO">地球儀</a></li>
+          <li><a class="dropdown-item" data-value="PROGRO">生活雜貨</a></li>
+          <li><a class="dropdown-item" data-value="PROJOU">書籍刊物</a></li>
+          <li><a class="dropdown-item" data-value="PROKIT">餐廚用品</a></li>
+          <li><a class="dropdown-item" data-value="PROPAS">交通卡</a></li>
+          <li><a class="dropdown-item" data-value="PROSTA">設計文具</a></li>
+          <li><a class="dropdown-item" data-value="PROTEL">望遠鏡</a></li>
         </ul>
       </div>
-      <input type="text" class="search-input" placeholder="請輸入關鍵字">
-      <button class="search-btn rounded-end"><i class="fi fi-rs-search"></i></button>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="請輸入關鍵字"
+          v-model="searchKeyword"
+          @keyup.enter="handleSearch"
+        />
+      <button class="search-btn rounded-end" @click="handleSearch">
+        <i class="fi fi-rs-search"></i>
+      </button>
     </div>
 
     <nav class="nav flex-grow-1 mx-5" id="navbarShop">
@@ -56,130 +64,183 @@
   </header>
 </template>
 
-<script>
-/* global bootstrap, $ */
-import { RouterLink, useRoute } from 'vue-router';
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
+<script setup>
+  /* global bootstrap, $ */
+  import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
+  import { useRoute, useRouter, RouterLink } from 'vue-router';
 
-export default {
-  name: 'TopBar',
-  components: { RouterLink },
-  setup() {
-    const route = useRoute();
+  // ================= 響應式漢堡選單 =================
+  const route = useRoute();
+  const router = useRouter();
 
-    // ================= 響應式漢堡選單 =================
-    const isMobile = ref(window.innerWidth < 1300);
-    const menuOpen = ref(false);
-    const navRef = ref(null);
-    const hamburgerRef = ref(null);
+  const isMobile = ref(window.innerWidth < 1300);
+  const menuOpen = ref(false);
+  const navRef = ref(null);
+  const hamburgerRef = ref(null);
 
-    const toggleMenu = () => {
-      menuOpen.value = !menuOpen.value;
-    };
+  // const toggleMenu = () => {
+  //   menuOpen.value = !menuOpen.value;
+  // };
 
-    const handleResize = () => {
-      isMobile.value = window.innerWidth < 1300;
-      if (!isMobile.value) menuOpen.value = false;
-    };
+  const handleResize = () => {
+    isMobile.value = window.innerWidth < 1300;
+    if (!isMobile.value) menuOpen.value = false;
+  };
 
-    const handleClickOutside = (event) => {
-      if (isMobile.value && menuOpen.value) {
-        const clickedNav = navRef.value && navRef.value.contains(event.target);
-        const clickedHamburger = hamburgerRef.value && hamburgerRef.value.contains(event.target);
+  const handleClickOutside = (event) => {
+    if (isMobile.value && menuOpen.value) {
+      const clickedNav = navRef.value && navRef.value.contains(event.target);
+      const clickedHamburger = hamburgerRef.value && hamburgerRef.value.contains(event.target);
 
-        if (!clickedNav && !clickedHamburger) {
-          menuOpen.value = false;
-        }
+      if (!clickedNav && !clickedHamburger) {
+        menuOpen.value = false;
       }
-    };
+    }
+  };
 
-    // ================= 滾動控制 topbar 顏色 =================
-    const handleScroll = () => {
-      if (route.path === '/shop') {
-          $(".topbar").addClass("display");
-          $(".topbar").addClass("fixed");
+  // ================= 滾動控制 shopTopbar 顏色 =================
+  const handleScroll = () => {
+    if (route.path.includes('/shop')) {
+      $(".shopTopbar").addClass("display fixed");
+    } else {
+      $(".shopTopbar").removeClass("display fixed");
+    }
+  };
+
+  // ================= 搜尋功能 =================
+
+  // ----------------- 搜尋狀態 -----------------
+  const searchKeyword = ref('');
+  const selectedCategory = ref('');
+
+  // ----------------- 搜尋事件 -----------------
+  const handleSearch = () => {
+    const keyword = searchKeyword.value.trim();
+    const category = selectedCategory.value === '' ? '' : selectedCategory.value;
+
+    // 防呆：沒有關鍵字就不跳轉
+    if (!keyword) return;
+
+    // 跳轉到搜尋頁，帶 query 參數
+    router.push({
+      path: '/shop/search',
+      query: {
+        keyword,
+        category,
+        page: 1,
+        pageSize: 10
       }
-      else{
-        $(".topbar").removeClass("display");
-        $(".topbar").removeClass("fixed");
-      }
-    };
+    });
+  };
 
-    onMounted(() => {
-      window.addEventListener('click', handleClickOutside);
-      // 監聽視窗大小改變
-      window.addEventListener('resize', handleResize);
+  // -------------------- 分類選單事件 --------------------
+  const handleCategorySelect = (event) => {
+    const text = event.target.textContent.trim();
+    const value = event.target.dataset.value;
 
-      // 監聽滾動事件
-      $(window).on("scroll.topbar", handleScroll);
-      handleScroll();
+    selectedCategory.value = value;
 
-      // 啟用 Bootstrap tooltip
-      document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+    const categoryBtn = document.getElementById('categoryBtn');
+    if (categoryBtn) categoryBtn.textContent = text;
+  };
+  
+  // -------------------- 初始化 dropdown --------------------
+  onMounted(() => {
+    document.querySelectorAll('.search-menu .dropdown-item').forEach(item => {
+      item.addEventListener('click', handleCategorySelect);
+    });
+  });
 
-      // ShopBar搜尋欄選擇分類
-      document.querySelectorAll('.search-menu .dropdown-item').forEach(item => {
-          item.addEventListener('click', function () {
-            const selectedText = this.textContent.trim();
-            document.getElementById('categoryBtn').textContent = selectedText;
-          });
-        });
 
-      // 下拉選單延遲 + 停留效果（含緩衝區）
-      const navItems = document.querySelectorAll(".nav > ul > li");
 
-      navItems.forEach((item) => {
-        const submenu = item.querySelector("ul");
-        if (!submenu) return;
+  // ================= 生命週期 =================
+  onMounted(() => {
+    // 全域事件
+    window.addEventListener('click', handleClickOutside);
+    window.addEventListener('resize', handleResize);
 
-        let showTimer, hideTimer;
+    // 滾動事件
+    $(window).on("scroll.shopTopbar", handleScroll);
+    handleScroll();
 
-        item.addEventListener("mouseenter", () => {
-          clearTimeout(hideTimer);
-          showTimer = setTimeout(() => {
-            $(submenu).stop(true, true).slideDown(200);
-          }, 300);
-        });
+    // 啟用 Bootstrap tooltip
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
 
-        item.addEventListener("mouseleave", () => {
-          clearTimeout(showTimer);
-          hideTimer = setTimeout(() => {
-            if (!submenu.matches(':hover')) {
-              $(submenu).stop(true, true).slideUp(200);
-            }
-          }, 300);
-        });
+    // 下拉選單延遲 + 停留效果（含緩衝區）
+    const navItems = document.querySelectorAll(".nav > ul > li");
 
-        submenu.addEventListener("mouseenter", () => clearTimeout(hideTimer));
-        submenu.addEventListener("mouseleave", () => {
-          hideTimer = setTimeout(() => $(submenu).stop(true, true).slideUp(200), 300);
-        });
+    navItems.forEach((item) => {
+      const submenu = item.querySelector("ul");
+      if (!submenu) return;
+
+      let showTimer, hideTimer;
+
+      item.addEventListener("mouseenter", () => {
+        clearTimeout(hideTimer);
+        showTimer = setTimeout(() => {
+          $(submenu).stop(true, true).slideDown(200);
+        }, 300);
+      });
+
+      item.addEventListener("mouseleave", () => {
+        clearTimeout(showTimer);
+        hideTimer = setTimeout(() => {
+          if (!submenu.matches(':hover')) {
+            $(submenu).stop(true, true).slideUp(200);
+          }
+        }, 300);
+      });
+
+      submenu.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+      submenu.addEventListener("mouseleave", () => {
+        hideTimer = setTimeout(() => $(submenu).stop(true, true).slideUp(200), 300);
       });
     });
+  });
 
-    onBeforeUnmount(() => {
-      $(window).off("scroll.topbar");
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('click', handleClickOutside);
-    });
+  onBeforeUnmount(() => {
+    $(window).off("scroll.shopTopbar");
+    window.removeEventListener('resize', handleResize);
+    window.removeEventListener('click', handleClickOutside);
+  });
 
-    // 路由切換監控
-    watch(() => route.path, () => {
-      handleScroll();
-      if (isMobile.value) {
-        menuOpen.value = false; // 手機時換頁自動收合漢堡選單
+  // 路由切換監控
+  watch(() => route.path, (newPath) => {
+    handleScroll();
+    if (isMobile.value) {
+      menuOpen.value = false; // 手機時換頁自動收合漢堡選單
+    }
+
+    // ✅ 如果不是 /shop/search 頁面，就清空搜尋欄與分類
+    if (!newPath.includes('/shop/search')) {
+      searchKeyword.value = '';
+      selectedCategory.value = '';
+      const categoryBtn = document.getElementById('categoryBtn');
+      if (categoryBtn) categoryBtn.textContent = '全站';
+    }
+  });
+
+  // 監聽關鍵字變化，即時搜尋
+  watch(searchKeyword, () => {
+    handleSearch();
+  });
+
+  // 監聽分類變化
+  watch(selectedCategory, (newVal, oldVal) => {
+    if (newVal !== oldVal) {
+      // 只有當有輸入文字時才觸發搜尋
+      if (searchKeyword.value.trim()) {
+        handleSearch();
       }
-    });
+    }
+  });
 
-    return { isMobile, menuOpen, toggleMenu, navRef, hamburgerRef };
-  }
-}
 </script>
 
 
 <style scoped>
-/* ================= Topbar ================= */
-  .topbar {
+/* ================= shopTopbar ================= */
+  .shopTopbar {
     position: absolute;
     top: 0;
     left: 0;
@@ -195,19 +256,19 @@ export default {
     display: none;
   }
 
-  .topbar.fixed {
+  .shopTopbar.fixed {
     position: fixed;
     background: #733DB1;
     color: white;
     opacity: 1;
   }
 
-  .topbar.display {
+  .shopTopbar.display {
     display: flex;
 
   }
 
-  .topbar h4 {
+  .shopTopbar h4 {
     flex-shrink: 0;
     /* 左邊 LOGO 不會被壓縮 */
   }
@@ -399,7 +460,7 @@ export default {
     }
   }
 
-    /* ============ TopbarShop ============ */
+    /* ============ shopTopbarShop ============ */
     /* ============ SearchBar ============= */
     .search-group{
       height: 30px;
