@@ -115,6 +115,11 @@ const router = createRouter({
       component: () => import("../views/show/ShowView.vue"),
     },
     {
+      path: "/show/exhibition",
+      name: "showexhibition",
+      component: () => import("../views/show/ExhibitionView.vue"), // 新增這頁
+    },
+    {
       path: "/star",
       name: "star",
       // route level code-splitting
