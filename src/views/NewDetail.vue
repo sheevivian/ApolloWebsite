@@ -173,7 +173,7 @@ function goToNews(no) {
 
 onMounted(async ()=>{
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  
+
   AOS.init({
     duration: 1000,
     once: false,

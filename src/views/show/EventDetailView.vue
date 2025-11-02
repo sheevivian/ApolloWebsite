@@ -7,7 +7,7 @@
     </section>
 
     <div class="container text-white mt-2 mb-5">
-      <BreadCrumb class="mb-4" :final-name="finalEventTitle" />
+      <BreadCrumb :lastTitle="finalEventTitle" />
 
       <div v-if="loading" class="text-center py-5"
         style="min-height: 500px; display: flex; flex-direction: column; align-items: center; justify-content: center;">

@@ -9,98 +9,107 @@
 
     <div class="container text-white mt-2 mb-5">
       <BreadCrumb />
-      <!-- 搜尋區 + 每頁顯示數量 -->
-      <div class="search-box mb-0 d-flex align-items-center gap-2">
-        <!-- 搜尋輸入 -->
-        <div class="position-relative flex-grow-1">
-          <input
-            id="faqSearchInput"
-            type="text"
-            placeholder=""
-            v-model="query"
-            @input="onInput"
-          />
-          <label for="faqSearchInput">請輸入關鍵字</label>
-        </div>
 
-        <!-- 每頁顯示數量 -->
-        <div class="page-size-select">
-          <select id="pageSizeSelect" v-model.number="pageSize" @change="onPageSizeChange">
-            <option v-for="size in pageSizeOptions" :key="size" :value="size">
-              每頁 {{ size }} 筆
-            </option>
-          </select>
-        </div>
-
-        <!-- 搜尋按鈕 -->
-        <button class="btnSearch" @click="search">搜尋</button>
+      <!-- 載入中 -->
+      <div v-if="isLoading" class="text-center py-5">
+        <p class="h4">內容載入中...</p>
       </div>
 
-      <!-- 標籤篩選 -->
-      <div class="category-tags mt-3">
-        <button
-          v-for="cat in categories"
-          :key="cat.categoryNo"
-          class="btnCategory"
-          :class="{ active: selectedCategory === cat.categoryNo }"
-          @click="filterByCategory(cat.categoryNo)"
-        >
-          {{ cat.name }}
-        </button>
-      </div>
-
-      <!-- FAQ Accordion -->
-      <div class="accordion mt-4" id="faqAccordion">
-        <div
-          v-for="(item, index) in faqs.items"
-          :key="item.no"
-          class="accordion-item"
-        >
-          <div class="accordion-header d-flex align-items-center" :id="'heading' + index">
-            <button
-              class="accordion-button collapsed ps-2"
-              type="button"
-              data-bs-toggle="collapse"
-              :data-bs-target="'#collapse' + index"
-              aria-expanded="false"
-              :aria-controls="'collapse' + index"
-            >
-              <div class="d-flex justify-content-between align-items-center w-100">
-                <div class="ms-4">
-                  <span class="me-3 text-white">Q{{ index + 1 }}.</span>
-                  <span class="text-white" style="font-size: 18px;">{{ item.question }}</span>
-                </div>
-                <span
-                  class="badge rounded-pill me-3 custom-badge"
-                  :class="getCategoryClass(item.categoryNo)"
-                >
-                  {{ item.categoryName || '未分類' }}
-                </span>
-              </div>
-            </button>
+      <!-- 主要內容 -->
+      <div v-else>
+        <!-- 搜尋區 + 每頁顯示數量 -->
+        <div class="search-box mb-0 d-flex align-items-center gap-2">
+          <!-- 搜尋輸入 -->
+          <div class="position-relative flex-grow-1">
+            <input
+              id="faqSearchInput"
+              type="text"
+              placeholder=""
+              v-model="query"
+              @input="onInput"
+            />
+            <label for="faqSearchInput">請輸入關鍵字</label>
           </div>
 
-          <div
-            :id="'collapse' + index"
-            class="accordion-collapse collapse"
-            data-bs-parent="#faqAccordion"
-          >
-            <div class="accordion-body">
-              <span class="pe-2" style="color: #EEDBFF; font-size: 18px;">A:</span>
-              <span v-html="item.answer" style="color: #EEDBFF; font-size: 18px;"></span>
+          <!-- 每頁顯示數量 -->
+          <div class="page-size-select">
+            <select id="pageSizeSelect" v-model.number="pageSize" @change="onPageSizeChange">
+              <option v-for="size in pageSizeOptions" :key="size" :value="size">
+                每頁 {{ size }} 筆
+              </option>
+            </select>
+          </div>
 
-              <div class="text-end mt-2 text-white">
-                更新日期：{{ formatDate(item.updateDate) }}
+          <!-- 搜尋按鈕 -->
+          <button class="btnSearch" @click="search">搜尋</button>
+        </div>
+
+        <!-- 標籤篩選 -->
+        <div class="category-tags mt-3">
+          <button
+            v-for="cat in categories"
+            :key="cat.categoryNo"
+            class="btnCategory"
+            :class="{ active: selectedCategory === cat.categoryNo }"
+            @click="filterByCategory(cat.categoryNo)"
+          >
+            {{ cat.name }}
+          </button>
+        </div>
+
+        <!-- FAQ Accordion -->
+        <div class="accordion mt-4" id="faqAccordion">
+          <div
+            v-for="(item, index) in faqs.items"
+            :key="item.no"
+            class="accordion-item"
+          >
+            <div class="accordion-header d-flex align-items-center" :id="'heading' + index">
+              <button
+                class="accordion-button collapsed ps-2"
+                type="button"
+                data-bs-toggle="collapse"
+                :data-bs-target="'#collapse' + index"
+                aria-expanded="false"
+                :aria-controls="'collapse' + index"
+              >
+                <div class="d-flex justify-content-between align-items-center w-100">
+                  <div class="ms-4">
+                    <span class="me-3 text-white">Q{{ index + 1 }}.</span>
+                    <span class="text-white" style="font-size: 18px;">{{ item.question }}</span>
+                  </div>
+                  <span
+                    class="badge rounded-pill me-3 custom-badge"
+                    :class="getCategoryClass(item.categoryNo)"
+                  >
+                    {{ item.categoryName || '未分類' }}
+                  </span>
+                </div>
+              </button>
+            </div>
+
+            <div
+              :id="'collapse' + index"
+              class="accordion-collapse collapse"
+              data-bs-parent="#faqAccordion"
+            >
+              <div class="accordion-body">
+                <span class="pe-2" style="color: #EEDBFF; font-size: 18px;">A:</span>
+                <span v-html="item.answer" style="color: #EEDBFF; font-size: 18px;"></span>
+
+                <div class="text-end mt-2 text-white">
+                  更新日期：{{ formatDate(item.updateDate) }}
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <PaginationPart
-          :currentPage="currentPage"
-          :totalPages="faqs.totalPages"
-          @changePage="changePage"
-        />
+          <PaginationPart
+            :currentPage="currentPage"
+            :totalPages="faqs.totalPages"
+            @changePage="changePage"
+          />
+        </div>
       </div>
     </div>
   </div>
@@ -116,6 +125,7 @@ const baseFaqsUrl = "https://localhost:7231/api/Faqs";
 const selectedCategory = ref(""); // 當前選中的標籤
 const currentPage = ref(1);
 const query = ref(""); // 🔍 搜尋關鍵字
+const isLoading = ref(false);
 let debounceTimer = null;    // 防抖計時器
 const pageSizeOptions = [5, 10, 15, 20, 25, 30]; // 下拉選單選項
 const pageSize = ref(10); // 預設 10 筆
@@ -214,6 +224,7 @@ function onPageSizeChange() {
 //呼叫API
 async function fetchFaqs(page) {
   try {
+    isLoading.value = true;
     const keywordParam = encodeURIComponent(query.value.trim());
     const categoryParam = selectedCategory.value ? `&categoryNo=${selectedCategory.value}` : "";
     const res = await fetch(`${baseFaqsUrl}?page=${page}&pageSize=${pageSize.value}&keyword=${keywordParam}${categoryParam}`);
@@ -227,6 +238,8 @@ async function fetchFaqs(page) {
     currentPage.value = data.page;
   } catch (error) {
     console.error(error);
+  }finally{
+    isLoading.value = false;
   }
 }
 
