@@ -123,6 +123,46 @@ const router = createRouter({
       // which is lazy-loaded when the route is visited.
       component: () => import("../views/guide/GuideView.vue"),
     },
+    {// 活動總覽
+      path: '/show/event',
+      name: 'event',
+      component: () => import('../views/show/EventView.vue'),
+    },
+
+    {// 活動篩選結果
+      path: '/show/event/event-filter',
+      name: 'event-filter',
+      component: () => import('../views/show/EventFilterView.vue'),
+    },
+    {// 過往活動總覽
+      path: '/show/event/event-past',
+      name: 'event-past',
+      component: () => import('../views/show/PastEventsView.vue'),
+    },
+    {// 活動詳情頁
+      path: '/show/event/:no',
+      name: 'event-detail',
+      component: () => import('../views/show/EventDetailView.vue'),
+      props: true,
+    },
+    {// 報名頁（純填資料）
+      path: '/show/event/registration/:no',
+      name: 'registration',
+      component: () => import('../views/show/RegistrationView.vue'),
+      props: true,
+    },
+    {// 報名成功頁
+      path: '/registration/:no/success',
+      name: 'registration-success',
+      component: () => import('../views/show/RegistrationSuccessView.vue'),
+      props: true,
+    },
+
+    {// 我的活動
+      path: '/me/events',
+      name: 'my-events',
+      component: () => import('../views/show/MyEventsView.vue'),
+    },
     {
       path: "/show",
       name: "show",
@@ -222,14 +262,41 @@ const router = createRouter({
       component: () => import("../views/star/StarForecast.vue"),
     },
     {
-      path: "/member",
-      name: "member",
-      component: () => import("../views/Member/MemberHome.vue"), // 新增這頁
-    },
-    {
-      path: "/login",
-      component: () => import("@/views/Member/LoginView.vue"),
-    },
+  path: '/member',
+  name: 'member',
+  component: () => import('../views/Member/MemberHome.vue'),
+},
+{
+  path: '/login',
+  name: 'login',
+  component: () => import('../views/Member/LoginView.vue')
+},
+{
+  path: '/register',
+  name: 'register',
+  component: () => import('../views/Member/RegisterView.vue')
+},
+{
+  path: '/member/complete-profile',
+  name: 'CompleteProfile',
+  component: () => import('../views/Member/CompleteProfile.vue')  // ← 改成 Member 資料夾下
+},
+{
+  path: '/auth/callback',
+  name: 'AuthCallback',
+  component: () => import('@/views/Member/AuthCallbackView.vue')
+},
+{
+  path: '/auth/line-callback',
+  name: 'LineCallback',
+  component: () => import('@/views/Member/LineCallbackView.vue')
+},
+{
+  path: '/auth/facebook-callback',
+  name: 'FacebookCallback',
+  component: () => import('@/views/Member/FacebookCallbackView.vue')
+}
+
   ],
 });
 

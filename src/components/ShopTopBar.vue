@@ -163,6 +163,7 @@
     $(window).on("scroll.shopTopbar", handleScroll);
     handleScroll();
 
+
     // 啟用 Bootstrap tooltip
     document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
 

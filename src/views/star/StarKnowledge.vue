@@ -10,175 +10,128 @@
     <div class="container text-white mt-2 mb-5">
       <BreadCrumb />
 
-      <div class="row align-items-center mb-4">
-        <!-- 左側文字區（由左滑入） -->
-        <div class="col-lg-7 col-md-12 mb-4" data-aos="fade-right" data-aos-delay="200">
-          <!-- 旋轉木馬 -->
-           <RouterLink :to="`/star/knowledge/${fristNew.no}`" class="carousel-link">
+      <!-- 載入中 -->
+      <div v-if="isLoading" class="text-center py-5">
+        <p class="h4">內容載入中...</p>
+      </div>
+
+      <!-- 主要內容 -->
+      <div v-else>
+        <div class="row align-items-center mb-4">
+          <!-- 左側旋轉木馬 -->
+          <div class="col-lg-7 col-md-12 mb-4" data-aos="fade-right" data-aos-delay="200">
+            <RouterLink :to="`/star/knowledge/${fristNew.no}`" class="carousel-link">
               <div class="carouselSize position-relative">
-              <div id="carouselExampleIndicators" class="carousel slide position-relative h-100" data-bs-ride="carousel">
-                <!-- 圖片區 -->
-                <div class="carousel-inner h-100">
-                  <div
-                    v-for="(img, index) in fristNew.images"
-                    :key="index"
-                    class="carousel-item h-100"
-                    :class="{ active: index === 0 }"
-                  >
-                    <img :src="img" class="d-block w-100 h-100" alt="news image" />
-                  </div>
-                </div>
-
-                <!-- 左右箭頭 -->
-                <button
-                  class="carousel-control-prev"
-                  type="button"
-                  data-bs-target="#carouselExampleIndicators"
-                  data-bs-slide="prev"
-                >
-                  <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                  <span class="visually-hidden">Previous</span>
-                </button>
-                <button
-                  class="carousel-control-next"
-                  type="button"
-                  data-bs-target="#carouselExampleIndicators"
-                  data-bs-slide="next"
-                >
-                  <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                  <span class="visually-hidden">Next</span>
-                </button>
-              </div>
-              <!-- ✅ 固定不動的遮罩層 -->
-              <div class="carousel-fixed-overlay">
-                <div class="overlay-text">
-                  <h3 class="carousel-title">{{ fristNew.title }}</h3>
-                  <div class="text-end">
-                    <p class="carousel-more">閱讀更多 <i class="fa-solid fa-arrow-right"></i></p>
+                <div id="carouselExampleIndicators" class="carousel slide position-relative h-100" data-bs-ride="carousel">
+                  <div class="carousel-inner h-100">
+                    <div v-for="(img, index) in fristNew.images" :key="index" class="carousel-item h-100" :class="{ active: index === 0 }">
+                      <img :src="img" class="d-block w-100 h-100" alt="news image" />
+                    </div>
                   </div>
 
+                  <!-- 左右箭頭 -->
+                  <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                  </button>
+                  <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                  </button>
+                </div>
+
+                <!-- 固定遮罩層 -->
+                <div class="carousel-fixed-overlay">
+                  <div class="overlay-text">
+                    <h3 class="carousel-title">{{ fristNew.title }}</h3>
+                    <div class="text-end">
+                      <p class="carousel-more">閱讀更多 <i class="fa-solid fa-arrow-right"></i></p>
+                    </div>
+                  </div>
                 </div>
               </div>
+            </RouterLink>
+          </div>
+
+          <!-- 右側三則新聞 -->
+          <div class="col-lg-5 col-md-12 mb-4" data-aos="fade-left" data-aos-delay="300">
+            <div class="news-container">
+              <RouterLink v-for="item in thirdNews" :key="item.id" :to="`/star/knowledge/${item.no}`" class="news-card-link">
+                <div class="news-card">
+                  <img :src="item.images?.[0] || 'https://picsum.photos/200/120?random=99'" alt="新聞圖" />
+                  <div class="news-content">
+                    <div>
+                      <div class="news-meta">
+                        <span :class="['news-category', categoryClass(item.category)]">{{ item.category }}</span>
+                        <span class="news-date">{{ formatDate(item.publishDate) }}</span>
+                      </div>
+                      <div class="news-title">{{ item.title }}</div>
+                      <div class="news-text">{{ stripHtml(item.content) }}</div>
+                    </div>
+                  </div>
+                </div>
+              </RouterLink>
             </div>
-           </RouterLink>
-        </div>
-
-        <!-- 右側圖片區（由右滑入） -->
-        <div class="col-lg-5 col-md-12 mb-4" data-aos="fade-left" data-aos-delay="300">
-          <div class="news-container">
-            <RouterLink
-              v-for="item in thirdNews"
-              :key="item.id"
-              :to="`/star/knowledge/${item.no}`"
-              class="news-card-link"
-            >
-              <div class="news-card">
-                <!-- 取第一張圖，如果沒有就放預設圖 -->
-                <img :src="item.images?.[0] || 'https://picsum.photos/200/120?random=99'" alt="新聞圖" />
-
-                <div class="news-content">
-                  <div>
-                    <!-- 類別標籤與日期同列 -->
-                    <div class="news-meta">
-                      <span :class="['news-category', categoryClass(item.category)]">{{ item.category }}</span>
-                      <span class="news-date">{{ formatDate(item.publishDate) }}</span>
-                    </div>
-
-                    <div class="news-title">{{ item.title }}</div>
-                    <div class="news-text">{{ stripHtml(item.content) }}</div>
-                  </div>
-                </div>
-              </div>
-            </RouterLink>
           </div>
         </div>
-      </div>
 
-      <!-- 搜尋區 + 每頁顯示數量 -->
-      <div class="search-box mb-0 d-flex align-items-center gap-2">
-        <!-- 搜尋輸入 -->
-        <div class="position-relative flex-grow-1">
-          <input
-            id="faqSearchInput"
-            type="text"
-            placeholder=""
-            v-model="query"
-            @input="onInput"
-          />
-          <label for="faqSearchInput">請輸入關鍵字</label>
+        <!-- 搜尋 + 每頁顯示數量 -->
+        <div class="search-box mb-0 d-flex align-items-center gap-2">
+          <div class="position-relative flex-grow-1">
+            <input id="faqSearchInput" type="text" placeholder="" v-model="query" @input="onInput" />
+            <label for="faqSearchInput">請輸入關鍵字</label>
+          </div>
+          <div class="page-size-select">
+            <select v-model.number="pageSize" @change="onPageSizeChange">
+              <option v-for="size in pageSizeOptions" :key="size" :value="size">每頁 {{ size }} 筆</option>
+            </select>
+          </div>
+          <button class="btnSearch" @click="search">搜尋</button>
         </div>
 
-        <!-- 每頁顯示數量 -->
-        <div class="page-size-select">
-          <select id="pageSizeSelect" v-model.number="pageSize" @change="onPageSizeChange">
-            <option v-for="size in pageSizeOptions" :key="size" :value="size">
-              每頁 {{ size }} 筆
-            </option>
-          </select>
+        <!-- 篩選標籤 -->
+        <div class="category-tags my-3">
+          <button :class="['btnCategory', { active: selectedCategory === 'all' }]" @click="changeCategory('all')">全部</button>
+          <button v-for="cat in categories" :key="cat" :class="['btnCategory', { active: selectedCategory === cat }]" @click="changeCategory(cat)">{{ cat }}</button>
         </div>
 
-        <!-- 搜尋按鈕 -->
-        <button class="btnSearch" @click="search">搜尋</button>
-      </div>
+        <!-- 剩餘新聞列表 -->
+        <div class="row align-items-center mb-4">
+          <!-- 右側圖片區（由右滑入） -->
+          <div class="col-lg-12 col-md-12 mb-4 mt-5" data-aos="fade-up" data-aos-delay="300">
+            <div class="allnews-container">
+              <RouterLink
+                v-for="(item, index) in news.items"
+                :key="index.no"
+                :to="`/star/knowledge/${item.no}`"
+                class="allnews-card-link"
+              >
+                <div class="allnews-card">
+                  <!-- 取第一張圖，如果沒有就放預設圖 -->
+                  <img :src="item.images?.[0] || 'https://picsum.photos/200/120?random=99'" alt="新聞圖" />
 
-      <!-- 篩選標籤 -->
-      <div class="category-tags my-3">
-        <!-- 全部選項 -->
-        <button
-          :class="['btnCategory', { active: selectedCategory === 'all' }]"
-          @click="changeCategory('all')"
-        >
-          全部
-        </button>
-        <button
-          v-for="cat in categories"
-          :key="cat"
-          :class="['btnCategory', { active: selectedCategory === cat }]"
-          @click="changeCategory(cat)"
-        >
-          {{ cat }}
-        </button>
-      </div>
+                  <div class="allnews-content">
+                    <div>
+                      <!-- 類別標籤與日期同列 -->
+                      <div class="allnews-meta">
+                        <span :class="['allnews-category', categoryClass(item.category)]">{{ item.category }}</span>
+                        <span class="allnews-date">{{ formatDate(item.publishDate) }}</span>
+                      </div>
 
-      <div class="row align-items-center mb-4">
-        <!-- 右側圖片區（由右滑入） -->
-        <div class="col-lg-12 col-md-12 mb-4 mt-5" data-aos="fade-up" data-aos-delay="300">
-          <div class="allnews-container">
-            <RouterLink
-              v-for="(item, index) in news.items"
-              :key="index.no"
-              :to="`/star/knowledge/${item.no}`"
-              class="allnews-card-link"
-            >
-              <div class="allnews-card">
-                <!-- 取第一張圖，如果沒有就放預設圖 -->
-                <img :src="item.images?.[0] || 'https://picsum.photos/200/120?random=99'" alt="新聞圖" />
-
-                <div class="allnews-content">
-                  <div>
-                    <!-- 類別標籤與日期同列 -->
-                    <div class="allnews-meta">
-                      <span :class="['allnews-category', categoryClass(item.category)]">{{ item.category }}</span>
-                      <span class="allnews-date">{{ formatDate(item.publishDate) }}</span>
+                      <div class="allnews-title">{{ item.title }}</div>
+                      <div class="allnews-text">{{ stripHtml(item.content) }}</div>
                     </div>
-
-                    <div class="allnews-title">{{ item.title }}</div>
-                    <div class="allnews-text">{{ stripHtml(item.content) }}</div>
                   </div>
                 </div>
-              </div>
-              <hr>
-            </RouterLink>
+                <hr>
+              </RouterLink>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- 分頁 -->
-      <PaginationPart
-        :currentPage="currentPage"
-        :totalPages="news.totalPages"
-        @changePage="changePage"
-      />
+        <!-- 分頁 -->
+        <PaginationPart :currentPage="currentPage" :totalPages="news.totalPages" @changePage="changePage" />
+      </div>
     </div>
   </div>
 </template>
@@ -194,149 +147,98 @@ const baseFaqsUrl = "https://localhost:7231/api/News";
 const query = ref("");
 const currentPage = ref(1);
 const pageSize = ref(10);
-const fristNew = ref([]);
+const fristNew = ref({});
 const thirdNews = ref([]);
-let debounceTimer = null;    // 防抖計時器
-const pageSizeOptions = [5, 10, 15, 20]; // 下拉選單選項
-// 可選分類
+const news = ref({ page:1, pageSize:10, total:0, totalPages:0, items:[] });
+const isLoading = ref(false);
+let debounceTimer = null;
+const pageSizeOptions = [5, 10, 15, 20];
 const categories = ["宇宙探索", "觀測公告", "最新天象"];
-const selectedCategory = ref("all"); // 預設為全部
+const selectedCategory = ref("all");
 
-
-const news = ref({
-  page: 1,
-  pageSize: 10,
-  total: 0,
-  totalPages: 0,
-  items: []
-});
-
-// 呼叫 API
-async function fetchNews(page) {
+async function fetchNews(page){
   try {
+    isLoading.value = true;
     const keywordParam = encodeURIComponent(query.value.trim());
-     //定義所有可選分類
     const allCategories = ["宇宙探索", "觀測公告", "最新天象"];
-
-    //根據使用者選擇組合參數
-    const activeCategories =
-      selectedCategory.value === "all"
-        ? allCategories
-        : [selectedCategory.value];
-
-    //取得要排除的編號（最新一筆 + 右側三筆）
-    const excludeIds = [
-      fristNew.value.no,
-      ...(thirdNews.value?.map(n => n.no) || [])
-    ].filter(Boolean);
-
-    //組合查詢字串
+    const activeCategories = selectedCategory.value === "all" ? allCategories : [selectedCategory.value];
+    const excludeIds = [fristNew.value.no, ...(thirdNews.value?.map(n=>n.no)||[])].filter(Boolean);
     const queryString = [
       `page=${page}`,
       `pageSize=${pageSize.value}`,
       `keyword=${keywordParam}`,
-      ...activeCategories.map(c => `category=${encodeURIComponent(c)}`),
-      ...excludeIds.map(id => `excludeNos=${id}`)
+      ...activeCategories.map(c=>`category=${encodeURIComponent(c)}`),
+      ...excludeIds.map(id=>`excludeNos=${id}`)
     ].join("&");
 
     const res = await fetch(`${baseFaqsUrl}?${queryString}`);
-    if (!res.ok) throw new Error("API 取得失敗");
-
+    if(!res.ok) throw new Error("API 取得失敗");
     const data = await res.json();
-    console.log(data)
     news.value = data;
     currentPage.value = data.page;
-  } catch (error) {
-    console.error(error);
+  } catch(err){
+    console.error(err);
     news.value.items = [];
+  } finally{
+    isLoading.value = false;
   }
 }
 
-function formatDate(dateStr) {
+function formatDate(dateStr){
   const d = new Date(dateStr);
   return `${d.getFullYear()}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getDate().toString().padStart(2,'0')}`;
 }
 
-function stripHtml(html) {
+function stripHtml(html){
   const tmp = document.createElement("DIV");
   tmp.innerHTML = html;
-  // 去掉圖片或 script 等標籤，只留下文字
   return tmp.textContent || tmp.innerText || "";
 }
 
-function categoryClass(category) {
-  switch(category) {
-    case "宇宙探索":
-      return "category-space";
-    case "觀測公告":
-      return "category-announcement";
-    case "最新天象":
-      return "category-astronomy";
-    default:
-      return "category-default";
+function categoryClass(category){
+  switch(category){
+    case "宇宙探索": return "category-space";
+    case "觀測公告": return "category-announcement";
+    case "最新天象": return "category-astronomy";
+    default: return "category-default";
   }
 }
 
-// 搜尋按鈕 / Enter 呼叫
-function search() {
+function search(){
   clearTimeout(debounceTimer);
-  fetchNews(1); // 搜尋時從第1頁開始
+  fetchNews(1);
 }
 
-//防止輸入時每個字都呼叫 API
-function onInput() {
+function onInput(){
   clearTimeout(debounceTimer);
-  debounceTimer = setTimeout(() => {
-    fetchNews(1); // 防抖後呼叫 API，從第1頁開始
-  }, 500); // 500ms 延遲，可調整
+  debounceTimer = setTimeout(()=>fetchNews(1),500);
 }
 
-//分頁切換
-function changePage(page) {
-  if (page < 1 || page > news.value.totalPages) return;
+function changePage(page){
+  if(page<1||page>news.value.totalPages) return;
   fetchNews(page);
-
-  // ✨ 加上這段，分頁時自動滑回最上方
-  window.scrollTo({
-    top: 400,
-    behavior: 'smooth' // 平滑滾動
-  });
+  window.scrollTo({ top: 400, behavior:'smooth' });
 }
 
-// 切換分類
-function changeCategory(cat) {
+function changeCategory(cat){
   selectedCategory.value = cat;
-  fetchNews(1); // 點擊標籤後重新抓資料
+  fetchNews(1);
 }
 
-// 下拉選單改變
-function onPageSizeChange() {
-  fetchNews(1); // 改變每頁筆數後從第1頁抓
+function onPageSizeChange(){
+  fetchNews(1);
 }
 
-onMounted(async () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-
-  AOS.init({
-    duration: 1000,
-    once: false,
-    mirror: true,
-  });
-
-  try {
-    // 1️⃣ 先抓最新一筆
+onMounted(async()=>{
+  window.scrollTo({top:0, behavior:'smooth'});
+  AOS.init({duration:1000, once:false, mirror:true});
+  try{
     const res1 = await fetch(`${baseFaqsUrl}/Knowledge/Latest`);
     fristNew.value = await res1.json();
-
-    // 2️⃣ 再抓右側三則
     const res2 = await fetch(`${baseFaqsUrl}/Knowledge/news3/${fristNew.value.no}`);
     thirdNews.value = await res2.json();
-
-    // 3️⃣ 最後抓剩下列表
     fetchNews(1);
-  } catch (error) {
-    console.error(error);
-  }
+  }catch(err){console.error(err);}
 });
 </script>
 

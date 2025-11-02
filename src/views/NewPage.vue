@@ -58,7 +58,13 @@
 
       <!-- 內容 -->
       <div class="news-list my-4" data-aos="fade-up" data-aos-delay="200">
-        <div v-if="news.items && news.items.length > 0">
+        <!-- 載入中 -->
+        <div v-if="isLoading" class="loading-message text-center py-5">
+          <p class="h4">內容載入中...</p>
+        </div>
+
+        <!-- 有資料 -->
+        <div v-else-if="news.items && news.items.length > 0">
           <RouterLink
             v-for="item in news.items"
             :key="item.no"
@@ -80,6 +86,7 @@
           </RouterLink>
         </div>
 
+        <!-- 無資料 -->
         <div v-else class="no-data-message text-center py-5">
           <p class="h4">🚨 找不到相關新聞或公告 🚨</p>
           <p>請嘗試更改搜尋關鍵字或選擇其他分類。</p>
@@ -87,8 +94,6 @@
       </div>
 
       <hr>
-
-
 
       <!-- 分頁 -->
       <PaginationPart
@@ -115,6 +120,7 @@ const selectedCategory = ref("all"); // 預設為全部
 const currentPage = ref(1);
 const pageSize = ref(10);
 const pageSizeOptions = [5, 10, 15, 20]; // 下拉選單選項
+
 const news = ref({
   page: 1,
   pageSize: 10,
@@ -122,37 +128,36 @@ const news = ref({
   totalPages: 0,
   items: []
 });
-let debounceTimer = null;    // 防抖計時器
+
+const isLoading = ref(false);  // 新增載入中狀態
+let debounceTimer = null;       // 防抖計時器
 
 // 呼叫 API
 async function fetchNews(page) {
   try {
+    isLoading.value = true; // 開始載入
     const keywordParam = encodeURIComponent(query.value.trim());
-     //定義所有可選分類
     const allCategories = ["最新消息", "館區動態", "展覽公告", "活動資訊", "系統公告", "其他消息"];
-
-    //根據使用者選擇組合參數
     const activeCategories =
-      selectedCategory.value === "all"
-        ? allCategories
-        : [selectedCategory.value];
+      selectedCategory.value === "all" ? allCategories : [selectedCategory.value];
 
-    //組合查詢字串
     const queryString = [
       `page=${page}`,
       `pageSize=${pageSize.value}`,
       `keyword=${keywordParam}`,
       ...activeCategories.map(c => `category=${encodeURIComponent(c)}`)
     ].join("&");
+
     const res = await fetch(`${baseFaqsUrl}?${queryString}`);
     if (!res.ok) throw new Error("API 取得失敗");
     const data = await res.json();
-    console.log(data)
     news.value = data;
     currentPage.value = data.page;
   } catch (error) {
     console.error(error);
     news.value.items = [];
+  } finally {
+    isLoading.value = false; // 結束載入
   }
 }
 
@@ -174,7 +179,6 @@ function formatDate(dateString, format) {
 function stripHtml(html) {
   const tmp = document.createElement("DIV");
   tmp.innerHTML = html;
-  // 去掉圖片或 script 等標籤，只留下文字
   return tmp.textContent || tmp.innerText || "";
 }
 
@@ -200,44 +204,34 @@ function getleftlineClass(category) {
   }
 }
 
-// 下拉選單改變
 function onPageSizeChange() {
-  fetchNews(1); // 改變每頁筆數後從第1頁抓
+  fetchNews(1);
 }
 
-// 切換分類
 function changeCategory(cat) {
   selectedCategory.value = cat;
-  fetchNews(1); // 點擊標籤後重新抓資料
+  fetchNews(1);
 }
 
-// 搜尋按鈕 / Enter 呼叫
 function search() {
   clearTimeout(debounceTimer);
-  fetchNews(1); // 搜尋時從第1頁開始
+  fetchNews(1);
 }
 
-//防止輸入時每個字都呼叫 API
 function onInput() {
   clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {
-    fetchNews(1); // 防抖後呼叫 API，從第1頁開始
-  }, 500); // 500ms 延遲，可調整
+    fetchNews(1);
+  }, 500);
 }
 
-//分頁切換
 function changePage(page) {
   if (page < 1 || page > news.value.totalPages) return;
   fetchNews(page);
-
-  // ✨ 加上這段，分頁時自動滑回最上方
-  window.scrollTo({
-    top: 400,
-    behavior: 'smooth' // 平滑滾動
-  });
+  window.scrollTo({ top: 400, behavior: 'smooth' });
 }
 
-onMounted(()=>{
+onMounted(() => {
   AOS.init({
     duration: 1000,
     once: false,
@@ -245,9 +239,8 @@ onMounted(()=>{
   });
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  fetchNews(1)
-})
-
+  fetchNews(1);
+});
 </script>
 
 <style scoped>
