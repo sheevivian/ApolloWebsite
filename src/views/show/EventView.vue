@@ -82,7 +82,7 @@
               data-aos-delay="200">
               <RouterLink :to="{ name: 'event-detail', params: { no: item.no } }">
                 <div class="m-permanentList__img">
-                  <img :src="item.image || '/img/eventcover.jpg'" :alt="item.title" />
+                  <img :src="item.image || '/img/eventcover.jpg'" :alt="item.title" loading="lazy"/>
                 </div>
 
                 <div v-if="item.isFree" class="free-stamp-logo"></div>
@@ -116,7 +116,7 @@
             <div v-for="item in permanentEvents" :key="item.no" class="m-permanentList__item" data-aos="flip-right"
               data-aos-delay="200">
               <RouterLink :to="{ name: 'event-detail', params: { no: item.no } }">
-                <div class="m-permanentList__img"><img :src="item.image || '/img/eventcover.jpg'" :alt="item.title" />
+                <div class="m-permanentList__img"><img :src="item.image || '/img/eventcover.jpg'" :alt="item.title" loading="lazy"/>
                 </div>
                 <div class="m-permanentList__content">
                   <h4>{{ item.title }}</h4>

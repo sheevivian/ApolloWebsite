@@ -28,7 +28,7 @@
                 data-aos-delay="200">
                 <RouterLink :to="{ name: 'event-detail', params: { no: event.id } }">
                   <div class="m-permanentList__img">
-                    <img :src="event.image || '/img/eventcover.jpg'" :alt="event.title" />
+                    <img :src="event.image || '/img/eventcover.jpg'" :alt="event.title" loading="lazy"/>
                   </div>
                   <div v-if="event.isFree" class="free-stamp-logo"></div>
                   <div class="m-permanentList__content">

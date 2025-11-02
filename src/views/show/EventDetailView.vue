@@ -96,7 +96,7 @@
                 </div>
                 <div class="card-text">
                   <h5>名額限制</h5>
-                  <p class="mb-0"> {{ formattedCapacity }}（僅此一場，即將額滿）</p>
+                  <p class="mb-0"> {{ formattedCapacity }}</p>
                 </div>
               </div>
             </div>
@@ -108,7 +108,7 @@
           </div>
 
           <div class="col-lg-6 col-md-12" data-aos="fade-left" data-aos-delay="300">
-            <img :src="eventDetail.image || '/img/event_detail_img.jpg'" :alt="eventDetail.title"
+            <img :src="eventDetail.image || '/img/event_detail_img.jpg'" :alt="eventDetail.title" loading="lazy"
               class="img-fluid vertical-event-image">
             <div v-if="eventDetail.tags && eventDetail.tags.length" class="event-tags-container mt-3">
               <RouterLink v-for="(tag, index) in eventDetail.tags" :key="index"

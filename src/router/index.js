@@ -101,7 +101,7 @@ const router = createRouter({
       props: true,
     },
     {// 報名頁（純填資料）
-      path: '/show/registration/:no',
+      path: '/show/event/registration/:no',
       name: 'registration',
       component: () => import('../views/show/RegistrationView.vue'),
       props: true,

@@ -26,7 +26,7 @@
       <template v-else>
         <section v-if="pastEvents.length > 0" class="s-permanentEvents">
           <div class="m-permanentList">
-            <div v-for="item in pastEvents" :key="item.no" class="m-permanentList__item" data-aos="flip-up"
+            <div v-for="item in pastEvents" :key="item.no" class="m-permanentList__item" data-aos="zoom"
               data-aos-delay="200">
               <RouterLink :to="{ name: 'event-detail', params: { no: item.no } }">
                 <div class="m-permanentList__img">
@@ -43,6 +43,9 @@
               </RouterLink>
             </div>
           </div>
+
+          <PaginationPart :currentPage="currentPage" :totalPages="totalPages" @changePage="handlePageChange" />
+
         </section>
 
         <section v-if="pastEvents.length === 0 && !loading" class="s-empty">
@@ -55,24 +58,32 @@
         </section>
       </template>
     </div>
-    </div>
+  </div>
 </template>
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from "vue";
 import BreadCrumb from "@/components/BreadCrumb.vue";
+// 引入分頁組件
+import PaginationPart from "@/components/PaginationPart.vue";
 import AOS from "aos";
 import "aos/dist/aos.css";
 
-// 根據您的程式碼調整 API 地址
+// --- 狀態與常數 ---
 const API = "https://localhost:7231/api";
-const pastEvents = ref([]); // 存放回顧活動
+const pastEvents = ref([]);
 const loading = ref(false);
 const error = ref(null);
 
+// 分頁狀態
+const currentPage = ref(1); // 當前頁碼，從 1 開始
+const totalPages = ref(1); // 總頁數
+const pageSize = ref(12);
+
+// --- 生命週期與初始化 ---
 onMounted(() => {
   window.scrollTo({ top: 0, behavior: "auto" });
-  loadPastEvents(); // 呼叫新的載入函式
+  loadPastEvents();
   AOS.init({
     duration: 1000,
     once: false,
@@ -84,7 +95,8 @@ onBeforeUnmount(() => {
   abort?.abort();
 });
 
-// 沿用自總覽頁面的輔助函式 (toQuery, getJSON, mapToCard, formatPermanentEventTime, getDayOfWeek 保持不變)
+// --- 輔助函式 (保持不變) ---
+
 function toQuery(obj) {
   const p = new URLSearchParams();
   for (const [k, v] of Object.entries(obj)) {
@@ -137,35 +149,64 @@ function formatPermanentEventTime(startDateStr) {
   return formattedTime;
 }
 
+// --- 核心邏輯 (已修改) ---
+
 let abort;
-// 載入回顧活動的函式：已將 PageSize 設為 1000
+// 載入回顧活動的函式：現在會傳入分頁參數
 async function loadPastEvents() {
   loading.value = true; error.value = null;
   abort?.abort();
   abort = new AbortController();
 
-  // 設定 PageSize: 1000 以盡可能獲取所有活動。
-  const common = { IncludePast: true, Sort: "TimeDesc", PageSize: 1000 };
+  // 傳遞 Page 和 PageSize 參數給 API
+  const common = {
+    IncludePast: true,
+    Sort: "TimeDesc",
+    Status: "已結束", // 載入非「報名中」的活動
+    Page: currentPage.value, // 當前頁碼
+    PageSize: pageSize.value, // 每頁大小
+  };
 
   try {
-    // 呼叫 API，篩選 status 為 "已結束" 的活動，並嘗試取得 200 筆資料
-    const result = await getJSON(`/Events?${toQuery({ ...common, Status: "已結束" })}`, { signal: abort.signal });
+    const result = await getJSON(`/Events?${toQuery(common)}`, { signal: abort.signal });
 
     pastEvents.value = (result?.items || []).map(mapToCard);
+
+    // 從 API 回應中更新分頁資訊
+    totalPages.value = result?.totalPages || 1;
+    currentPage.value = result?.page || 1; // 確認當前頁碼正確
+
+    if (pastEvents.value.length === 0 && currentPage.value > 1) {
+      // 如果當前頁沒有資料但頁碼大於 1，可能是最後一頁剛好被刪除了，退回到前一頁
+      currentPage.value = currentPage.value - 1;
+      loadPastEvents();
+      return;
+    }
 
   } catch (e) {
     if (e.name === "AbortError") return;
     console.error("[EventPastView] load error", e);
     error.value = e?.message || "發生未知錯誤";
     pastEvents.value = [];
+    totalPages.value = 1;
   } finally {
     loading.value = false;
     AOS.refreshHard();
+    window.scrollTo({ top: 0, behavior: "smooth" }); // 捲動到頁面頂部
+  }
+}
+
+// 處理分頁組件發出的事件
+function handlePageChange(page) {
+  if (page !== currentPage.value) {
+    currentPage.value = page;
+    loadPastEvents(); // 重新載入該頁的活動
   }
 }
 </script>
 
 <style scoped>
+/* 完整複製總覽檔案中的 <style scoped> 內容 */
 .about-hero {
   position: relative;
   width: 100%;
@@ -255,9 +296,6 @@ page__breadcrumb {
 .m-expoInfo:hover {
   text-decoration: none;
 }
-
-/* 移除 s-specialEvents 的樣式，因為這個頁面沒有推薦活動 */
-/* 僅保留 m-permanentList 的相關樣式用於回顧列表 */
 
 .s-permanentEvents {
   margin-bottom: 56px;
@@ -379,17 +417,12 @@ page__breadcrumb {
   opacity: 0.95;
 }
 
-/* 複製 s-empty 的樣式 */
 .s-empty {
   padding: 80px 0;
 }
 
 .emptyBox {
   text-align: center;
-}
-
-.emptyBox__item {
-  margin-bottom: 24px;
 }
 
 .emptyBox__item span {
@@ -417,14 +450,12 @@ page__breadcrumb {
   color: #958E98;
 }
 
-/* 確保 m-titleBox__txt 的顏色在背景下可見 */
 .m-titleBox__txt h4 {
   color: #d4ebff;
-  border-bottom-color: #733db1; /* 調整底線顏色以匹配主題 */
+  border-bottom-color: #733db1;
 }
 
 .m-titleBox__txt p {
   color: #a7a7a7;
 }
-
 </style>
