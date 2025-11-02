@@ -1,8 +1,8 @@
 <template>
   <div class="page">
-    <section class="hero">
-      <div class="hero__overlay">
-        <p class="hero__title">活動總覽</p>
+    <section class="about-hero">
+      <div class="overlayAbout">
+        <span class="text-center m-0">活動總覽</span>
       </div>
     </section>
     <div class="container text-white mt-2 mb-5">
@@ -27,105 +27,117 @@
           <div class="searchPanel__btn"><button class="m-button-clear" @click="removeAllFilters">清除所有篩選</button></div>
         </div>
       </section>
-      <section v-if="!noResult && specialEvents.length > 0" class="s-specialEvents">
-        <div class="m-titleBox">
-          <div class="m-titleBox__txt" data-aos="fade-right" data-aos-delay="200">
-            <h4 class="m-titleDeco"><span>推薦</span></h4>
-            <h6>期間限定</h6>
-          </div>
-          <!-- <div class="m-titleBox__btn" data-aos="fade" data-aos-delay="200">
-            <RouterLink to="/exhibitions/special" class="m-arrowRight">了解更多 <i class="fa-solid fa-meteor"
-                style="color: #ff5449"></i></RouterLink>
-          </div> -->
+
+      <div v-if="loading" class="s-loading-placeholder">
+        <div class="container text-white text-center"
+          style="min-height: 500px; padding: 56px 0; display: flex; align-items: center; justify-content: center;">
+          <h4 style="color: #AE97C7;">活動內容載入中...</h4>
         </div>
-        <div class="m-specialList">
-          <div v-for="item in specialEvents" :key="item.no" class="m-specialList__post">
-            <RouterLink :to="{ name: 'event-detail', params: { no: item.no } }" class="m-specialList__pic"
-              :style="{ backgroundImage: `url('/img/eventhomeheropic.jpg')` }" data-aos="fade-right"
-              data-aos-delay="200"></RouterLink>
-            <div class="m-specialList__infoBox" data-aos="fade-left" data-aos-delay="100">
-              <RouterLink :to="{ name: 'event-detail', params: { no: item.no } }" class="m-expoInfo">
-                <div class="m-specialList__infoInner">
-                  <div class="m-specialList__tag-preAnnounce"><span>熱烈報名中</span></div>
-                  <div class="m-specialList__txt">
-                    <h3>{{ item.title }}</h3>
-                    <p class="event-description">
-                      戶外廣場變身浪漫觀星基地，共賞年度「雙子座流星雨」。<br>本館提供舒適專業配備、野餐墊及chill宇宙音樂，更有天文講師引導認識星座、尋找流星，並可透過高倍望遠鏡觀測行星。<br>一場在星空下共享科學與浪漫的冬夜饗宴。
-                    </p>
+      </div>
+
+      <template v-else>
+
+        <section v-if="specialEvents.length > 0" class="s-specialEvents">
+          <div class="m-titleBox">
+            <div class="m-titleBox__txt" data-aos="fade-right">
+              <h4 class="m-titleDeco"><span>推薦</span></h4>
+              <h6>期間限定</h6>
+            </div>
+          </div>
+          <div class="m-specialList">
+            <div v-for="item in specialEvents" :key="item.no" class="m-specialList__post">
+              <RouterLink :to="{ name: 'event-detail', params: { no: item.no } }" class="m-specialList__pic"
+                :style="{ backgroundImage: `url('/img/eventhomeheropic.jpg')` }" data-aos="fade-right"
+                data-aos-delay="200"></RouterLink>
+              <div class="m-specialList__infoBox" data-aos="fade-left" data-aos-delay="100">
+                <RouterLink :to="{ name: 'event-detail', params: { no: item.no } }" class="m-expoInfo">
+                  <div class="m-specialList__infoInner">
+                    <div class="m-specialList__tag-preAnnounce"><span>熱烈報名中</span></div>
+                    <div class="m-specialList__txt">
+                      <h3>{{ item.title }}</h3>
+                      <p class="event-description">
+                        戶外廣場變身浪漫觀星基地，共賞年度「雙子座流星雨」。<br>本館提供舒適專業配備、野餐墊及chill宇宙音樂，更有天文講師引導認識星座、尋找流星，並可透過高倍望遠鏡觀測行星。<br>一場在星空下共享科學與浪漫的冬夜饗宴。
+                      </p>
+                    </div>
+                    <div class="m-specialList__info">
+                      <div class="m-expoInfo__date"><i class="fa-solid fa-clock" style="color: #958E98;"></i><span>{{
+                        formatSpecialEventTime(item.startDate) }}</span></div>
+                    </div>
                   </div>
-                  <div class="m-specialList__info">
-                    <div class="m-expoInfo__date"><i class="fa-solid fa-clock" style="color: #958E98;"></i><span>{{
-                      formatSpecialEventTime(item.startDate) }}</span></div>
-                  </div>
+                </RouterLink>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section v-if="activities.length > 0" class="s-permanentEvents">
+          <div class="m-titleBox">
+            <div class="m-titleBox__txt" data-aos="fade-right" data-aos-delay="200">
+              <h4 class="m-titleDeco"><span>當期</span></h4>
+              <p>報名下一趟星際旅程</p>
+            </div>
+          </div>
+          <div class="m-permanentList">
+            <div v-for="item in activities" :key="item.no" class="m-permanentList__item" data-aos="flip-right"
+              data-aos-delay="200">
+              <RouterLink :to="{ name: 'event-detail', params: { no: item.no } }">
+                <div class="m-permanentList__img">
+                  <img :src="item.image || '/img/eventcover.jpg'" :alt="item.title" />
+                </div>
+
+                <div v-if="item.isFree" class="free-stamp-logo"></div>
+
+                <div class="m-permanentList__content">
+                  <h4>{{ item.title }}</h4>
+                  <div class="floorGuide"><i class="fa-solid fa-location-dot" style="color: #ff5449;"></i> {{
+                    item.location || "展廳" }}</div>
+                  <div class="m-expoInfo__date"><i class="fa-solid fa-clock" style="color: #958e98;"></i><span>{{
+                    formatPermanentEventTime(item.startDate) }}</span></div>
                 </div>
               </RouterLink>
             </div>
           </div>
-        </div>
-      </section>
-      <section v-if="!noResult && activities.length > 0" class="s-permanentEvents">
-        <div class="m-titleBox">
-          <div class="m-titleBox__txt" data-aos="fade-right" data-aos-delay="200">
-            <h4 class="m-titleDeco"><span>當期</span></h4>
-            <p>報名下一趟星際旅程</p>
-          </div>
-        </div>
-        <div class="m-permanentList">
-          <div v-for="item in activities" :key="item.no" class="m-permanentList__item" data-aos="flip-right"
-            data-aos-delay="200">
-            <RouterLink :to="{ name: 'event-detail', params: { no: item.no } }">
-              <div class="m-permanentList__img">
-                <img :src="item.image || '/img/eventcover.jpg'" :alt="item.title" />
-              </div>
+        </section>
 
-              <div v-if="item.isFree" class="free-stamp-logo"></div>
+        <section v-if="permanentEvents.length > 0" class="s-permanentEvents">
+          <div class="m-titleBox">
+            <div class="m-titleBox__txt" data-aos="fade-right" data-aos-delay="200">
+              <h4 class="m-titleDeco"><span>回顧</span></h4>
+              <p>重溫星空下的美好</p>
+            </div>
+            <div class="m-titleBox__btn">
+              <RouterLink :to="{ name: 'event-past'}" class="m-arrowRight" data-aos="fade-left" data-aos-delay="200">
+                了解更多
+                <i class="fa-solid fa-satellite" style="color: #ff5449"></i>
+              </RouterLink>
+            </div>
+          </div>
+          <div class="m-permanentList">
+            <div v-for="item in permanentEvents" :key="item.no" class="m-permanentList__item" data-aos="flip-right"
+              data-aos-delay="200">
+              <RouterLink :to="{ name: 'event-detail', params: { no: item.no } }">
+                <div class="m-permanentList__img"><img :src="item.image || '/img/eventcover.jpg'" :alt="item.title" />
+                </div>
+                <div class="m-permanentList__content">
+                  <h4>{{ item.title }}</h4>
+                  <div class="floorGuide"><i class="fa-solid fa-location-dot" style="color: #ff5449;"></i>{{
+                    item.location
+                    || "展廳" }}</div>
+                </div>
+              </RouterLink>
+            </div>
+          </div>
+        </section>
 
-              <div class="m-permanentList__content">
-                <h4>{{ item.title }}</h4>
-                <div class="floorGuide"><i class="fa-solid fa-location-dot" style="color: #ff5449;"></i> {{
-                  item.location || "展廳" }}</div>
-                <div class="m-expoInfo__date"><i class="fa-solid fa-clock" style="color: #958e98;"></i><span>{{
-                  formatPermanentEventTime(item.startDate) }}</span></div>
-              </div>
-            </RouterLink>
+        <section v-if="noResult" class="s-empty">
+          <div class="emptyBox">
+            <div class="emptyBox__item"><span>0</span>
+              <p>Result</p>
+            </div>
+            <p>無符合條件的項目，請重新設定篩選條件</p>
           </div>
-        </div>
-      </section>
-      <section v-if="!noResult && permanentEvents.length > 0" class="s-permanentEvents">
-        <div class="m-titleBox">
-          <div class="m-titleBox__txt" data-aos="fade-right" data-aos-delay="200">
-            <h4 class="m-titleDeco"><span>回顧</span></h4>
-            <p>重溫星空下的美好</p>
-          </div>
-          <div class="m-titleBox__btn">
-            <RouterLink :to="{ name: 'event-past' }" class="m-arrowRight" data-aos="fade-left" data-aos-delay="200">了解更多
-              <i class="fa-solid fa-satellite" style="color: #ff5449"></i>
-            </RouterLink>
-          </div>
-        </div>
-        <div class="m-permanentList">
-          <div v-for="item in permanentEvents" :key="item.no" class="m-permanentList__item" data-aos="flip-right"
-            data-aos-delay="200">
-            <RouterLink :to="{ name: 'event-detail', params: { no: item.no } }">
-              <div class="m-permanentList__img"><img :src="item.image || '/img/eventcover.jpg'" :alt="item.title" />
-              </div>
-              <div class="m-permanentList__content">
-                <h4>{{ item.title }}</h4>
-                <div class="floorGuide"><i class="fa-solid fa-location-dot" style="color: #ff5449;"></i>{{ item.location
-                  || "展廳" }}</div>
-              </div>
-            </RouterLink>
-          </div>
-        </div>
-      </section>
-      <section v-if="noResult" class="s-empty">
-        <div class="emptyBox">
-          <div class="emptyBox__item"><span>0</span>
-            <p>Result</p>
-          </div>
-          <p>無符合條件的項目，請重新設定篩選條件</p>
-        </div>
-      </section>
+        </section>
+      </template>
     </div>
   </div>
 </template>
@@ -152,7 +164,7 @@ const noResult = ref(false);
 
 
 onMounted(() => {
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: "auto" });
   load();
   loadTags();
   AOS.init({
@@ -243,6 +255,7 @@ async function load() {
     specialEvents.value = []; permanentEvents.value = []; activities.value = [];
   } finally {
     loading.value = false;
+    AOS.refreshHard();
   }
 }
 
@@ -293,7 +306,10 @@ function removeAllFilters() {
 
 watch(() => route.query, (q) => {
   query.tag = (q.tag ?? "").toString();
-  if (route.path === '/show/EventFilterView.vue' || route.path === '/show/event-filter') { load(); loadTags(); }
+  if (route.path === '/show/EventFilterView.vue' || route.path === '/show/event-filter') {
+    load();
+    loadTags();
+  }
 }, { deep: true });
 
 function formatPermanentEventTime(startDateStr) {
@@ -310,15 +326,7 @@ function formatPermanentEventTime(startDateStr) {
 </script>
 
 <style scoped>
-.page {
-  color: #4d4d4d;
-}
-
-page__breadcrumb {
-  margin: 12px 0 24px;
-}
-
-.hero {
+.about-hero {
   position: relative;
   width: 100%;
   height: 450px;
@@ -326,23 +334,32 @@ page__breadcrumb {
   background-repeat: no-repeat;
   background-position: center bottom;
   background-size: cover;
-  background-attachment: fixed
+  background-attachment: fixed;
 }
 
-.hero__overlay {
+.overlayAbout {
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: rgba(107, 107, 107, 0.082);
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(107, 105, 105, 0.24);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: 60px;
+  font-weight: 500;
+  text-align: center;
+  letter-spacing: 20px;
 }
 
-.hero__title {
-  margin: 0;
-  font-size: 56px;
-  letter-spacing: 18px;
-  text-align: center;
-  color: #fff;
+.page {
+  color: #4d4d4d;
+}
+
+page__breadcrumb {
+  margin: 12px 0 24px;
 }
 
 .m-filter-tags-direct {
@@ -366,18 +383,15 @@ page__breadcrumb {
   min-height: 0;
   line-height: normal;
   text-align: center;
-  /* 確保文字居中 */
   cursor: pointer;
   transition: all 0.2s;
   text-decoration: none;
   white-space: nowrap;
-  /* box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); */
 }
 
 .m-filter-tags-direct .m-filter__tag-item {
   padding: 10px 16px;
   border: none;
-  /* <-- 移除邊框 */
   cursor: pointer;
   transition: all 0.2s;
   text-decoration: none;
@@ -395,7 +409,6 @@ page__breadcrumb {
 
 .m-filter__tag-item:hover {
   border-color: #733db1;
-
   color: #733db1;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
@@ -743,7 +756,6 @@ page__breadcrumb {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   transition: all 0.3s;
   position: relative;
-  /* <-- 關鍵樣式 */
 }
 
 .m-permanentList__item:hover {
@@ -759,7 +771,6 @@ page__breadcrumb {
   position: relative;
 }
 
-/* 隱藏舊的免費徽章 */
 .m-item__freeBadge {
   display: none !important;
 }
@@ -767,7 +778,6 @@ page__breadcrumb {
 .m-permanentList__img {
   width: 100%;
   overflow: visible;
-  /* <-- 調整為 visible 確保印章不被裁切 */
 }
 
 .m-permanentList__img img {
@@ -842,7 +852,6 @@ page__breadcrumb {
   color: #fff;
 }
 
-/* 印章 */
 .free-stamp-logo {
   position: absolute;
   bottom: 10px;

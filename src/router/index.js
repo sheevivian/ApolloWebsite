@@ -89,8 +89,8 @@ const router = createRouter({
       name: 'event-filter',
       component: () => import('../views/show/EventFilterView.vue'),
     },
-    {// 回顧活動總覽
-      path: '/show/event-past',
+    {// 過往活動總覽
+      path: '/show/event/event-past',
       name: 'event-past',
       component: () => import('../views/show/PastEventsView.vue'),
     },

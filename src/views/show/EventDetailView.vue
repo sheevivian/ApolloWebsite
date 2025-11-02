@@ -9,13 +9,15 @@
     <div class="container text-white mt-2 mb-5">
       <BreadCrumb class="mb-4" :final-name="finalEventTitle" />
 
-      <div v-if="loading" class="text-center py-5">
+      <div v-if="loading" class="text-center py-5"
+        style="min-height: 500px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
         <div class="spinner-border text-primary" role="status">
           <span class="visually-hidden">Loading...</span>
         </div>
-        <p>活動資料載入中...</p>
+        <p class="mt-3">活動資料載入中...</p>
       </div>
-      <div v-else-if="error" class="alert alert-danger text-center py-5">
+
+      <div v-else-if="error" class="alert alert-danger text-center py-5" style="min-height: 300px;">
         <h4>載入錯誤</h4>
         <p>{{ error }}</p>
       </div>
@@ -41,19 +43,16 @@
               <span class="-none">X-twitter</span>
               <i class="fa-brands fa-x-twitter"></i>
             </a>
-            <a href="javascript:void(0);" @click="share('email')" class="m-shareMedia__item">
-              <span class="-none">Email</span>
-              <i class="fa-regular fa-envelope"></i>
+            <a href="javascript:void(0);" @click="share('copylink')" class="m-shareMedia__item">
+              <span class="-none">複製連結</span>
+              <i class="fa-solid fa-link"></i>
             </a>
           </div>
         </div>
 
         <div class="row align-items-start event-detail-layout">
-
           <div class="col-lg-6 col-md-12 mb-4" data-aos="fade-right" data-aos-delay="200">
-
             <h1 class="event-main-title mb-4">{{ eventDetail.title }}</h1>
-
             <div class="time-card d-flex align-items-start mb-3 p-3 info-card">
               <div class="card-content">
                 <div class="card-icon mx-3 text-info">
@@ -85,7 +84,7 @@
                 </div>
                 <div class="card-text">
                   <h5>費用</h5>
-                  <p class="mb-0">NT $ {{ formattedFee }}</p>
+                  <p class="mb-0">{{ formattedFee }}</p>
                 </div>
               </div>
             </div>
@@ -111,25 +110,34 @@
           <div class="col-lg-6 col-md-12" data-aos="fade-left" data-aos-delay="300">
             <img :src="eventDetail.image || '/img/event_detail_img.jpg'" :alt="eventDetail.title"
               class="img-fluid vertical-event-image">
-            <Router-link :to="{ name: 'registration', params: { no: eventDetail.no } }"
-              class="btn btn-primary chimei-button mt-4 w-100">
-              立即報名
-            </router-link>
+            <div v-if="eventDetail.tags && eventDetail.tags.length" class="event-tags-container mt-3">
+              <RouterLink v-for="(tag, index) in eventDetail.tags" :key="index"
+                :to="{ path: '/show/event/event-filter', query: { tag: tag } }" class="event-tag-link">
+                #{{ tag }}
+              </RouterLink>
+            </div>
           </div>
         </div>
       </div>
 
-      <div v-else class="text-center py-5">
+      <div v-else class="text-center py-5" style="min-height: 300px;">
         <p>找不到該活動的資料。</p>
       </div>
 
+      <div v-if="eventDetail" class="fixed-register-button-container">
+        <Router-link :to="{ name: 'registration', params: { no: eventDetail.no } }" class="fixed-chimei-button">
+          <span class="button-text">我要</span>
+          <i class="fa-solid fa-user-astronaut"></i>
+          <span class="button-text">報名</span>
+        </Router-link>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from "vue";
-import { useRoute } from "vue-router";
+import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import BreadCrumb from "../../components/BreadCrumb.vue";
 import AOS from "aos";
 import "aos/dist/aos.css";
@@ -142,12 +150,25 @@ const props = defineProps({
 });
 
 const API = "https://localhost:7231/api";
-const route = useRoute();
 const loading = ref(false);
 const error = ref(null);
 const eventDetail = ref(null);
 const finalEventTitle = ref('');
 
+//分享滾動事件
+const handleScroll = () => {
+  const scrollThreshold = 100;
+  const shareMediaElement = document.querySelector('.m-shareMedia');
+
+  if (shareMediaElement) {
+    if (window.scrollY > scrollThreshold) {
+      shareMediaElement.classList.add('is-visible');
+    } else {
+      shareMediaElement.classList.remove('is-visible');
+    }
+  }
+};
+// 取得 JSON 資料的通用函式
 async function getJSON(path, { signal } = {}) {
   const res = await fetch(`${API}${path}`, { method: "GET", headers: { Accept: "application/json" }, signal });
   if (!res.ok) {
@@ -157,14 +178,14 @@ async function getJSON(path, { signal } = {}) {
   }
   return res.json();
 }
-
+// 監聽活動
 watch(eventDetail, (newDetail) => {
   if (newDetail && newDetail.title) {
     finalEventTitle.value = newDetail.title;
     document.title = `${newDetail.title} - 活動詳情`;
   }
 }, { immediate: true });
-
+// 載入活動
 async function loadEventDetail() {
   loading.value = true;
   error.value = null;
@@ -184,6 +205,21 @@ async function loadEventDetail() {
       throw new Error("API 回應結構錯誤或活動資料不存在。");
     }
 
+
+    let rawTags = eventData.tags || eventData.Tags;
+
+    if (Array.isArray(rawTags)) {
+      rawTags = rawTags.join(',');
+    }
+    else if (typeof rawTags !== 'string') {
+      rawTags = '';
+    }
+
+    const processedTags = rawTags
+      .split(/[ ,;]+/)
+      .map(tag => tag.trim())
+      .filter(tag => tag.length > 0);
+
     const mappedData = {
       no: eventData.no || eventNo,
       title: eventData.title || eventData.Title || "活動標題載入失敗",
@@ -194,6 +230,7 @@ async function loadEventDetail() {
       fee: eventData.fee ?? eventData.Fee ?? 0,
       description: eventData.desc || eventData.Desc || "詳細內容待補...",
       capacity: eventData.maxParticipants ?? eventData.MaxParticipants ?? '無限制',
+      tags: processedTags, // 使用處理後的陣列
     };
     eventDetail.value = mappedData;
   } catch (e) {
@@ -204,64 +241,55 @@ async function loadEventDetail() {
     loading.value = false;
   }
 }
-
+//分享功能
 function share(platform) {
-  const url = encodeURIComponent(window.location.href);
+  const rawTitle = eventDetail.value?.title || '精彩活動不容錯過！';
+  const currentUrl = window.location.href;
   let shareUrl = '';
+  let shareText = '';
 
   switch (platform) {
     case 'facebook':
-      // Facebook 分享 URL
-      shareUrl = `http://www.facebook.com/sharer/sharer.php?u=${url}`;
+      shareText = `⭐阿波羅天文館【${rawTitle}】限時報名中！一起來看星星吧🔭!`;
+      shareUrl = `http://www.facebook.com/sharer.php?u=${encodeURIComponent(currentUrl)}&t=${encodeURIComponent(shareText)}`;
       break;
     case 'threads':
-      // Threads 分享 URL
-      shareUrl = `https://www.threads.net/intent/post?url=${url}&text=${title}`;
+      shareText = `阿波羅天文館超酷ㄉ活動【${rawTitle}】！要不要衝一波？#天文館 #星空探險 \n[連結] ${currentUrl}`;
+      shareUrl = `https://www.threads.net/intent/post?text=${encodeURIComponent(shareText)}`;
       break;
     case 'line':
-      // Line 分享 URL
-      shareUrl = `https://social-plugins.line.me/lineit/share?url=${url}`;
+      shareText = `阿波羅天文館精彩活動【${rawTitle}】，想約你去看天文展，有空嗎？`;
+      shareUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(currentUrl)}&text=${encodeURIComponent(shareText)}`;
       break;
-
-    case 'email':
-      // Email 分享：使用 mailto: 協定
-      shareUrl = `mailto:?subject=${title}&body=活動詳情請見此連結：${window.location.href}`;
-      break;
-
     case 'twitter': {
-      // Twitter 分享 URL
-      const text = encodeURIComponent(eventDetail.value?.title || '精彩活動不容錯過！');
-      shareUrl = `https://twitter.com/intent/tweet?url=${url}&text=${text}`;
+      shareText = `🪐天文迷注意！你絕對不能錯過的活動：${rawTitle}！ 快來APOLLO阿波羅天文館，一起探索宇宙奧秘吧！🔭🌌 #天文館 #星空探險`;
+      shareUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(currentUrl)}&text=${encodeURIComponent(shareText)}`;
       break;
     }
-    default:
+    case 'copylink':
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(currentUrl)
+          .then(() => {
+            alert('連結已複製到剪貼簿！');
+          })
+          .catch(err => {
+            console.error('複製失敗:', err);
+            alert('複製失敗，請手動複製連結。');
+          });
+      } else {
+        prompt("請按 Ctrl+C / Cmd+C 複製連結:", currentUrl);
+      }
       return;
   }
-
-  // 開啟新視窗進行分享
+  // 所有需要開新視窗的平台
   window.open(shareUrl, '_blank', 'width=600,height=400,resizable=yes');
-  if (platform !== 'email') {
-      window.open(shareUrl, '_blank', 'width=600,height=400,resizable=yes');
-  } else {
-      window.location.href = shareUrl; // Email 直接使用 mailto:
-  }
 }
-
-onMounted(() => {
-  loadEventDetail();
-  AOS.init({
-    duration: 1000,
-    once: false,
-    mirror: true,
-  });
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
-
+// 取得星期幾字串
 function getDayOfWeek(dayIndex) {
   const days = ['日', '一', '二', '三', '四', '五', '六'];
   return `(${days[dayIndex]})`;
 }
-
+// 格式化活動時間
 function formatEventTime(dateString) {
   if (!dateString) return '時間未定';
   const date = new Date(dateString);
@@ -276,14 +304,14 @@ function formatEventTime(dateString) {
   const timePart = `${h}:${min}`;
   return `${datePart} ${dayOfWeekPart} ${timePart}`;
 }
-
+// 格式化開始與結束日期
 const formattedStartDate = computed(() =>
   eventDetail.value?.startDate ? formatEventTime(eventDetail.value.startDate) : '...'
 );
 const formattedEndDate = computed(() =>
   eventDetail.value?.endDate ? formatEventTime(eventDetail.value.endDate) : '...'
 );
-
+// 格式化費用與名額
 const formattedFee = computed(() => {
   const feeValue = eventDetail.value?.fee;
 
@@ -294,11 +322,8 @@ const formattedFee = computed(() => {
     return '依報名方案而定 (請參考報名頁面)';
   }
 
-  return `${feeValue}`;
+  return `NT$ ${feeValue} 元`;
 });
-
-
-// 新增：處理人數限制顯示邏輯
 const formattedCapacity = computed(() => {
   const capacityValue = eventDetail.value?.capacity;
 
@@ -309,6 +334,23 @@ const formattedCapacity = computed(() => {
   }
 
   return `${capacityValue} 人`;
+});
+// 初始化載入
+onMounted(() => {
+  loadEventDetail();
+  AOS.init({
+    duration: 1000,
+    once: false,
+    mirror: true,
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.addEventListener('scroll', handleScroll);
+  handleScroll();
+});
+
+//分享滾動事件解除
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', handleScroll);
 });
 </script>
 
@@ -331,7 +373,7 @@ const formattedCapacity = computed(() => {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(151, 150, 150, 0.281);
+  background: rgba(107, 105, 105, 0.24);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -342,23 +384,18 @@ const formattedCapacity = computed(() => {
   letter-spacing: 20px;
 }
 
-/* =============== 內容區 - 深色模式樣式調整 =============== */
-
-/* 使用 Flexbox 替換 Bootstrap 的 col-* 類別來實現精確比例 (70/30) */
 .event-detail-layout {
   display: flex;
   flex-wrap: wrap;
 }
 
 .event-detail-layout>div:nth-child(1) {
-  /* 左側：70% */
   flex: 0 0 70%;
   max-width: 70%;
   padding-right: 25px;
 }
 
 .event-detail-layout>div:nth-child(2) {
-  /* 右側：30% */
   flex: 0 0 30%;
   max-width: 30%;
   padding-left: 25px;
@@ -468,6 +505,48 @@ const formattedCapacity = computed(() => {
   color: #111;
 }
 
+.fixed-register-button-container {
+  position: fixed;
+  right: 70px;
+  bottom: 160px;
+  z-index: 1050;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+  border-radius: 60%;
+  overflow: hidden;
+}
+
+.fixed-chimei-button {
+  background-color: #ffcc00;
+  color: #733DB1;
+  border: none;
+  width: 100px;
+  height: 100px;
+  border-radius: 60%;
+  padding: 10px;
+  transition: background-color 0.3s ease, transform 0.3s;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  font-size: 18px;
+  gap: 2px;
+  text-align: center;
+
+}
+
+.fixed-chimei-button:hover {
+  background-color: #733DB1;
+  color: #e0b400;
+  /* transform: scale(1.05); */
+}
+
+.button-text {
+  display: block;
+  font-size: 19px;
+}
+
 .event-main-title {
   color: #733DB1;
   font-weight: bold;
@@ -482,11 +561,16 @@ const formattedCapacity = computed(() => {
   top: 50%;
   transform: translateY(-50%);
   z-index: 1000;
-  display: none;
+  visibility: hidden;
   opacity: 0;
   flex-direction: column;
   padding: 10px 0;
-  transition: opacity 0.3s ease-in-out;
+  transition: opacity 0.3s ease-in-out, visibility 0.3s;
+}
+
+.m-shareMedia.is-visible {
+  opacity: 1;
+  visibility: visible;
 }
 
 .m-shareMedia__title {
@@ -494,7 +578,7 @@ const formattedCapacity = computed(() => {
   transform-origin: top left;
   position: absolute;
   top: 0;
-  left: 12px;
+  left: 14px;
   font-size: 23px;
   color: #fff;
   white-space: nowrap;
@@ -504,7 +588,7 @@ const formattedCapacity = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 50px;
+  margin-top: 60px;
 }
 
 .m-shareMedia__item {
@@ -525,13 +609,12 @@ const formattedCapacity = computed(() => {
 .m-shareMedia__item:hover {
   border: 1px solid transparent;
   background-color: #733DB1;
-
+  color: white;
 }
 
 .m-shareMedia__item:hover i {
   color: #fff
 }
-
 
 .-none {
   position: absolute;
@@ -544,7 +627,61 @@ const formattedCapacity = computed(() => {
   border: 0;
 }
 
+.event-tag-link {
+  text-decoration: none;
+  display: inline-block;
+  background-color: none;
+  color: #fff;
+  padding: 4px 10px;
+  font-size: 16px;
+  transition: background-color 0.3s;
+  cursor: pointer;
+}
+
+.event-tag-link:hover {
+  color: #ffcc00;
+}
+
+.event-tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  margin-top: 15px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+
+/* =============== 響應式 =============== */
 @media (max-width: 991px) {
+
+  .event-detail-layout>div:nth-child(1),
+  .event-detail-layout>div:nth-child(2) {
+    flex: 0 0 100%;
+    max-width: 100%;
+    padding: 0 15px;
+  }
+
+  .event-detail-layout {
+    flex-direction: column;
+  }
+
+  .fixed-register-button-container {
+    right: 30px;
+    bottom: 100px;
+  }
+
+  .fixed-chimei-button {
+    width: 85px;
+    height: 85px;
+    padding: 8px;
+  }
+
+  .button-text {
+    font-size: 0.8rem;
+  }
+
   .m-shareMedia {
     left: 10px;
   }
@@ -559,20 +696,12 @@ const formattedCapacity = computed(() => {
     height: 40px;
     font-size: 16px;
   }
-}
 
-/* =============== 響應式調整 =============== */
-@media (max-width: 991px) {
-
-  .event-detail-layout>div:nth-child(1),
-  .event-detail-layout>div:nth-child(2) {
-    flex: 0 0 100%;
-    max-width: 100%;
-    padding: 0 15px;
-  }
-
-  .event-detail-layout {
-    flex-direction: column;
+  .event-tags-container {
+    justify-content: center;
+    margin-top: 10px;
+    padding-left: 0;
+    padding-right: 0;
   }
 }
 </style>

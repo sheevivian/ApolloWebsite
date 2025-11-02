@@ -15,34 +15,38 @@
                 class="fa-solid fa-rocket fa-rotate-270" style="color: #ff5449"></i> 返回活動總覽</RouterLink>
           </div>
         </div>
-        <div v-if="loading">
-          <p>正在載入活動...</p>
-        </div>
-        <div v-else-if="events.length > 0">
-          <p data-aos="fade-right" data-aos-delay="200">共 {{ events.length }} 筆</p>
-          <div class="m-permanentList">
-            <div v-for="event in events" :key="event.id" class="m-permanentList__item" data-aos="flip-right"
-              data-aos-delay="200">
-              <RouterLink :to="`/events/${event.id}`">
-                <div class="m-permanentList__img">
-                  <img :src="event.image || '/img/eventcover.jpg'" :alt="event.title" />
-                </div>
-                <div v-if="event.isFree" class="free-stamp-logo"></div>
 
-                <div class="m-permanentList__content">
-                  <h4>{{ event.title }}</h4>
-                  <div class="floorGuide"><i class="fa-solid fa-location-dot" style="color: #ff5449;"></i> {{
-                    event.location || "待定" }}</div>
-                  <div class="m-expoInfo__date"><i class="fa-solid fa-clock" style="color: #958e98;"></i><span>{{
-                    event.startDate ? formatPermanentEventTime(event.startDate) : '時間待定' }}</span></div>
-                </div>
-              </RouterLink>
+        <div v-if="loading" style="min-height: 300px; display: flex; align-items: center; justify-content: center;">
+          <h4 style="color: #AE97C7;">正在載入活動...</h4>
+        </div>
+
+        <template v-else>
+          <div v-if="events.length > 0">
+            <p data-aos="fade-right" data-aos-delay="200">共 {{ events.length }} 筆</p>
+            <div class="m-permanentList">
+              <div v-for="event in events" :key="event.id" class="m-permanentList__item" data-aos="flip-right"
+                data-aos-delay="200">
+                <RouterLink :to="{ name: 'event-detail', params: { no: event.id } }">
+                  <div class="m-permanentList__img">
+                    <img :src="event.image || '/img/eventcover.jpg'" :alt="event.title" />
+                  </div>
+                  <div v-if="event.isFree" class="free-stamp-logo"></div>
+                  <div class="m-permanentList__content">
+                    <h4>{{ event.title }}</h4>
+                    <div class="floorGuide"><i class="fa-solid fa-location-dot" style="color: #ff5449;"></i> {{
+                      event.location || "待定" }}</div>
+                    <div class="m-expoInfo__date"><i class="fa-solid fa-clock" style="color: #958e98;"></i><span>{{
+                      event.startDate ? formatPermanentEventTime(event.startDate) : '時間待定' }}</span></div>
+                  </div>
+                </RouterLink>
+              </div>
             </div>
           </div>
-        </div>
-        <div v-else>
-          <p>目前沒有符合「{{ currentTag }}」標籤的活動。</p>
-        </div>
+          <div v-else>
+            <p>目前沒有符合「{{ currentTag }}」標籤的活動。</p>
+          </div>
+        </template>
+
         <div v-if="error" class="alert alert-danger mt-3">錯誤: {{ error }}</div>
       </div>
     </div>
@@ -63,6 +67,8 @@ const currentTag = ref('');
 const events = ref([]);
 const loading = ref(false);
 const error = ref(null);
+
+
 function toQuery(obj) {
   const p = new URLSearchParams();
   for (const [k, v] of Object.entries(obj)) {
@@ -155,22 +161,16 @@ onMounted(() => {
   background: url("/img/eventcover.jpg")center bottom/cover no-repeat;
   background-repeat: no-repeat;
   background-position: center bottom;
-  /* 水平置中，底部對齊 */
   background-size: cover;
-  /* 填滿容器 */
   background-attachment: fixed;
-  /* 背景固定 */
 }
-
-/* 遮罩與文字 */
 .overlayAbout {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(107, 107, 107, 0.082);
-  /* 半透明遮罩 */
+  background: rgba(107, 105, 105, 0.24);
   display: flex;
   justify-content: center;
   align-items: center;
