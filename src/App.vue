@@ -36,10 +36,6 @@ watch(route, (newRoute) => {
   box-sizing: border-box;
 }
 
-html, body {
-  overflow-x: hidden;
-}
-
 /* 避免被 scoped 覆蓋 */
 p, div, span, h1, h2, h3, h4, h5, h6 {
   user-select: text !important;

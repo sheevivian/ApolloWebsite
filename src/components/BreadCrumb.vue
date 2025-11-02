@@ -22,6 +22,9 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 
 const route = useRoute();
+const props = defineProps({
+  lastTitle: String, // 新增這個，讓父元件可傳入最後一層標題
+});
 
 //YY活動詳情最後一項欲顯示活動標題而非編號
 const props = defineProps({
@@ -59,27 +62,37 @@ const nameMap = {
 
   service: '服務中心',
   faq: '常見問題',
-  lost: '失物招領',
+  lostinfo: '失物招領',
   contact: '聯絡我們',
 
   aboutus: '關於我們',
+  new: '最新消息',
 };
 
 const crumbs = computed(() => {
-  const paths = route.path.split('/').filter(p => p); // 去掉空字串
+  const paths = route.path.split('/').filter(p => p);
   const result = [];
   let fullPath = '';
-  paths.forEach(p => {
+
+  paths.forEach((p, i) => {
     fullPath += '/' + p;
+    // 如果是最後一層且有傳入 lastTitle，顯示它
+    const isLast = i === paths.length - 1;
+    const displayName = isLast && props.lastTitle
+      ? props.lastTitle
+      : (nameMap[p] || p.charAt(0).toUpperCase() + p.slice(1));
+
     result.push({
-      name: nameMap[p] || p.charAt(0).toUpperCase() + p.slice(1),
+      name: displayName,
       path: fullPath,
     });
   });
-  // YY如果有傳入 finalName，則替換最後一個 crumb 的名稱
+  
+  // YY
   if (props.finalName && result.length > 0) {
     result[result.length - 1].name = props.finalName;
   }
+
   return result;
 });
 </script>
