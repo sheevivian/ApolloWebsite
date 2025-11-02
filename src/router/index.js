@@ -262,14 +262,41 @@ const router = createRouter({
       component: () => import("../views/star/StarForecast.vue"),
     },
     {
-      path: "/member",
-      name: "member",
-      component: () => import("../views/Member/MemberHome.vue"), // 新增這頁
-    },
-    {
-      path: "/login",
-      component: () => import("@/views/Member/LoginView.vue"),
-    },
+  path: '/member',
+  name: 'member',
+  component: () => import('../views/Member/MemberHome.vue'),
+},
+{
+  path: '/login',
+  name: 'login',
+  component: () => import('../views/Member/LoginView.vue')
+},
+{
+  path: '/register',
+  name: 'register',
+  component: () => import('../views/Member/RegisterView.vue')
+},
+{
+  path: '/member/complete-profile',
+  name: 'CompleteProfile',
+  component: () => import('../views/Member/CompleteProfile.vue')  // ← 改成 Member 資料夾下
+},
+{
+  path: '/auth/callback',
+  name: 'AuthCallback',
+  component: () => import('@/views/Member/AuthCallbackView.vue')
+},
+{
+  path: '/auth/line-callback',
+  name: 'LineCallback',
+  component: () => import('@/views/Member/LineCallbackView.vue')
+},
+{
+  path: '/auth/facebook-callback',
+  name: 'FacebookCallback',
+  component: () => import('@/views/Member/FacebookCallbackView.vue')
+}
+
   ],
 });
 

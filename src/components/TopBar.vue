@@ -52,31 +52,30 @@
         <li><RouterLink to="/aboutus" class="nav-link">關於我們</RouterLink></li>
       </ul>
     </nav>
-    <div class="member me-5">
+  <div class="member me-5">
   <ul>
-    <li class="member-item" @click="goToLogin">
-      <RouterLink
-        to="/member"
-        class="member-link text-white text-decoration-none fs-3"
-        data-bs-toggle="tooltip"
-        data-bs-placement="bottom"
-        data-bs-title="會員中心"
-        data-bs-trigger="hover"
-      >
-        <i class="fi fi-tr-circle-user" style="width: 30px; height: 30px; display:flex; align-items: center;"></i>
-      </RouterLink>
+    <li class="member-item" v-if="isLoggedIn">
+  <!-- 已登入時顯示下拉選單 -->
+  <RouterLink to="/member" class="member-link text-white text-decoration-none fs-3">
+    <i class="fi fi-tr-circle-user"></i>
+  </RouterLink>
 
-      <!-- 下拉選單 -->
-       <div class="member-menu">
-      <ul class="member-dropdown">
-        <li><RouterLink to="/member/user">個人資料</RouterLink></li>
-        <li><RouterLink to="/member/vip">會員等級</RouterLink></li>
-        <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
-        <li><RouterLink to="/member/like">收藏</RouterLink></li>
-        <li><RouterLink to="/member/setup">設定</RouterLink></li>
-      </ul>
-      </div>
-    </li>
+  <div class="member-menu">
+    <ul class="member-dropdown">
+      <li><RouterLink to="/member/user">個人資料</RouterLink></li>
+      <li><RouterLink to="/member/vip">會員等級</RouterLink></li>
+      <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
+      <li><RouterLink to="/member/like">收藏</RouterLink></li>
+      <li><RouterLink to="/member/setup">設定</RouterLink></li>
+      <li><a href="#" @click.prevent="logout">登出</a></li>
+    </ul>
+  </div>
+</li>
+
+<li v-else @click="goToLogin" class="text-white fs-4" style="cursor:pointer;">
+  <i class="fi fi-tr-circle-user"></i> 登入
+</li>
+
   </ul>
 </div>
 
@@ -86,7 +85,7 @@
 <script>
 /* global bootstrap, $ */
 import { RouterLink, useRoute, useRouter  } from 'vue-router';
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import { ref, watch, watchEffect, onMounted, onBeforeUnmount } from 'vue';
 
 export default {
   name: 'TopBar',
@@ -104,6 +103,18 @@ export default {
         router.push('/login'); // 未登入 → 進登入頁
       }
     };
+    const isLoggedIn = ref(!!localStorage.getItem('token'))
+
+      // 當使用者登入或登出時更新狀態
+      watchEffect(() => {
+        isLoggedIn.value = !!localStorage.getItem('token')
+      })
+
+    const logout = () => {
+      localStorage.removeItem('token') // 清除登入資訊
+      alert('已登出')
+      router.push('/login') // 回登入頁
+    }
 
     // ================= 響應式漢堡選單 =================
     const isMobile = ref(window.innerWidth < 1300);
@@ -203,7 +214,7 @@ export default {
       }
     });
 
-    return { isMobile, menuOpen, toggleMenu, navRef, hamburgerRef, goToLogin  };
+    return { isMobile, menuOpen, toggleMenu, navRef, hamburgerRef, goToLogin , logout , isLoggedIn };
   }
 }
 </script>
