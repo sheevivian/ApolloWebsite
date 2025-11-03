@@ -1,87 +1,143 @@
 <template>
   <div class="complete-profile-page">
+    <!-- 星空背景裝飾 -->
+    <div class="stars-bg"></div>
+    <div class="planets-decoration"></div>
+
     <div class="container py-5">
       <div class="profile-card mx-auto">
+        <!-- 頂部裝飾 -->
+        <div class="card-header-decoration">
+          <div class="orbit-ring"></div>
+          <div class="planet-icon">
+            <i class="fi fi-rr-user-add"></i>
+          </div>
+        </div>
+
         <div class="text-center mb-4">
-          <i class="fi fi-rr-user-add" style="font-size:48px;color:#733DB1;"></i>
-          <h2 class="mt-3">編輯個人資料</h2>
-          <p class="text-muted">您可以在這裡更新姓名、電話與居住城市</p>
+          <h2 class="page-title">編輯個人資料</h2>
+          <p class="page-subtitle">完善您的星際檔案，探索更多宇宙奧秘</p>
         </div>
 
         <form @submit.prevent="submitProfile">
-          <!-- 姓名 -->
-          <div class="mb-3">
-            <label class="form-label"><i class="fi fi-rr-user me-2"></i>姓名 *</label>
-            <input type="text" class="form-control" v-model="name" required />
-          </div>
+          <div class="row g-4">
+            <!-- 左側：基本資料 -->
+            <div class="col-md-7">
+              <div class="form-section">
+                <h5 class="section-title">
+                  <i class="fi fi-rr-file-user"></i> 基本資料
+                </h5>
 
-          <!-- 手機 -->
-          <div class="mb-3">
-            <label class="form-label"><i class="fi fi-rr-phone-call me-2"></i>手機號碼 *</label>
-            <input type="tel" class="form-control" v-model="phone" maxlength="10" pattern="[0-9]{10}" required />
-          </div>
+                <!-- 姓名 -->
+                <div class="mb-3">
+                  <label class="form-label">
+                    <i class="fi fi-rr-user me-2"></i>姓名 <span class="required">*</span>
+                  </label>
+                  <input type="text" class="form-control space-input" v-model="name" placeholder="請輸入您的姓名" required />
+                </div>
 
-          <!-- 城市 -->
-          <div class="mb-4">
-            <label class="form-label"><i class="fi fi-rr-marker me-2"></i>居住城市</label>
-            <select class="form-select" v-model="address">
-              <option disabled value="">請選擇城市(選填)</option>
-              <option v-for="city in cities" :key="city">{{ city }}</option>
-            </select>
-          </div>
+                <!-- 手機 -->
+                <div class="mb-3">
+                  <label class="form-label">
+                    <i class="fi fi-rr-phone-call me-2"></i>手機號碼 <span class="required">*</span>
+                  </label>
+                  <input type="tel" class="form-control space-input" v-model="phone" maxlength="10" pattern="[0-9]{10}" placeholder="0912345678" required />
+                </div>
 
-          <!-- 頭像選擇 -->
-          <div class="mb-4 text-center">
-            <label class="form-label d-block mb-2">
-              <i class="fi fi-rr-portrait me-2"></i>選擇您的頭像
-            </label>
-            <div class="avatar-options d-flex justify-content-center flex-wrap gap-3">
-              <img
-                v-for="n in 9"
-                :key="n"
-                :src="`/img/avatars/avatar${n}.png`"
-                :class="{ active: selectedAvatar === n }"
-                @click="selectedAvatar = n"
-                class="avatar-option"
-              />
+                <!-- 地址 -->
+                <div class="mb-3">
+                  <label class="form-label">
+                    <i class="fi fi-rr-marker me-2"></i>居住地址 <span class="optional">(選填)</span>
+                  </label>
+                  <div class="row g-2">
+                    <div class="col-md-4">
+                      <select class="form-select space-input" v-model="city">
+                        <option disabled value="">縣市</option>
+                        <option v-for="c in cities" :key="c">{{ c }}</option>
+                      </select>
+                    </div>
+                    <div class="col-md-4">
+                      <select class="form-select space-input" v-model="district" :disabled="!city">
+                        <option disabled value="">鄉鎮市區</option>
+                        <option v-for="d in districts" :key="d">{{ d }}</option>
+                      </select>
+                    </div>
+                    <div class="col-md-4">
+                      <input type="text" class="form-control space-input" v-model="postalCode" placeholder="郵遞區號" maxlength="5" pattern="[0-9]{3,5}" />
+                    </div>
+                  </div>
+                  <div class="mt-2">
+                    <input type="text" class="form-control space-input" v-model="street" placeholder="街道地址" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右側：頭像選擇 -->
+            <div class="col-md-5">
+              <div class="form-section">
+                <h5 class="section-title">
+                  <i class="fi fi-rr-portrait"></i> 選擇頭像
+                </h5>
+                <div class="avatar-grid">
+                  <div
+                    v-for="n in 9"
+                    :key="n"
+                    class="avatar-wrapper"
+                    :class="{ active: selectedAvatar === n }"
+                    @click="selectedAvatar = n"
+                  >
+                    <img :src="`/img/avatars/avatar${n}.png`" :alt="`頭像 ${n}`" />
+                    <div class="avatar-check" v-if="selectedAvatar === n">
+                      <i class="fi fi-rr-check"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <!-- 按鈕 -->
-          <button type="submit" class="btn btn-primary w-100 mb-2" :disabled="loading">
-            {{ loading ? '儲存中...' : '儲存變更' }}
-          </button>
-          <button type="button" class="btn btn-outline-secondary w-100" @click="confirmBack">
-            返回會員中心
-          </button>
+          <!-- 按鈕區 -->
+          <div class="button-group mt-4">
+            <button type="submit" class="btn btn-space-primary" :disabled="loading">
+              <i class="fi fi-rr-disk me-2"></i>
+              {{ loading ? '儲存中...' : '儲存變更' }}
+            </button>
+            <button type="button" class="btn btn-space-secondary" @click="confirmBack">
+              <i class="fi fi-rr-arrow-left me-2"></i>
+              返回會員中心
+            </button>
+          </div>
         </form>
       </div>
     </div>
 
-    <!-- ✅ 儲存成功提示 -->
-<!-- ✅ 儲存成功提示（改良版） -->
-<transition name="slide-up">
-  <div v-if="showToast" class="custom-toast">
-    <div class="toast-icon">
-      <i class="fi fi-rr-check"></i>
-    </div>
-    <div class="toast-text">
-      <strong>更新成功！</strong>
-      <p>您的資料已儲存，正在返回會員中心...</p>
-    </div>
-  </div>
-</transition>
+    <!-- 儲存成功提示 -->
+    <transition name="slide-up">
+      <div v-if="showToast" class="custom-toast">
+        <div class="toast-icon">
+          <i class="fi fi-rr-check"></i>
+        </div>
+        <div class="toast-text">
+          <strong>更新成功！</strong>
+          <p>您的資料已儲存，正在返回會員中心...</p>
+        </div>
+      </div>
+    </transition>
   </div>
 </template>
 
 <script setup>
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
 const name = ref('')
 const phone = ref('')
-const address = ref('')
+const city = ref('')
+const district = ref('')
+const postalCode = ref('')
+const street = ref('')
 const selectedAvatar = ref(1)
 const loading = ref(false)
 const hasUnsavedChanges = ref(false)
@@ -93,7 +149,33 @@ const cities = [
   '澎湖縣','金門縣','連江縣'
 ]
 
-// ✅ 頁面載入時抓會員資料
+// 台灣行政區資料
+const cityDistrictMap = {
+  '台北市': ['中正區','大同區','中山區','松山區','大安區','萬華區','信義區','士林區','北投區','內湖區','南港區','文山區'],
+  '新北市': ['板橋區','三重區','中和區','永和區','新莊區','新店區','樹林區','鶯歌區','三峽區','淡水區','汐止區','瑞芳區','土城區','蘆洲區','五股區','泰山區','林口區','深坑區','石碇區','坪林區','三芝區','石門區','八里區','平溪區','雙溪區','貢寮區','金山區','萬里區','烏來區'],
+  '桃園市': ['桃園區','中壢區','平鎮區','八德區','楊梅區','蘆竹區','大溪區','龍潭區','龜山區','大園區','觀音區','新屋區','復興區'],
+  '台中市': ['中區','東區','南區','西區','北區','西屯區','南屯區','北屯區','豐原區','大里區','太平區','清水區','沙鹿區','大甲區','東勢區','梧棲區','烏日區','神岡區','大肚區','大雅區','后里區','霧峰區','潭子區','龍井區','外埔區','和平區','石岡區','大安區','新社區'],
+  '台南市': ['中西區','東區','南區','北區','安平區','安南區','永康區','歸仁區','新化區','左鎮區','玉井區','楠西區','南化區','仁德區','關廟區','龍崎區','官田區','麻豆區','佳里區','西港區','七股區','將軍區','學甲區','北門區','新營區','後壁區','白河區','東山區','六甲區','下營區','柳營區','鹽水區','善化區','大內區','山上區','新市區','安定區'],
+  '高雄市': ['新興區','前金區','苓雅區','鹽埕區','鼓山區','旗津區','前鎮區','三民區','楠梓區','小港區','左營區','仁武區','大社區','岡山區','路竹區','阿蓮區','田寮區','燕巢區','橋頭區','梓官區','彌陀區','永安區','湖內區','鳳山區','大寮區','林園區','鳥松區','大樹區','旗山區','美濃區','六龜區','內門區','杉林區','甲仙區','桃源區','那瑪夏區','茂林區','茄萣區'],
+  '基隆市': ['仁愛區','信義區','中正區','中山區','安樂區','暖暖區','七堵區'],
+  '新竹市': ['東區','北區','香山區'],
+  '嘉義市': ['東區','西區'],
+  '宜蘭縣': ['宜蘭市','頭城鎮','礁溪鄉','壯圍鄉','員山鄉','羅東鎮','三星鄉','大同鄉','五結鄉','冬山鄉','蘇澳鎮','南澳鄉'],
+  '花蓮縣': ['花蓮市','新城鄉','秀林鄉','吉安鄉','壽豐鄉','鳳林鎮','光復鄉','豐濱鄉','瑞穗鄉','萬榮鄉','玉里鎮','卓溪鄉','富里鄉'],
+  '台東縣': ['台東市','綠島鄉','蘭嶼鄉','延平鄉','卑南鄉','鹿野鄉','關山鎮','海端鄉','池上鄉','東河鄉','成功鎮','長濱鄉','太麻里鄉','金峰鄉','大武鄉','達仁鄉'],
+  '苗栗縣': ['竹南鎮','頭份市','三灣鄉','南庄鄉','獅潭鄉','後龍鎮','通霄鎮','苑裡鎮','苗栗市','造橋鄉','頭屋鄉','公館鄉','大湖鄉','泰安鄉','銅鑼鄉','三義鄉','西湖鄉','卓蘭鎮'],
+  '彰化縣': ['彰化市','芬園鄉','花壇鄉','秀水鄉','鹿港鎮','福興鄉','線西鄉','和美鎮','伸港鄉','員林市','社頭鄉','永靖鄉','埔心鄉','溪湖鎮','大村鄉','埔鹽鄉','田中鎮','北斗鎮','田尾鄉','埤頭鄉','溪州鄉','竹塘鄉','二林鎮','大城鄉','芳苑鄉','二水鄉'],
+  '南投縣': ['南投市','中寮鄉','草屯鎮','國姓鄉','埔里鎮','仁愛鄉','名間鄉','集集鎮','水里鄉','魚池鄉','信義鄉','竹山鎮','鹿谷鄉'],
+  '雲林縣': ['斗南鎮','大埤鄉','虎尾鎮','土庫鎮','褒忠鄉','東勢鄉','台西鄉','崙背鄉','麥寮鄉','斗六市','林內鄉','古坑鄉','莿桐鄉','西螺鎮','二崙鄉','北港鎮','水林鄉','口湖鄉','四湖鄉','元長鄉'],
+  '嘉義縣': ['番路鄉','梅山鄉','竹崎鄉','阿里山鄉','中埔鄉','大埔鄉','水上鄉','鹿草鄉','太保市','朴子市','東石鄉','六腳鄉','新港鄉','民雄鄉','大林鎮','溪口鄉','義竹鄉','布袋鎮'],
+  '屏東縣': ['屏東市','三地門鄉','霧台鄉','瑪家鄉','九如鄉','里港鄉','高樹鄉','鹽埔鄉','長治鄉','麟洛鄉','竹田鄉','內埔鄉','萬丹鄉','潮州鎮','泰武鄉','來義鄉','萬巒鄉','崁頂鄉','新埤鄉','南州鄉','林邊鄉','東港鎮','琉球鄉','佳冬鄉','新園鄉','枋寮鄉','枋山鄉','春日鄉','獅子鄉','車城鄉','牡丹鄉','恆春鎮','滿州鄉'],
+  '澎湖縣': ['馬公市','西嶼鄉','望安鄉','七美鄉','白沙鄉','湖西鄉'],
+  '金門縣': ['金沙鎮','金湖鎮','金寧鄉','金城鎮','烈嶼鄉','烏坵鄉'],
+  '連江縣': ['南竿鄉','北竿鄉','莒光鄉','東引鄉']
+}
+const districts = computed(() => cityDistrictMap[city.value] || [])
+
+// 頁面載入時抓會員資料
 onMounted(() => {
   const userData = localStorage.getItem('user')
   if (!userData) {
@@ -104,16 +186,29 @@ onMounted(() => {
   const user = JSON.parse(userData)
   name.value = user.Name || ''
   phone.value = user.Phone || ''
-  address.value = user.Address || ''
   selectedAvatar.value = user.AvatarOption || 1
+
+  // 解析地址
+  if (user.Address) {
+    const parts = user.Address.split('|')
+    city.value = parts[0] || ''
+    district.value = parts[1] || ''
+    postalCode.value = parts[2] || ''
+    street.value = parts[3] || ''
+  }
 })
 
-// 🔹 欄位變更檢測
-watch([name, phone, address, selectedAvatar], () => {
+// 欄位變更檢測
+watch([name, phone, city, district, postalCode, street, selectedAvatar], () => {
   hasUnsavedChanges.value = true
 })
 
-// ✅ 儲存修改（包含頭像）
+// 當城市改變時，清空區域選擇
+watch(city, () => {
+  district.value = ''
+})
+
+// 儲存修改
 const submitProfile = async () => {
   if (!name.value || !phone.value) {
     alert('請填寫姓名和手機號碼')
@@ -130,7 +225,12 @@ const submitProfile = async () => {
 
   loading.value = true
   try {
-    // ✅ 更新基本資料
+    // 組合地址
+    const fullAddress = [city.value, district.value, postalCode.value, street.value]
+      .filter(Boolean)
+      .join('|')
+
+    // 更新基本資料
     const res = await fetch('https://localhost:7231/api/Auth/CompleteProfile', {
       method: 'POST',
       headers: {
@@ -140,36 +240,36 @@ const submitProfile = async () => {
       body: JSON.stringify({
         Name: name.value,
         Phone: phone.value,
-        Address: address.value
+        Address: fullAddress
       })
     })
 
     const data = await res.json()
     if (res.ok && data.success) {
-      // ✅ 更新頭像
+      // 更新頭像
       await fetch(`https://localhost:7231/api/Auth/UpdateAvatar/${user.No}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(selectedAvatar.value)
       })
 
-      // ✅ 更新 localStorage
+      // 更新 localStorage
       user.Name = name.value
       user.Phone = phone.value
-      user.Address = address.value
+      user.Address = fullAddress
       user.AvatarOption = selectedAvatar.value
       localStorage.setItem('user', JSON.stringify(user))
 
-      // ✅ 通知 TopBar 重新載入頭像
+      // 通知 TopBar 重新載入頭像
       window.dispatchEvent(new Event('user-updated'))
 
-      // ✅ 顯示成功提示 + 自動跳轉
+      // 顯示成功提示 + 自動跳轉
       showToast.value = true
       hasUnsavedChanges.value = false
 
       setTimeout(() => {
         showToast.value = false
-        router.push('/member') // 自動回會員中心
+        router.push('/member')
       }, 2500)
     } else {
       alert('更新失敗：' + (data.message || '伺服器未回應'))
@@ -182,13 +282,13 @@ const submitProfile = async () => {
   }
 }
 
-// ✅ 點擊返回時確認
+// 點擊返回時確認
 const confirmBack = () => {
   if (hasUnsavedChanges.value && !confirm('您尚未儲存變更，確定要離開嗎？')) return
   router.push('/member')
 }
 
-// ✅ 離開頁面警告
+// 離開頁面警告
 function handleBeforeUnload(e) {
   if (hasUnsavedChanges.value) {
     e.preventDefault()
@@ -200,108 +300,393 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnl
 </script>
 
 <style scoped>
+/* 🌌 整體背景 */
 .complete-profile-page {
   min-height: 100vh;
-  padding-top: 80px;
-  background: linear-gradient(135deg, #311b5d, #733DB1);
+  padding-top: 100px;
+  padding-bottom: 60px;
+  background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+/* ✨ 星空背景動畫 */
+.stars-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 60px 70px, #fff, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 50px 50px, #fff, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 130px 80px, #fff, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 90px 10px, #fff, rgba(0,0,0,0));
+  background-repeat: repeat;
+  background-size: 200px 200px;
+  animation: twinkle 5s infinite;
+  opacity: 0.8;
+  z-index: 1;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+/* 🪐 裝飾行星 */
+.planets-decoration {
+  position: absolute;
+  top: 10%;
+  right: 10%;
+  width: 150px;
+  height: 150px;
+  background: radial-gradient(circle at 30% 30%, #8b5cf6, #6366f1);
+  border-radius: 50%;
+  opacity: 0.15;
+  filter: blur(40px);
+  animation: float 8s ease-in-out infinite;
+  z-index: 1;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-30px); }
+}
+
+/* 🎴 主卡片 */
+.profile-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 24px;
+  padding: 50px;
+  max-width: 1000px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3),
+              0 0 0 1px rgba(255, 255, 255, 0.1);
+  position: relative;
+  z-index: 2;
+}
+
+/* 🎯 頂部裝飾 */
+.card-header-decoration {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 20px;
+}
+
+.orbit-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100px;
+  height: 100px;
+  border: 2px dashed rgba(115, 61, 177, 0.3);
+  border-radius: 50%;
+  animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.planet-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 70px;
+  height: 70px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 30px rgba(115, 61, 177, 0.4);
+}
+
+.planet-icon i {
+  font-size: 32px;
+  color: white;
+}
+
+/* 📝 標題樣式 */
+.page-title {
+  font-size: 32px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+
+.page-subtitle {
+  color: #64748b;
+  font-size: 16px;
+}
+
+/* 📋 表單區塊 */
+.form-section {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+  border-radius: 16px;
+  padding: 24px;
+  height: 100%;
+  border: 1px solid rgba(115, 61, 177, 0.1);
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title i {
+  color: #733DB1;
+  font-size: 20px;
+}
+
+/* 🔤 表單標籤 */
+.form-label {
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 8px;
   display: flex;
   align-items: center;
 }
 
-.profile-card {
+.form-label i {
+  color: #733DB1;
+  font-size: 16px;
+}
+
+.required {
+  color: #ef4444;
+  margin-left: 4px;
+}
+
+.optional {
+  color: #94a3b8;
+  font-weight: 400;
+  font-size: 14px;
+}
+
+/* 📝 輸入框樣式 */
+.space-input {
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 15px;
+  transition: all 0.3s ease;
   background: white;
-  border-radius: 16px;
-  padding: 40px;
-  max-width: 480px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
 }
 
-.btn-primary {
-  background: #733DB1;
-  border: none;
-  padding: 12px;
-  font-weight: 600;
-  border-radius: 8px;
-}
-.btn-primary:hover {
-  background: #5c2f8f;
+.space-input:focus {
+  border-color: #733DB1;
+  box-shadow: 0 0 0 4px rgba(115, 61, 177, 0.1);
+  outline: none;
 }
 
-.avatar-option {
-  width: 80px;
-  height: 80px;
+.space-input::placeholder {
+  color: #cbd5e1;
+}
+
+/* 🖼️ 頭像網格 */
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.avatar-wrapper {
+  position: relative;
+  aspect-ratio: 1;
   border-radius: 50%;
-  object-fit: cover;
-  border: 3px solid transparent;
+  overflow: hidden;
   cursor: pointer;
-  transition: 0.3s;
-}
-.avatar-option:hover {
-  transform: scale(1.1);
-}
-.avatar-option.active {
-  border: 3px solid #733DB1;
-  box-shadow: 0 0 10px rgba(115, 61, 177, 0.6);
+  border: 3px solid transparent;
+  transition: all 0.3s ease;
+  background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
 }
 
-/* ✅ 精緻提示框樣式 */
-/* ✅ 精緻頂部提示框樣式 */
+.avatar-wrapper:hover {
+  transform: scale(1.08);
+  border-color: rgba(115, 61, 177, 0.3);
+}
+
+.avatar-wrapper.active {
+  border-color: #733DB1;
+  box-shadow: 0 0 20px rgba(115, 61, 177, 0.5);
+  transform: scale(1.05);
+}
+
+.avatar-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-check {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+}
+
+.avatar-check i {
+  color: white;
+  font-size: 14px;
+}
+
+/* 🎯 按鈕區 */
+.button-group {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-space-primary,
+.btn-space-secondary {
+  flex: 1;
+  min-width: 200px;
+  padding: 14px 28px;
+  font-weight: 600;
+  font-size: 16px;
+  border-radius: 12px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.btn-space-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(115, 61, 177, 0.4);
+}
+
+.btn-space-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(115, 61, 177, 0.6);
+}
+
+.btn-space-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-space-secondary {
+  background: white;
+  color: #64748b;
+  border: 2px solid #e2e8f0;
+}
+
+.btn-space-secondary:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  transform: translateY(-2px);
+}
+
+/* 🎊 成功提示 */
 .custom-toast {
   position: fixed;
-  top: 80px;
+  top: 100px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255,255,255,0.15));
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.95), rgba(5, 150, 105, 0.95));
   backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 16px;
-  padding: 18px 28px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  padding: 20px 32px;
+  box-shadow: 0 10px 40px rgba(16, 185, 129, 0.4);
   color: #fff;
   font-weight: 500;
   z-index: 3000;
-  animation: pulse 1.5s ease-in-out infinite alternate;
+  animation: slideInBounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
 
-/* ✅ 上方滑入動畫 */
-.slide-up-enter-active, .slide-up-leave-active {
-  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+@keyframes slideInBounce {
+  0% { transform: translate(-50%, -100px); opacity: 0; }
+  100% { transform: translate(-50%, 0); opacity: 1; }
 }
+
+.slide-up-enter-active, .slide-up-leave-active {
+  transition: all 0.5s ease;
+}
+
 .slide-up-enter-from, .slide-up-leave-to {
-  transform: translateY(-40px);
+  transform: translate(-50%, -100px);
   opacity: 0;
 }
 
-/* ✅ 圖示部分 */
 .toast-icon {
-  background: linear-gradient(135deg, #28a745, #5cd878);
+  background: rgba(255, 255, 255, 0.25);
   border-radius: 50%;
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   display: flex;
   justify-content: center;
   align-items: center;
   font-size: 24px;
-  margin-right: 14px;
-  box-shadow: 0 0 10px rgba(92, 216, 120, 0.5);
+  margin-right: 16px;
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
 }
 
-/* ✅ 文字部分 */
 .toast-text strong {
   font-size: 18px;
   display: block;
+  margin-bottom: 4px;
 }
+
 .toast-text p {
   margin: 0;
-  opacity: 0.9;
+  opacity: 0.95;
   font-size: 14px;
 }
 
-/* ✅ 呼吸光暈動畫 */
-@keyframes pulse {
-  0% { box-shadow: 0 0 12px rgba(137, 66, 160, 0.5); }
-  100% { box-shadow: 0 0 20px rgba(162, 34, 226, 0.9); }
+/* 📱 響應式設計 */
+@media (max-width: 768px) {
+  .profile-card {
+    padding: 30px 20px;
+    margin: 0 15px;
+  }
+
+  .avatar-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .button-group {
+    flex-direction: column;
+  }
+
+  .btn-space-primary,
+  .btn-space-secondary {
+    width: 100%;
+    min-width: unset;
+  }
+
+  .page-title {
+    font-size: 24px;
+  }
 }
 </style>
