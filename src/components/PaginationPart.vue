@@ -4,10 +4,12 @@
       <!-- 回到第一頁 -->
       <li :class="{ disabled: currentPage === 1 }">
         <button data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="最前頁" data-bs-trigger="hover" @click="emitChange(1)">&lt;&lt;</button>
+
       </li>
 
       <!-- 上一頁 -->
       <li :class="{ disabled: currentPage === 1 }">
+
         <button data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="上一頁" data-bs-trigger="hover" @click="emitChange(currentPage - 1)">&lt;</button>
       </li>
 
@@ -17,6 +19,7 @@
         :key="page"
         :class="{ active: currentPage === page, ellipsis: page === '...' }"
       >
+
         <button v-if="page !== '...'" @click="emitChange(page)">{{ page }}</button>
         <span v-else>{{ page }}</span>
       </li>
@@ -24,11 +27,13 @@
       <!-- 下一頁 -->
       <li :class="{ disabled: currentPage === totalPages }">
         <button data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="下一頁" data-bs-trigger="hover" @click="emitChange(currentPage + 1)">&gt;</button>
+
       </li>
 
       <!-- 最後一頁 -->
       <li :class="{ disabled: currentPage === totalPages }">
         <button data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="最後頁" data-bs-trigger="hover" @click="emitChange(totalPages)">&gt;&gt;</button>
+
       </li>
     </ul>
   </nav>
