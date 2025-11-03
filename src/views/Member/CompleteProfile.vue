@@ -22,7 +22,7 @@
           <div class="mb-4">
             <label class="form-label"><i class="fi fi-rr-marker me-2"></i>居住城市</label>
             <select class="form-select" v-model="address">
-              <option disabled value="">請選擇城市</option>
+              <option disabled value="">請選擇城市(選填)</option>
               <option v-for="city in cities" :key="city">{{ city }}</option>
             </select>
           </div>

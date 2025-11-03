@@ -23,9 +23,6 @@
         <button class="google-btn" @click="loginWithGoogle">
           <i class="fab fa-google"></i> Google
         </button>
-        <button class="facebook-btn" @click="loginWithFacebook">
-          <i class="fab fa-facebook-f"></i> Facebook
-        </button>
         <button class="line-btn" @click="loginWithLine">
           <i class="fab fa-line"></i> LINE
         </button>
@@ -103,25 +100,6 @@ const loginWithGoogle = () => {
     `&scope=${scope}`
   window.location.href = googleAuthUrl
 }
-
-// 🔹 Facebook 登入 (預留)
-// const loginWithFacebook = () => {
-//   const clientId = '👉 這裡放你的 Facebook App ID 👈'
-//   const redirectUri = 'http://localhost:5173/auth/facebook-callback'
-//   const scope = 'email,public_profile'
-
-//   // 🔹 state 防偽驗證
-//   const state = crypto.randomUUID()
-//   localStorage.setItem('fb_oauth_state', state)
-
-//   const fbAuthUrl =
-//     `https://www.facebook.com/v19.0/dialog/oauth?client_id=${clientId}` +
-//     `&redirect_uri=${encodeURIComponent(redirectUri)}` +
-//     `&state=${state}` +
-//     `&scope=${encodeURIComponent(scope)}`
-
-//   window.location.href = fbAuthUrl
-// }
 
 // 🔹 LINE 登入
 const loginWithLine = () => {
@@ -233,10 +211,6 @@ const loginWithLine = () => {
 
 .google-btn {
   background: #db4437;
-}
-
-.facebook-btn {
-  background: #4267b2;
 }
 
 .line-btn {

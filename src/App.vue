@@ -1,6 +1,6 @@
 <script setup>
 import { RouterView, useRoute } from 'vue-router'
-import { ref, watch } from 'vue'
+import { ref, watch, computed } from 'vue'
 import TopBar from './components/TopBar.vue'
 import ShopTopBar from './components/ShopTopBar.vue'
 import BackTotop from './components/BackTotop.vue'
@@ -9,22 +9,26 @@ import FooterBar from './components/FooterBar.vue'
 const route = useRoute()
 const isHome = ref(route.path === '/')
 
+// 當前是否在會員中心頁面
+const isMemberPage = computed(() => route.path.startsWith('/member'))
+
 watch(route, (newRoute) => {
-  isHome.value = newRoute.path === '/';
+  isHome.value = newRoute.path === '/'
 })
-
-
 </script>
 
 <template>
   <div class="page-wrapper">
-    <TopBar :isHome="isHome" />
-    <ShopTopBar/>
+    <!-- 🔥 只有不是會員中心頁面時才顯示 TopBar、ShopTopBar、Footer -->
+    <TopBar v-if="!isMemberPage" :isHome="isHome" />
+    <ShopTopBar v-if="!isMemberPage" />
+
     <main class="content">
       <RouterView />
     </main>
-    <BackTotop />
-    <FooterBar />
+
+    <BackTotop v-if="!isMemberPage" />
+    <FooterBar v-if="!isMemberPage" />
   </div>
 </template>
 
@@ -41,7 +45,7 @@ p, div, span, h1, h2, h3, h4, h5, h6 {
   user-select: text !important;
 }
 
-body{
+body {
   font-family: font1;
   background-color: #000000;
 }
