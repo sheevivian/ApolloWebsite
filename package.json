@@ -13,8 +13,17 @@
     "lint": "eslint . --fix"
   },
   "dependencies": {
+    "@fawmi/vue-google-maps": "^0.9.79",
+    "@fullcalendar/daygrid": "^6.1.19",
+    "@fullcalendar/interaction": "^6.1.19",
+    "@fullcalendar/timegrid": "^6.1.19",
+    "@fullcalendar/vue3": "^6.1.19",
+    "aos": "^2.3.4",
     "axios": "^1.13.1",
+    "dayjs": "^1.11.18",
+    "ecpay_aio_nodejs": "^1.2.2",
     "jquery": "^3.7.1",
+    "pinia": "^3.0.3",
     "sweetalert2": "^11.26.3",
     "vue": "^3.5.22",
     "vue-router": "^4.6.3"
