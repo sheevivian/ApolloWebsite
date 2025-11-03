@@ -59,11 +59,18 @@
     </div>
 
     <!-- ✅ 儲存成功提示 -->
-    <transition name="fade">
-      <div v-if="showToast" class="toast-success">
-        <i class="fi fi-rr-check me-2"></i> 資料已成功更新！
-      </div>
-    </transition>
+<!-- ✅ 儲存成功提示（改良版） -->
+<transition name="slide-up">
+  <div v-if="showToast" class="custom-toast">
+    <div class="toast-icon">
+      <i class="fi fi-rr-check"></i>
+    </div>
+    <div class="toast-text">
+      <strong>更新成功！</strong>
+      <p>您的資料已儲存，正在返回會員中心...</p>
+    </div>
+  </div>
+</transition>
   </div>
 </template>
 
@@ -156,10 +163,14 @@ const submitProfile = async () => {
       // ✅ 通知 TopBar 重新載入頭像
       window.dispatchEvent(new Event('user-updated'))
 
-      // ✅ 顯示成功提示
+      // ✅ 顯示成功提示 + 自動跳轉
       showToast.value = true
-      setTimeout(() => (showToast.value = false), 2500)
       hasUnsavedChanges.value = false
+
+      setTimeout(() => {
+        showToast.value = false
+        router.push('/member') // 自動回會員中心
+      }, 2500)
     } else {
       alert('更新失敗：' + (data.message || '伺服器未回應'))
     }
@@ -233,27 +244,64 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnl
   box-shadow: 0 0 10px rgba(115, 61, 177, 0.6);
 }
 
-/* ✅ 成功提示框 */
-.toast-success {
+/* ✅ 精緻提示框樣式 */
+/* ✅ 精緻頂部提示框樣式 */
+.custom-toast {
   position: fixed;
-  bottom: 30px;
-  right: 30px;
-  background: #28a745;
-  color: white;
-  padding: 12px 20px;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
-  font-weight: 600;
-  z-index: 2000;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255,255,255,0.15));
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  padding: 18px 28px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font-weight: 500;
+  z-index: 3000;
+  animation: pulse 1.5s ease-in-out infinite alternate;
 }
 
-/* ✅ 淡入淡出動畫 */
-.fade-enter-active, .fade-leave-active {
-  transition: opacity 0.4s;
+/* ✅ 上方滑入動畫 */
+.slide-up-enter-active, .slide-up-leave-active {
+  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.fade-enter-from, .fade-leave-to {
+.slide-up-enter-from, .slide-up-leave-to {
+  transform: translateY(-40px);
   opacity: 0;
+}
+
+/* ✅ 圖示部分 */
+.toast-icon {
+  background: linear-gradient(135deg, #28a745, #5cd878);
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 24px;
+  margin-right: 14px;
+  box-shadow: 0 0 10px rgba(92, 216, 120, 0.5);
+}
+
+/* ✅ 文字部分 */
+.toast-text strong {
+  font-size: 18px;
+  display: block;
+}
+.toast-text p {
+  margin: 0;
+  opacity: 0.9;
+  font-size: 14px;
+}
+
+/* ✅ 呼吸光暈動畫 */
+@keyframes pulse {
+  0% { box-shadow: 0 0 12px rgba(137, 66, 160, 0.5); }
+  100% { box-shadow: 0 0 20px rgba(162, 34, 226, 0.9); }
 }
 </style>
