@@ -143,7 +143,7 @@
     const categoryBtn = document.getElementById('categoryBtn');
     if (categoryBtn) categoryBtn.textContent = text;
   };
-  
+
   // -------------------- 初始化 dropdown --------------------
   onMounted(() => {
     document.querySelectorAll('.search-menu .dropdown-item').forEach(item => {
@@ -248,13 +248,12 @@
     width: 100%;
     height: 55px;
     padding: 15px 30px;
-    display: flex;
+    display: none;
     align-items: center;
     background: rgba(128, 0, 128, 0);
     color: white;
     z-index: 1000;
     transition: background-color 0.5s ease, color 0.5s ease, opacity 0.5s ease;
-    display: none;
   }
 
   .shopTopbar.fixed {

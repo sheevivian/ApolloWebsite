@@ -51,25 +51,24 @@ const router = createRouter({
       component: () => import("../views/AboutUs.vue"),
     },
     {
-
-      path: '/new',
-      name: 'new',
+      path: "/new",
+      name: "new",
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
-      component: () => import('../views/NewPage.vue'),
+      component: () => import("../views/NewPage.vue"),
     },
     {
-      path: '/new/:id',
-      name: 'newdetail',
+      path: "/new/:id",
+      name: "newdetail",
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
-      component: () => import('../views/NewDetail.vue'),
+      component: () => import("../views/NewDetail.vue"),
     },
     {
-      path: '/guide/about',
-      name: 'guideabout',
+      path: "/guide/about",
+      name: "guideabout",
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
@@ -123,45 +122,52 @@ const router = createRouter({
       // which is lazy-loaded when the route is visited.
       component: () => import("../views/guide/GuideView.vue"),
     },
-    {// 活動總覽
-      path: '/show/event',
-      name: 'event',
-      component: () => import('../views/show/EventView.vue'),
+    {
+      // 活動總覽
+      path: "/show/event",
+      name: "event",
+      component: () => import("../views/show/EventView.vue"),
     },
 
-    {// 活動篩選結果
-      path: '/show/event/event-filter',
-      name: 'event-filter',
-      component: () => import('../views/show/EventFilterView.vue'),
+    {
+      // 活動篩選結果
+      path: "/show/event/event-filter",
+      name: "event-filter",
+      component: () => import("../views/show/EventFilterView.vue"),
     },
-    {// 過往活動總覽
-      path: '/show/event/event-past',
-      name: 'event-past',
-      component: () => import('../views/show/PastEventsView.vue'),
+    {
+      // 過往活動總覽
+      path: "/show/event/event-past",
+      name: "event-past",
+      component: () => import("../views/show/PastEventsView.vue"),
     },
-    {// 活動詳情頁
-      path: '/show/event/:no',
-      name: 'event-detail',
-      component: () => import('../views/show/EventDetailView.vue'),
+    {
+      // 活動詳情頁
+      path: "/show/event/:no",
+      name: "event-detail",
+      component: () => import("../views/show/EventDetailView.vue"),
       props: true,
     },
-    {// 報名頁（純填資料）
-      path: '/show/event/registration/:no',
-      name: 'registration',
-      component: () => import('../views/show/RegistrationView.vue'),
+    {
+      // 報名頁（純填資料）
+      path: "/show/event/registration/:no",
+      name: "registration",
+      component: () => import("../views/show/RegistrationView.vue"),
       props: true,
     },
-    {// 報名成功頁
-      path: '/registration/:no/success',
-      name: 'registration-success',
-      component: () => import('../views/show/RegistrationSuccessView.vue'),
+    {
+      // 報名成功頁
+      path: "/registration/:no/success",
+      name: "registration-success",
+      component: () => import("../views/show/RegistrationSuccessView.vue"),
       props: true,
     },
 
-    {// 我的活動
-      path: '/me/events',
-      name: 'my-events',
-      component: () => import('../views/show/MyEventsView.vue'),
+    {
+      // 我的活動
+      path: "/me/events",
+      name: "my-events",
+      component: () => import("../views/show/MyEventsView.vue"),
     },
     {
       path: "/show",
@@ -173,8 +179,13 @@ const router = createRouter({
     },
     {
       path: "/show/exhibition",
-      name: "showexhibition",
-      component: () => import("../views/show/ExhibitionView.vue"), // 新增這頁
+      name: "show-exhibition",
+      component: () => import("../views/show/ExhibitionView.vue"),
+    },
+    {
+      path: "/ticket",
+      name: "ticket",
+      component: () => import("../views/show/ExhibitionTicket.vue"),
     },
     {
       path: "/star",
@@ -185,42 +196,42 @@ const router = createRouter({
       component: () => import("../views/star/StarView.vue"),
     },
     {
-      path: '/star/knowledge',
-      name: 'starknowledge',
+      path: "/star/knowledge",
+      name: "starknowledge",
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
-      component: () => import('../views/star/StarKnowledge.vue'),
+      component: () => import("../views/star/StarKnowledge.vue"),
     },
     {
-      path: '/star/knowledge/:id',
-      name: 'starknowledgeDetail',
+      path: "/star/knowledge/:id",
+      name: "starknowledgeDetail",
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
-      component: () => import('../views/star/StarKnowledgeDetail.vue'),
+      component: () => import("../views/star/StarKnowledgeDetail.vue"),
       props: true, // 讓 id 可以自動傳入 props
     },
     {
-      path: '/star/starmap',
-      name: 'starstarmap',
+      path: "/star/starmap",
+      name: "starstarmap",
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
-      component: () => import('../views/star/StarStarmap.vue'),
+      component: () => import("../views/star/StarStarmap.vue"),
     },
     {
-      path: '/star/starmap/:id',
-      name: 'StarDetail',
+      path: "/star/starmap/:id",
+      name: "StarDetail",
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
-      component: () => import('../views/star/StarStarmapDetail.vue'),
+      component: () => import("../views/star/StarStarmapDetail.vue"),
       props: true, // 讓 id 可以自動傳入 props
     },
     {
-      path: '/service',
-      name: 'service',
+      path: "/service",
+      name: "service",
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
@@ -238,64 +249,63 @@ const router = createRouter({
       component: () => import("../views/shop/PayDone.vue"),
     },
     {
-      path: '/service/faq',
-      name: 'servicefaq',
+      path: "/service/faq",
+      name: "servicefaq",
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
-      component: () => import('../views/service/ServiceFaq.vue'),
+      component: () => import("../views/service/ServiceFaq.vue"),
     },
     {
-      path: '/service/lostinfo',
-      name: 'servicelostinfo',
+      path: "/service/lostinfo",
+      name: "servicelostinfo",
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
-      component: () => import('../views/service/ServiceLostinfo.vue'),
+      component: () => import("../views/service/ServiceLostinfo.vue"),
     },
     {
-      path: '/star/forecast',
-      name: 'starforecast',
+      path: "/star/forecast",
+      name: "starforecast",
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
       component: () => import("../views/star/StarForecast.vue"),
     },
     {
-  path: '/member',
-  name: 'member',
-  component: () => import('../views/Member/MemberHome.vue'),
-},
-{
-  path: '/login',
-  name: 'login',
-  component: () => import('../views/Member/LoginView.vue')
-},
-{
-  path: '/register',
-  name: 'register',
-  component: () => import('../views/Member/RegisterView.vue')
-},
-{
-  path: '/member/profile',
-  component: () => import('@/views/Member/MemberProfile.vue')
-},
-{
-  path: '/auth/google-callback',
-  name: 'GoogleCallback',
-  component: () => import('@/views/Member/GoogleCallbackView.vue')
-},
-{
-  path: '/auth/line-callback',
-  name: 'LineCallback',
-  component: () => import('@/views/Member/LineCallbackView.vue')
-},
-{
-  path: '/auth/facebook-callback',
-  name: 'FacebookCallback',
-  component: () => import('@/views/Member/FacebookCallbackView.vue')
-}
-
+      path: "/member",
+      name: "member",
+      component: () => import("../views/Member/MemberHome.vue"),
+    },
+    {
+      path: "/login",
+      name: "login",
+      component: () => import("../views/Member/LoginView.vue"),
+    },
+    {
+      path: "/register",
+      name: "register",
+      component: () => import("../views/Member/RegisterView.vue"),
+    },
+    {
+      path: "/member/profile",
+      component: () => import("@/views/Member/MemberProfile.vue"),
+    },
+    {
+      path: "/auth/google-callback",
+      name: "GoogleCallback",
+      component: () => import("@/views/Member/GoogleCallbackView.vue"),
+    },
+    {
+      path: "/auth/line-callback",
+      name: "LineCallback",
+      component: () => import("@/views/Member/LineCallbackView.vue"),
+    },
+    {
+      path: "/auth/facebook-callback",
+      name: "FacebookCallback",
+      component: () => import("@/views/Member/FacebookCallbackView.vue"),
+    },
   ],
 });
 

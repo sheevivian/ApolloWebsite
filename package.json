@@ -24,6 +24,7 @@
     "dayjs": "^1.11.18",
     "dompurify": "^3.3.0",
     "jquery": "^3.7.1",
+    "slick-carousel": "^1.8.1",
     "sweetalert2": "^11.26.3",
     "vue": "^3.5.22",
     "vue-router": "^4.5.1"
