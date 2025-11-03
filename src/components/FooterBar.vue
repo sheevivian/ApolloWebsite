@@ -35,16 +35,21 @@
       </div>
     </div>
 
-    <div class="mt-3 text-center " style="font-size: 14px;">Copyright &copy; Apollo Astronomical Museum 2025</div>
+    <div class="mt-3 text-center" style="font-size: 14px;">
+      Copyright &copy; Apollo Astronomical Museum 2025
+    </div>
+    <div class="text-center my-2" style="font-size: 14px;">
+      本資料僅供學術研究與教育用途，非商業使用。
+    </div>
   </footer>
 </template>
 
 <style scoped>
 .footer {
-  height: 300px;
+  height: auto;
   background-color: #1d1d1d;
   color: white;
-  padding: 30px 20px;
+  padding: 30px 20px 5px 20px;
 }
 
 .footer-container {

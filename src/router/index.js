@@ -20,6 +20,11 @@ const router = createRouter({
       component: () => import("../views/shop/ShopView.vue"),
     },
     {
+      path: "/forum",
+      name: "forum",
+      component: () => import("../views/ForumView.vue"),
+    },
+    {
       path: "/shop/search", // 動態路由參數
       name: "shop-search",
       component: () => import("../views/shop/ShopSearch.vue"),

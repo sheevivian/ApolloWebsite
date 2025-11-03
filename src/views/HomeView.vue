@@ -198,7 +198,6 @@ onBeforeUnmount(() => {
 
     <div class="carousel-wrapper">
       <button class="carousel-btn left" @click="scrollLeft">‹</button>
-
       <div class="m-permanentList-carousel" ref="carousel">
         <div class="m-permanentList__item" v-for="item in loopEvents" :key="item.loopKey" @click="onCardClick(item)">
           <div class="m-permanentList__img">
