@@ -73,6 +73,7 @@ export default {
     BreadCrumb
   },
   mounted() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     AOS.init({
       duration: 1000, // 動畫持續時間 (毫秒)
       once: false,

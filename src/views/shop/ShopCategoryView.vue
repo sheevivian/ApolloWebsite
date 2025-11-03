@@ -1,35 +1,54 @@
-<script setup> /* global bootstrap */
-import { ref, onMounted, computed, watch } from 'vue';
-import { useRoute } from "vue-router";
-import ShopCategory from '@/components/ShopCategory.vue';
-import ShopBreadCrumb from '@/components/ShopBreadCrumb.vue';
-import ShopPaginationPart from "@/components/ShopPaginationPart.vue";
+<script setup>
+  /* global bootstrap */
+  import { ref, onMounted, computed, watch } from 'vue';
+  import { useRoute } from "vue-router";
+  import ShopCategory from '@/components/ShopCategory.vue';
+  import ShopBreadCrumb from '@/components/ShopBreadCrumb.vue';
+  import ShopPaginationPart from "@/components/ShopPaginationPart.vue";
 
-const baseAddress = 'https://localhost:7231';
-const route = useRoute();
-const category = computed(() => route.params.category);
-const currentPage = ref(1); const pageSize = ref(10);
-const categoryProducts = ref({ page: 1, pageSize: 10, total: 0, totalPages: 0, items: [] });
-const quantity = ref(1); // 數量
+  const baseAddress = 'https://localhost:7231';
+  const route = useRoute();
+  const category = computed(() => route.params.category);
+  const currentPage = ref(1);
+  const pageSize = ref(10);
+  const categoryProducts = ref({ page: 1, pageSize: 10, total: 0, totalPages: 0, items: [] });
+  const quantity = ref(1); // 數量
 
-async function fetchCategoryProducts(page) {
-  try{
-    const categoryNo = route.params.category;
-    const res = await fetch(`${baseAddress}/api/Products/ProductCategory/${categoryNo}?page=${page}&pageSize=${pageSize.value}`);
-    if (!res.ok) {
-      alert("API取得失敗");
-      categoryProducts.value.items = [];
-      return;
+  // 控制 checkbox 狀態
+  const showSortOption = ref(false)
+  const sortOption = ref('newest');
+
+  // 排序選項
+  const sortOptions = [
+    { value: 'newest', label: '新品上市' },
+    { value: 'priceDesc', label: '價格高到低' },
+    { value: 'priceAsc', label: '價格低到高' },
+    { value: 'onSale', label: '活動商品優先' },
+  ];
+
+  async function fetchCategoryProducts(page) {
+    try{
+      const categoryNo = route.params.category;
+
+      // ✅ 判斷是否要用 sortOption，否則用 newest
+      const sort = showSortOption.value ? sortOption.value : 'newest'
+
+      const res = await fetch(`${baseAddress}/api/Products/ProductsByCategorySort/${categoryNo}?page=${page}&pageSize=${pageSize.value}&sort=${sort}`);
+      if (!res.ok) {
+        alert("API取得失敗");
+        categoryProducts.value.items = [];
+        return;
+      }
+      const data = await res.json();
+      categoryProducts.value = data;
+      currentPage.value = data.page;
+        console.log(data);
+    } catch (error){
+      console.log(error)
     }
-    const data = await res.json();
-    categoryProducts.value = data;
-    currentPage.value = data.page;
-  } catch (error){
-    console.log(error)
   }
-}
 
-  //分頁切換
+  // 分頁切換
   function changePage(page)
    {
     if (page < 1 || page > categoryProducts.value.totalPages)
@@ -43,6 +62,13 @@ async function fetchCategoryProducts(page) {
     currentPage.value = 1; // 換筆數時回到第一頁
     fetchCategoryProducts(currentPage.value);
   }
+  // 切換排序選項
+  function changeSort(value) {
+    sortOption.value = value;
+    currentPage.value = 1; // 切換排序回第一頁
+    fetchCategoryProducts(currentPage.value);
+  }
+
 
   const productDetail = ref(null); // 存 API 回來的商品詳細資料
   // 點擊加入購物車按鈕 c
@@ -65,28 +91,63 @@ async function fetchCategoryProducts(page) {
     const modal = new bootstrap.Modal(modalEl); modal.show();
   };
 
-const closeModal = () => {
-  const modalEl = document.getElementById('cartModal');
-  const modalInstance = bootstrap.Modal.getInstance(modalEl);
+  const addToCart = async () => {
+    if (!productDetail.value) return; // 沒有商品資料就不執行
 
-  if (modalInstance) {
-    modalInstance.hide();
+    // 確保數量合法
+    const qty = Math.min(Math.max(quantity.value, 1), productDetail.value.stock);
 
-    modalEl.addEventListener('hidden.bs.modal', () => {
-      // 清掉殘留 backdrop
-      document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+    // 模擬會員ID，真實可從登入取得
+    const userNo = "11";
 
-      // 恢復捲軸
-      document.body.classList.remove('modal-open');
-      document.body.style.overflow = '';
-      document.body.style.paddingRight = ''; // ← 這行很重要！
-    }, { once: true });
-  }
-};
+    const payload = {
+      userNo,
+      cartCategory: "商品",
+      productNo: productDetail.value.productNo,
+      quantity: qty,
+    };
 
-  function addToCart() {
-    closeModal(); // 關閉並清除遮罩
-  }
+    try {
+      const res = await fetch(`${baseAddress}/api/Cart/AddToCart`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      console.log(payload)
+
+      if (res.ok) {
+        alert(`已加入購物車 ${qty} 件！`);
+      } else {
+        const errorText = await res.text();
+        console.error("加入購物車失敗:", errorText);
+        alert("加入購物車失敗，請稍後再試。");
+      }
+    } catch (err) {
+      console.error("伺服器錯誤:", err);
+      alert("伺服器錯誤，請稍後再試。");
+    }
+
+     closeModal(); // 關閉並清除遮罩
+  };
+
+  const closeModal = () => {
+    const modalEl = document.getElementById('cartModal');
+    const modalInstance = bootstrap.Modal.getInstance(modalEl);
+
+    if (modalInstance) {
+      modalInstance.hide();
+
+      modalEl.addEventListener('hidden.bs.modal', () => {
+        // 清掉殘留 backdrop
+        document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+
+        // 恢復捲軸
+        document.body.classList.remove('modal-open');
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = ''; // ← 這行很重要！
+      }, { once: true });
+    }
+  };
 
   function viewMore() {
     closeModal(); // 關閉並清除遮罩
@@ -114,27 +175,62 @@ const closeModal = () => {
   });
 
   // 監聽分類變化（例如從 /shop/PROKIT → /shop/PROFOOD）
-  watch( () => category.value,
-  // 當 route.params.category 改變時
-  (newCategory, oldCategory) => {
-    if (newCategory !== oldCategory) {
-      currentPage.value = 1;
-      // 切換分類時回到第一頁
-      pageSize.value = 10; fetchCategoryProducts(currentPage.value);
-    } } );
+  watch(() => category.value,
+    (newCategory, oldCategory) => {
+      if (newCategory !== oldCategory) {
+        currentPage.value = 1;
+        pageSize.value = 10;
+
+        // ✅ 切換分類時，回復預設排序狀態
+        showSortOption.value = false;
+        sortOption.value = 'newest';
+
+        fetchCategoryProducts(currentPage.value);
+      }
+    }
+  );
+
+  watch(showSortOption, async (newVal) => {
+    currentPage.value = 1;
+
+    if (newVal) {
+      // ✅ 1️⃣ 先立刻把 sortOption 改成 "newest"（讓畫面立即切換）
+      sortOption.value = 'newest';
+
+      // ✅ 2️⃣ 接著再重新抓資料
+      await fetchCategoryProducts(currentPage.value);
+    } else {
+      // ✅ 關閉時也用 newest 排序
+      sortOption.value = 'newest';
+      await fetchCategoryProducts(currentPage.value);
+    }
+  });
 
 </script>
 
 <template>
   <ShopCategory/>
-  <div class="bg-white" style="margin-top: 45px; padding-top: 55px; padding-bottom: 30px;">
+  <div class="bg-white" style="margin-top: 45px; padding-top: 55px; padding-bottom: 100px;">
     <div class="container">
       <div class="d-flex flex-row">
         <ShopBreadCrumb/>
         <!-- 開啟排序器 -->
-        <div class="d-flex justify-content-end align-items-center mb-3 ms-auto me-3">
+        <!-- 排序器 -->
+        <div
+          v-show="showSortOption"
+          class="sortOption d-flex gap-1 align-items-center flex-wrap ms-auto mb-3 me-3">
+          <div
+            v-for="option in sortOptions"
+            :key="option.value"
+            @click="changeSort(option.value)"
+            :class="['btn','rounded-pill', sortOption === option.value ? 'selectedOp' : 'unSelectedOp']"
+          >
+            {{ option.label }}
+          </div>
+        </div>
+        <div class="d-flex justify-content-end align-items-center mb-3 me-3">
           <label class="switch">
-            <input type="checkbox">
+            <input type="checkbox" v-model="showSortOption">
             <span class="slider"></span>
           </label>
         </div>
@@ -150,10 +246,7 @@ const closeModal = () => {
           </select>
         </div>
       </div>
-      <!-- 排序器 -->
-      <div class="p-4 mb-4 rounded-4" style="border: 2px solid #AE97C7;">
 
-      </div>
       <!-- 商品列表 -->
       <div class="row row-cols-3 row-cols-md-5 g-4">
         <RouterLink
@@ -164,7 +257,15 @@ const closeModal = () => {
           <div class="card h-100">
             <template v-if="product.salePrice">
               <div class="rounded-start" style="z-index: 10; position:absolute; top: 18px; right: 0px; padding-left: 8px; padding-right: 5px; background-color: #FF5449; box-shadow: -3px 3px 3px rgba(148, 143, 148, 0.5); font-weight: bold; ">
-                <span style="font-size: 20px; color: #FFFFFF;">{{ Math.round(product.salePrice / product.originalPrice * 100) }}</span>
+                <span style="font-size: 20px; color: #FFFFFF;">
+                  {{
+                    (() => {
+                      const discount = Math.round(product.salePrice / product.originalPrice * 100);
+                      if (discount === 100) return ""; // 原價，不顯示折數
+                      return discount % 10 === 0 ? discount / 10 : discount;
+                    })()
+                  }}
+                </span>
                 <span style="color: #FFDAD6;">折</span>
               </div>
             </template>
@@ -236,7 +337,7 @@ const closeModal = () => {
           <div class="d-flex flex-row gap-4">
             <!-- 圖片輪播 -->
             <div class="col">
-              <div id="carouselExampleIndicators" class="m-product-img carousel slide">
+              <div id="carouselExampleIndicators" class="m-product-img-box carousel slide">
                   <!-- 下方指引 -->
                   <div class="carousel-indicators">
                     <button
@@ -256,7 +357,9 @@ const closeModal = () => {
                       :key="img"
                       :class="['carousel-item', { active: index === 0 }]"
                     >
-                      <img :src="img" class="d-block w-100" :alt="`商品圖 ${index + 1}`" />
+                      <div class="m-product-img">
+                        <img :src="img" class="d-block w-100" :alt="`商品圖 ${index + 1}`" />
+                      </div>
                     </div>
                   </div>
                   <!-- 左右箭頭 -->
@@ -448,16 +551,22 @@ const closeModal = () => {
     content: "排序";
   }
 
+  .m-product-img-box{
+      width: 360px;
+      height: 360px;
+  }
+
   .m-product-img {
-    border: 1px solid #958E98;
+      width: 360px;
+      height: 360px;
+      border: 1px solid var(--NeutralVariantColor);
+      overflow: hidden;
   }
 
   .m-product-img img {
-    width: 100%;
-    height: auto;
-    object-fit: cover;
-    display: block;
-    max-width: 100%;
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* 保持比例完整 */
   }
 
   .m-salePrice {
@@ -565,5 +674,37 @@ const closeModal = () => {
       background-color: #AE97C7 !important;
       color: #FFFFFF !important;
   }
+
+  .selectedOp,
+  .selectedOp:focus,
+  .selectedOp:active {
+    background-color: #AE97C7;
+    color: #FFFFFF;
+  }
+
+  .unSelectedOp,
+  .unSelectedOp:focus,
+  .unSelectedOp:active {
+    border: 2px solid #AE97C7;
+    color: #AE97C7;
+  }
+
+  .sortOption {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+[v-cloak] .sortOption {
+  display: none;
+}
+
+.sortOption[style*="display: none"] {
+  opacity: 0;
+  transform: translateX(20px);
+}
+
+.sortOption[style*="display: block"] {
+  opacity: 1;
+  transform: translateX(0);
+}
 
 </style>

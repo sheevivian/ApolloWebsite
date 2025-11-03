@@ -19,21 +19,22 @@
     const qty = Math.min(Math.max(quantity.value, 1), product.value.stock);
 
     // 模擬會員ID，真實可從登入取得
-    const memberId = 1;
+    const userNo = "11";
 
     const payload = {
-      memberId,
-      category: "商品",
+      userNo,
+      cartCategory: "商品",
       productNo: product.value.productNo,
-      quantity: qty
+      quantity: qty,
     };
 
     try {
-      const res = await fetch(`${baseAddress}/api/Carts/AddToCart`, {
+      const res = await fetch(`${baseAddress}/api/Cart/AddToCart`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
+      console.log(payload)
 
       if (res.ok) {
         alert(`已加入購物車 ${qty} 件！`);
@@ -97,7 +98,7 @@
             <!-- 商品圖片 -->
             <div class="col-6">
                 <!-- 圖片輪播 -->
-                <div id="carouselExampleIndicators" class="product-img carousel slide">
+                <div id="carouselExampleIndicators" class="product-img-box carousel slide">
                     <!-- 下方指引 -->
                     <div class="carousel-indicators">
                       <button
@@ -109,12 +110,6 @@
                         :class="{ active: index === 0 }"
                         :aria-label="`Slide ${index + 1}`"
                       ></button>
-                        <!-- <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="0"
-                            class="active" aria-current="true" aria-label="Slide 1"></button>
-                        <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="1"
-                            aria-label="Slide 2"></button>
-                        <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="2"
-                            aria-label="Slide 3"></button> -->
                     </div>
                     <!-- 圖片檔案 -->
                     <div class="carousel-inner">
@@ -123,7 +118,9 @@
                         :key="img"
                         :class="['carousel-item', { active: index === 0 }]"
                       >
+                      <div class="product-img">
                         <img :src="img" class="d-block w-100" :alt="`商品圖 ${index + 1}`" />
+                      </div>
                       </div>
                     </div>
                     <!-- <div class="carousel-inner">
@@ -167,7 +164,14 @@
                           </span>
                           <li class="fs-5" style="list-style: none;">
                             <span class="salePrice">
-                              {{Math.round((product.salePrice / product.originalPrice) * 100)}}</span>折
+                              {{
+                                (() => {
+                                  const discount = Math.round(product.salePrice / product.originalPrice * 100);
+                                  if (discount === 100) return ""; // 原價，不顯示折數
+                                  return discount % 10 === 0 ? discount / 10 : discount;
+                                })()
+                              }}
+                            </span>折
                             <span class="salePrice">{{ product.salePrice }}</span>元
                           </li>
                         </div>
@@ -180,13 +184,6 @@
                         </li>
                       </div>
                     </template>
-                    <!-- <div class="d-flex align-items-end mt-3">
-                        <li class="text-decoration-line-through" style="list-style: none;">定價：500元</li>
-                        <li class="ms-3" style="list-style: none;">促銷價：
-                            <span class="salePrice">9</span>折
-                            <span class="salePrice">450</span>元
-                        </li>
-                    </div> -->
 
                     <!-- 數量 -->
                     <div class="d-flex align-items-center mt-3">
@@ -230,7 +227,7 @@
 
                     <!-- 購物車鈕 -->
                     <div class="mt-5 row justify-content-between gap-2" style="padding-left: 12px; padding-right: 12px;">
-                        <RouterLink to="/shop/cart" class="fs-5 btn btnBuy col">
+                        <RouterLink to="/shop/cart" class="fs-5 btn btnBuy col" @click="addToCart">
                           直接購買
                         </RouterLink>
                         <div class="fs-5 btn btnCart col" @click="addToCart">加入購物車</div>
@@ -379,10 +376,22 @@
       justify-content: space-between;
   }
 
+  .product-img-box{
+      width: 600px;
+      height: 600px;
+  }
+
   .product-img {
       width: 600px;
       height: 600px;
       border: 1px solid var(--NeutralVariantColor);
+      overflow: hidden;
+  }
+
+  .product-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* 保持比例完整 */
   }
 
   .salePrice {

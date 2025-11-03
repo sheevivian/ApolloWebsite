@@ -9,18 +9,18 @@
     <div class="container text-white mt-2 mb-5">
       <BreadCrumb />
       <!-- 搜尋地點 -->
-          <div class="search-box mb-0">
-            <input
-              id="cityInput"
-              type="text"
-              placeholder=""
-              v-model="query"
-              @keyup.enter.prevent="searchLocation"
-              required
-            />
-            <label for="cityInput">城市</label>
-            <button class="btnSearch" @click="searchLocation">搜尋</button>
-          </div>
+      <div class="search-box mb-0">
+        <input
+          id="cityInput"
+          type="text"
+          placeholder=""
+          v-model="query"
+          @keyup.enter.prevent="searchLocation"
+          required
+        />
+        <label for="cityInput">城市</label>
+        <button class="btnSearch" @click="searchLocation">搜尋</button>
+      </div>
       <div class="row align-items-end">
         <!-- 左側文字區（由左滑入） -->
         <div class="col-lg-4 col-md-12 mb-4 position-relative" data-aos="fade-right" data-aos-delay="500">
@@ -136,6 +136,7 @@ const currentDate = computed(() => dayjs().format('YYYY年MM月DD日'))
 // 初始取得使用者位置
 // ---------------------
 onMounted(() => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   AOS.init({
     duration: 1000,
     once: true,

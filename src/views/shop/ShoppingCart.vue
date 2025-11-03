@@ -176,12 +176,15 @@ import Swal from 'sweetalert2';
 import { useCheckoutStore } from '@/store';
 import { useRouter } from 'vue-router';
 
+const baseAddress = "https://localhost:7231";
+
 // ===== 步驟星星 =====
 const steps = ['選擇商品', '準備結帳', '購買完成'];
 const currentStep = 0;
 
 // ===== 購物車資料 =====
 const carts = ref([]);
+const userNo = 11;
 
 // ===== 優惠券相關 =====
 const promotions = ref([]);
@@ -195,7 +198,7 @@ const router = useRouter();
 // ===== 取得購物車與優惠券 =====
 onMounted(async () => {
   try {
-    const res = await axios.get("https://localhost:7231/api/Cart/user/11/withCategories");
+    const res = await axios.get(`${ baseAddress }/api/Cart/user/${ userNo }/withCategories`);
     carts.value = res.data.map(c => ({
       ...c,
       shipping: "pickup",
