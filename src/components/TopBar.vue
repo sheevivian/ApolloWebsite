@@ -64,7 +64,7 @@
           alt="會員頭貼"
           class="member-avatar"
         />
-        <i v-else class="fi fi-tr-circle-user fs-3"></i>
+        <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center;"></i>
       </RouterLink>
 
       <div class="member-menu">
@@ -82,7 +82,7 @@
     <!-- 未登入：顯示登入圖示 + 提示 -->
     <li v-else class="member-item-guest" @click="goToLogin">
       <div class="guest-icon">
-        <i class="fi fi-tr-circle-user fs-3"></i>
+        <i class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center;"></i>
       </div>
       <div class="login-tooltip">請先登入會員</div>
     </li>
@@ -329,18 +329,17 @@ export default {
 
 /* ================= 會員頭貼樣式 ================= */
 .member-avatar {
-  width: 42px;
-  height: 42px;
+  width: 35px;
+  height: 35px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid white;
   transition: all 0.3s ease;
   cursor: pointer;
 }
 
 .member-avatar:hover {
   transform: scale(1.1);
-  border-color: #ffa500;
+  border: 1px solid #ffa500;
   box-shadow: 0 0 10px rgba(255, 165, 0, 0.5);
 }
 
