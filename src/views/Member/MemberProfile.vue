@@ -30,10 +30,27 @@
             </select>
           </div>
 
+          <!-- 頭像選擇 -->
+          <div class="mb-4 text-center">
+            <label class="form-label d-block mb-2">
+              <i class="fi fi-rr-portrait me-2"></i>選擇您的頭像
+            </label>
+            <div class="avatar-options d-flex justify-content-center flex-wrap gap-3">
+              <img
+                v-for="n in 5"
+                :key="n"
+                :src="`/images/avatars/avatar${n}.png`"
+                :class="{ active: selectedAvatar === n }"
+                @click="selectedAvatar = n"
+                class="avatar-option"
+              />
+            </div>
+          </div>
+
+          <!-- 按鈕 -->
           <button type="submit" class="btn btn-primary w-100 mb-2" :disabled="loading">
             {{ loading ? '儲存中...' : '儲存變更' }}
           </button>
-
           <button type="button" class="btn btn-outline-secondary w-100" @click="confirmBack">
             返回會員中心
           </button>
@@ -54,13 +71,14 @@
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 
+const router = useRouter()
 const name = ref('')
 const phone = ref('')
 const address = ref('')
+const selectedAvatar = ref(1)
 const loading = ref(false)
 const hasUnsavedChanges = ref(false)
 const showToast = ref(false)
-const router = useRouter()
 
 const cities = [
   '台北市','新北市','桃園市','台中市','台南市','高雄市','基隆市','新竹市','嘉義市',
@@ -68,7 +86,7 @@ const cities = [
   '澎湖縣','金門縣','連江縣'
 ]
 
-// ✅ 頁面載入時自動抓取 localStorage 中的使用者資料
+// ✅ 頁面載入時抓會員資料
 onMounted(() => {
   const userData = localStorage.getItem('user')
   if (!userData) {
@@ -76,19 +94,19 @@ onMounted(() => {
     router.push('/login')
     return
   }
-
   const user = JSON.parse(userData)
   name.value = user.Name || ''
   phone.value = user.Phone || ''
   address.value = user.Address || ''
+  selectedAvatar.value = user.AvatarOption || 1
 })
 
-// 🔹 監聽欄位變更
-watch([name, phone, address], () => {
+// 🔹 欄位變更檢測
+watch([name, phone, address, selectedAvatar], () => {
   hasUnsavedChanges.value = true
 })
 
-// ✅ 儲存修改
+// ✅ 儲存修改（包含頭像）
 const submitProfile = async () => {
   if (!name.value || !phone.value) {
     alert('請填寫姓名和手機號碼')
@@ -96,15 +114,16 @@ const submitProfile = async () => {
   }
 
   const token = localStorage.getItem('token')
-  if (!token) {
-    alert('登入已過期，請重新登入')
+  const user = JSON.parse(localStorage.getItem('user') || '{}')
+  if (!token || !user.No) {
+    alert('登入資訊異常，請重新登入')
     router.push('/login')
     return
   }
 
   loading.value = true
-
   try {
+    // ✅ 更新基本資料
     const res = await fetch('https://localhost:7231/api/Auth/CompleteProfile', {
       method: 'POST',
       headers: {
@@ -120,17 +139,26 @@ const submitProfile = async () => {
 
     const data = await res.json()
     if (res.ok && data.success) {
-      // ✅ 成功提示
-      showToast.value = true
-      setTimeout(() => showToast.value = false, 2500)
+      // ✅ 更新頭像
+      await fetch(`https://localhost:7231/api/Auth/UpdateAvatar/${user.No}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(selectedAvatar.value)
+      })
 
       // ✅ 更新 localStorage
-      const user = JSON.parse(localStorage.getItem('user') || '{}')
       user.Name = name.value
       user.Phone = phone.value
       user.Address = address.value
+      user.AvatarOption = selectedAvatar.value
       localStorage.setItem('user', JSON.stringify(user))
 
+      // ✅ 通知 TopBar 重新載入頭像
+      window.dispatchEvent(new Event('user-updated'))
+
+      // ✅ 顯示成功提示
+      showToast.value = true
+      setTimeout(() => (showToast.value = false), 2500)
       hasUnsavedChanges.value = false
     } else {
       alert('更新失敗：' + (data.message || '伺服器未回應'))
@@ -145,25 +173,19 @@ const submitProfile = async () => {
 
 // ✅ 點擊返回時確認
 const confirmBack = () => {
-  if (hasUnsavedChanges.value) {
-    if (!confirm('您尚未儲存變更，確定要離開嗎？')) return
-  }
+  if (hasUnsavedChanges.value && !confirm('您尚未儲存變更，確定要離開嗎？')) return
   router.push('/member')
 }
 
-// ✅ 若直接關頁/刷新，也提示
-onMounted(() => {
-  window.addEventListener('beforeunload', handleBeforeUnload)
-})
-onBeforeUnmount(() => {
-  window.removeEventListener('beforeunload', handleBeforeUnload)
-})
+// ✅ 離開頁面警告
 function handleBeforeUnload(e) {
   if (hasUnsavedChanges.value) {
     e.preventDefault()
     e.returnValue = ''
   }
 }
+onMounted(() => window.addEventListener('beforeunload', handleBeforeUnload))
+onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnload))
 </script>
 
 <style scoped>
@@ -192,6 +214,23 @@ function handleBeforeUnload(e) {
 }
 .btn-primary:hover {
   background: #5c2f8f;
+}
+
+.avatar-option {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.avatar-option:hover {
+  transform: scale(1.1);
+}
+.avatar-option.active {
+  border: 3px solid #733DB1;
+  box-shadow: 0 0 10px rgba(115, 61, 177, 0.6);
 }
 
 /* ✅ 成功提示框 */
