@@ -90,11 +90,10 @@ const logout = () => {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     alert('已登出')
-    router.push('/login')
+    router.push('/')  // ✅ 改成首頁
     closeMenu()
   }
 }
-
 // 🔹 自動關閉 sidebar 當路由切換
 watch(() => route.fullPath, () => {
   if (menuOpen.value) closeMenu()
