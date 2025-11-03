@@ -65,26 +65,6 @@
               <NasaApod />
             </div>
           </div>
-
-          <!-- 快速功能卡 -->
-          <div class="col-md-6">
-            <div class="info-card p-4 rounded shadow-sm">
-              <h5 class="mb-3">
-                <i class="fi fi-rr-apps me-2"></i>快速功能
-              </h5>
-              <div class="d-grid gap-2">
-                <RouterLink to="/member/orders" class="btn btn-outline-secondary text-start">
-                  <i class="fi fi-rr-document me-2"></i>查看訂單
-                </RouterLink>
-                <RouterLink to="/member/profile" class="btn btn-outline-secondary text-start">
-                  <i class="fi fi-rr-user me-2"></i>編輯個人資料
-                </RouterLink>
-                <RouterLink to="/member/settings" class="btn btn-outline-secondary text-start">
-                  <i class="fi fi-rr-settings me-2"></i>帳號設定
-                </RouterLink>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>

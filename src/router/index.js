@@ -281,9 +281,9 @@ const router = createRouter({
   component: () => import('@/views/Member/MemberProfile.vue')
 },
 {
-  path: '/auth/callback',
-  name: 'AuthCallback',
-  component: () => import('@/views/Member/AuthCallbackView.vue')
+  path: '/auth/google-callback',
+  name: 'GoogleCallback',
+  component: () => import('@/views/Member/GoogleCallbackView.vue')
 },
 {
   path: '/auth/line-callback',

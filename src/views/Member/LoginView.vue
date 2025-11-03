@@ -69,9 +69,21 @@ const login = async () => {
     })
 
     const data = await res.json()
-    if (res.ok && data.success) {
+   if (res.ok && data.success) {
+  // ✅ 統一 key 名稱（無論大小寫）
+  const u = data.user
+  const normalizedUser = {
+    No: u.No || u.no,
+    Account: u.Account || u.account,
+    Email: u.Email || u.email,
+    Name: u.Name || u.name,
+    Phone: u.Phone || u.phone,
+    Provider: u.Provider || u.provider,
+    Address: u.Address || u.address
+  }
+
   localStorage.setItem('token', data.token)
-  localStorage.setItem('user', JSON.stringify(data.user))
+  localStorage.setItem('user', JSON.stringify(normalizedUser))
   alert('登入成功！')
   router.push('/member') // 👈 不論是否需要補資料，都直接進會員中心
 
@@ -86,17 +98,21 @@ const login = async () => {
   }
 }
 
-// 🔹 Google 登入
+// 🔹 Google 登入（新版 Authorization Code Flow）
 const loginWithGoogle = () => {
   const clientId = '537815570379-53462outm1tgh6hqprbsq9ppceqntgq9.apps.googleusercontent.com'
-  const redirectUri = 'http://localhost:5173/auth/callback'
+  const redirectUri = 'http://localhost:5173/auth/google-callback'
   const scope = 'openid email profile'
-  const responseType = 'token'
+  const responseType = 'code'
+  const accessType = 'offline'
+
   const googleAuthUrl =
     `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}` +
-    `&redirect_uri=${redirectUri}` +
+    `&redirect_uri=${encodeURIComponent(redirectUri)}` +
     `&response_type=${responseType}` +
-    `&scope=${scope}`
+    `&scope=${encodeURIComponent(scope)}` +
+    `&access_type=${accessType}`
+
   window.location.href = googleAuthUrl
 }
 
