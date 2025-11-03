@@ -1,36 +1,36 @@
 <script setup>
-import { onMounted, onBeforeUnmount } from "vue";
-import $ from "jquery";
-import "slick-carousel";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
+  import { onMounted, onBeforeUnmount } from "vue";
+  import $ from "jquery";
+  import "slick-carousel";
+  import "slick-carousel/slick/slick.css";
+  import "slick-carousel/slick/slick-theme.css";
 
-onMounted(() => {
-  $(".ticket-carousel").slick({
-    centerMode: true,
-    centerPadding: "60px",
-    slidesToShow: 3,
-    arrows: true,
-    dots: true,
-    focusOnSelect: true,
-    responsive: [
-      {
-        breakpoint: 768,
-        settings: {
-          slidesToShow: 1
+  onMounted(() => {
+    $(".ticket-carousel").slick({
+      centerMode: true,
+      centerPadding: "60px",
+      slidesToShow: 3,
+      arrows: true,
+      dots: true,
+      focusOnSelect: true,
+      responsive: [
+        {
+          breakpoint: 768,
+          settings: {
+            slidesToShow: 1
+          }
         }
-      }
-    ]
+      ]
+    });
   });
-});
 
-onBeforeUnmount(() => {
-  $(".ticket-carousel").slick("unslick");
-});
+  onBeforeUnmount(() => {
+    $(".ticket-carousel").slick("unslick");
+  });
 </script>
 
 <template>
-  <div class="ticket-page bg-white">
+  <div class="ticket-page bg-white" style="margin-top: -45px; padding-bottom: 30px;">
     <p class="desc">
       請選擇欲訂購票券 詳細展覽介紹請前往
       <a href="#">此連結</a>。

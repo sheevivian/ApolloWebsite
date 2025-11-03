@@ -44,35 +44,122 @@
 
     </nav>
 
-    <div class="member me-5 d-flex flex-row gap-3">
-      <div class="d-flex flex-row gap-3">
+
+    <div class="d-flex flex-row justify-content-center align-items-center me-3 gap-2" style="list-style: none;">
+      <li>
         <RouterLink to="/"  class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
           data-bs-title="官方網站" data-bs-trigger="hover">
           <i class="fi fi-tr-globe" style="width: 30px;height: 30px; display:flex; align-items: center;"></i>
         </RouterLink>
+      </li>
+      <li>
         <RouterLink to="/shop/cart" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
           data-bs-title="購物車" data-bs-trigger="hover">
-          <i class="fi fi-ts-shopping-cart" style="width: 30px;height: 30px; display:flex; align-items: center;"></i>
+          <i class="fi fi-ts-shopping-cart" style="width: 30px; height: 30px; display:flex; align-items: center;"></i>
         </RouterLink>
-      </div>
-      <RouterLink to="/member" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
-        data-bs-title="會員中心" data-bs-trigger="hover">
-        <i class="fi fi-tr-circle-user" style="width: 30px;height: 30px; display:flex; align-items: center;"></i>
-      </RouterLink>
+      </li>
     </div>
+    <div class="member me-5">
+      <ul>
+        <!-- 已登入：顯示頭貼 + 下拉選單 -->
+        <li class="member-item" v-if="isLoggedIn">
+          <RouterLink to="/member" class="member-link text-white text-decoration-none">
+            <img
+              v-if="userAvatar"
+              :src="userAvatar"
+              alt="會員頭貼"
+              class="member-avatar"
+            />
+            <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center;"></i>
+          </RouterLink>
 
+          <div class="member-menu">
+            <ul class="member-dropdown">
+              <li><RouterLink to="/member/user">個人資料</RouterLink></li>
+              <li><RouterLink to="/member/vip">會員等級</RouterLink></li>
+              <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
+              <li><RouterLink to="/member/like">收藏</RouterLink></li>
+              <li><RouterLink to="/member/setup">設定</RouterLink></li>
+              <li><a href="#" @click.prevent="logout">登出</a></li>
+            </ul>
+          </div>
+        </li>
+
+        <!-- 未登入：顯示登入圖示 + 提示 -->
+        <li v-else class="member-item-guest" @click="goToLogin">
+          <div class="guest-icon">
+            <i class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center;"></i>
+          </div>
+          <div class="login-tooltip">請先登入會員</div>
+        </li>
+      </ul>
+    </div>
   </header>
 </template>
 
 <script setup>
   /* global bootstrap, $ */
-  import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
+  import { ref, watch, watchEffect, onMounted, onBeforeUnmount } from 'vue';
   import { useRoute, useRouter, RouterLink } from 'vue-router';
 
-  // ================= 響應式漢堡選單 =================
   const route = useRoute();
   const router = useRouter();
 
+
+    // ==================== 會員相關 ====================
+    const isLoggedIn = ref(!!localStorage.getItem('token'))
+    const userAvatar = ref(null)
+
+    // 載入會員頭貼
+    const loadUserAvatar = () => {
+      const userData = localStorage.getItem('user')
+      if (userData) {
+        try {
+          const user = JSON.parse(userData)
+            if (user.AvatarOption) {
+              userAvatar.value = `/img/avatars/avatar${user.AvatarOption}.png`
+            } else {
+              userAvatar.value = `/img/avatars/avatar1.png` // 預設頭像
+            }
+        } catch (e) {
+          console.error('解析會員資料失敗', e)
+        }
+      }
+    }
+
+    // 當使用者登入或登出時更新狀態
+    watchEffect(() => {
+      isLoggedIn.value = !!localStorage.getItem('token')
+      if (isLoggedIn.value) {
+        loadUserAvatar()
+      } else {
+        userAvatar.value = null
+      }
+    })
+
+    // 監聽會員資料更新事件
+    const handleUserUpdate = () => {
+      loadUserAvatar()
+    }
+
+    const goToLogin = () => {
+      const isLoggedIn = localStorage.getItem('token')
+      if (isLoggedIn) {
+        router.push('/member')
+      } else {
+        router.push('/login')
+      }
+    }
+
+    const logout = () => {
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
+      userAvatar.value = null
+      alert('已登出')
+      router.push('/login')
+    }
+
+  // ================= 響應式漢堡選單 =================
   const isMobile = ref(window.innerWidth < 1300);
   const menuOpen = ref(false);
   const navRef = ref(null);
@@ -155,6 +242,8 @@
 
   // ================= 生命週期 =================
   onMounted(() => {
+    loadUserAvatar()
+    window.addEventListener('user-updated', handleUserUpdate)
     // 全域事件
     window.addEventListener('click', handleClickOutside);
     window.addEventListener('resize', handleResize);
@@ -200,6 +289,7 @@
   });
 
   onBeforeUnmount(() => {
+    window.removeEventListener('user-updated', handleUserUpdate)
     $(window).off("scroll.shopTopbar");
     window.removeEventListener('resize', handleResize);
     window.removeEventListener('click', handleClickOutside);

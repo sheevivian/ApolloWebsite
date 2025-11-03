@@ -1,4 +1,5 @@
 <template>
+  <GoToTicket />
   <div style="overflow: hidden;">
     <!-- 版頭 -->
     <section class="exhi-hero">
@@ -112,6 +113,7 @@
 <script setup>
 /* global $ */
 import BreadCrumb from "../../components/BreadCrumb.vue";
+import GoToTicket from "../../components/GoToTicket.vue";
 
 $(function(){
   const $track = $('.carousel-track');

@@ -53,21 +53,13 @@
         <li><RouterLink to="/aboutus" class="nav-link">關於我們</RouterLink></li>
       </ul>
     </nav>
-    <div style="margin-top: 10px;">
-      <ul class="d-flex flex-row justify-content-center align-items-center" style="list-style: none;">
-        <li>
-          <RouterLink to="/"  class="text-white text-decoration-none fs-3"
-            data-bs-title="官方網站" data-bs-trigger="hover">
-            <i class="fi fi-tr-globe" style="width: 30px; height: 30px; display:flex; align-items: center;"></i>
-          </RouterLink>
-        </li>
-        <li>
-          <RouterLink to="/shop/cart" class="text-white text-decoration-none fs-3"
-            data-bs-title="購物車" data-bs-trigger="hover">
-            <i class="fi fi-ts-shopping-cart" style="width: 30px; height: 30px; display:flex; align-items: center;"></i>
-          </RouterLink>
-        </li>
-    </ul>
+    <div class="d-flex flex-row justify-content-center align-items-center  me-3" style="list-style: none;">
+      <li>
+        <RouterLink to="/shop/cart" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
+          data-bs-title="購物車" data-bs-trigger="hover">
+          <i class="fi fi-ts-shopping-cart" style="width: 30px; height: 30px; display:flex; align-items: center;"></i>
+        </RouterLink>
+      </li>
     </div>
   <div class="member me-5">
   <ul>
@@ -272,7 +264,7 @@ import { ref, watch, watchEffect, onMounted, onBeforeUnmount } from 'vue';
     width: 100%;
     height: 55px;
     padding: 15px 30px;
-    display: flex;
+    display: none;
     align-items: center;
     background: rgba(128, 0, 128, 0);
     color: white;
