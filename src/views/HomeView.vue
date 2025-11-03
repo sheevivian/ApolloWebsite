@@ -241,7 +241,7 @@ onBeforeUnmount(() => {
   <section class="events-hero">
     <div class="events-header">
       <h2 class="events-title">活動資訊</h2>
-      <router-link to="/show/event" class="btn-more btn-position">查看更多消息 →</router-link>
+      <router-link to="/show/event" class="btn-more btn-position">查看更多活動 →</router-link>
     </div>
 
     <div class="carousel-wrapper">
@@ -271,18 +271,40 @@ onBeforeUnmount(() => {
   </section>
 
   <!-- 固定背景圖區 -->
-<section class="user-hero">
-  <div class="hero-box">
-    <h2>星際論壇</h2>
-    <p>探索宇宙的奧秘</p>
-  </div>
-</section>
+  <section class="user-hero">
+    <div class="hero-box">
+      <div class="row align-items-center">
+        <!-- 左側文字區（由左滑入） -->
+        <div class="col-lg-5 col-md-12 text-start" data-aos="fade-right" data-aos-delay="200">
+          <p class="fw-bold mb-5" style="font-size: 55px;">加入會員</p>
+          <div class="text-end mt-5">
+            <router-link to="/login" class="btn-sign">立即註冊</router-link>
+          </div>
+        </div>
+
+        <!-- 中間分隔線 -->
+        <div class="col-lg-1 d-none d-lg-flex justify-content-center">
+          <div class="divider"></div>
+        </div>
+
+        <!-- 右側會員好處區（由右滑入） -->
+        <div class="col-lg-6 col-md-12 text-start" data-aos="fade-left" data-aos-delay="300">
+          <ul class="list-unstyled m-0 hero-benefits ">
+            <li><i class="fa-regular fa-thumbs-up mb-3"></i>專屬活動搶先報名，享受優先預約的權益</li>
+            <li><i class="fa-regular fa-thumbs-up mb-3"></i>論壇收藏與留言功能，隨時保存喜歡的文章</li>
+            <li><i class="fa-regular fa-thumbs-up mb-3"></i>生日當月可獲得專屬折扣或驚喜禮品</li>
+            <li class="mb-0"><i class="fa-regular fa-thumbs-up mb-3"></i>商城專屬折價券，享受額外優惠</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- 展覽資訊 -->
   <section class="exhibitions-hero">
     <div class="exhibitions-header">
       <h2 class="exhibitions-title">展覽介紹</h2>
-      <router-link to="/show/exhibition" class="btn-more btn-position">查看更多消息 →</router-link>
+      <router-link to="/show/exhibition" class="btn-more btn-position">查看更多展覽 →</router-link>
     </div>
 
     <div id="multiCarousel" class="carousel slide" data-bs-ride="carousel">
@@ -377,22 +399,53 @@ onBeforeUnmount(() => {
 .user-hero {
   position: relative;
   width: 100%;
-  height: 350px;
-  background: url("../../public/img/Astronomical_Museum.jpg") center/cover no-repeat fixed;
-  display: flex;                 /* 使子元素能置中 */
-  justify-content: center;       /* 水平置中 */
-  align-items: center;           /* 垂直置中 */
+  height: 400px;
+  background: url("../../../public/img/Museum_inside.jpg") center/cover no-repeat fixed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .hero-box {
-  background-color: rgba(255, 255, 255, 0.9); /* 半透明白底 */
-  width: 1700px;
-  height: 250px;
-  padding: 30px 50px;
-  border-radius: 12px;
-  text-align: center;
+  background-color: rgba(255, 255, 255, 0.9);
+  width: 1300px;
+  height: auto;
+  padding: 40px 60px;
   color: #000;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.divider {
+  width: 2px;
+  height: 100px;
+  background-color: #ccc;
+}
+
+.hero-benefits li {
+  font-size: 1.25rem;
+  margin-bottom: 5px;
+}
+
+.hero-benefits {
+  padding-left: 20px;
+}
+
+.btn-sign {
+  display: inline-block;
+  padding: 10px 20px;
+  border: 2px solid #000000ef;
+  color: #000000ef;
+  font-size: 16px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  margin-right: 20px;
+}
+
+.btn-sign:hover {
+  background-color: #ffb400;
+  color: #000;
+  border-color: #ffb400;
 }
 
 /* 浮動新聞卡片 */
