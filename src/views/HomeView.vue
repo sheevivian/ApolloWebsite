@@ -13,6 +13,7 @@ const carousel = ref(null);
 const router = useRouter();
 // 將 scrollAmount 設為 0，改用計算卡片寬度來決定每次滾動量
 const scrollAmount = ref(0);
+const showIntro = ref(false);
 
 // API 函數 (保持不變)
 async function fetchNews() {
@@ -107,17 +108,21 @@ function goTo(path) {
 }
 
 onMounted(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    AOS.init({ duration: 1000, once: false, mirror: true });
+  // 只在 sessionStorage 沒有標記時顯示
+  if (!sessionStorage.getItem('introPlayed')) {
+    showIntro.value = true;
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  AOS.init({ duration: 1000, once: false, mirror: true });
 
-    fetchNews();
-    fetchEvents();
+  fetchNews();
+  fetchEvents();
 
-    // 確保 DOM 渲染後再計算滾動量
-    // 使用 requestAnimationFrame 確保 DOM 渲染完畢，比 setTimeout(500) 更精確
-    requestAnimationFrame(() => {
-        requestAnimationFrame(getOneSetWidth);
-    });
+  // 確保 DOM 渲染後再計算滾動量
+  // 使用 requestAnimationFrame 確保 DOM 渲染完畢，比 setTimeout(500) 更精確
+  requestAnimationFrame(() => {
+      requestAnimationFrame(getOneSetWidth);
+  });
 });
 
 onBeforeUnmount(() => {
@@ -127,8 +132,8 @@ onBeforeUnmount(() => {
 
 
 <template>
-  <!-- Overlay Component -->
-  <IntroOverlay />
+  <!-- 只有 showIntro 為 true 時才渲染 IntroOverlay -->
+  <IntroOverlay v-if="showIntro" />
   <div class="homePage">
     <Homepage/>
   </div>

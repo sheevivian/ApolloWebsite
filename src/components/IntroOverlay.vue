@@ -5,12 +5,18 @@
         <!-- 第一行文字 + 光標 -->
         <p class="typing-text">
           {{ displayedLine1 }}
-          <span v-if="typingLine1" class="cursor"></span>
+          <span
+            class="cursor"
+            v-if="typingLine1 && showCursor"
+          ></span>
         </p>
         <!-- 第二行文字 + 光標 -->
         <p class="typing-text-2">
           {{ displayedLine2 }}
-          <span v-if="typingLine2" class="cursor"></span>
+          <span
+            class="cursor"
+            v-if="typingLine2 && showCursor"
+          ></span>
         </p>
       </div>
     </div>
@@ -28,6 +34,7 @@ const line1 = 'APOLLO'
 const line2 = 'Astronomical Museum'
 const displayedLine1 = ref('')
 const displayedLine2 = ref('')
+const showCursor = ref(true)
 
 onMounted(() => {
   const hasPlayed = sessionStorage.getItem('introPlayed')
@@ -35,6 +42,7 @@ onMounted(() => {
   if (!hasPlayed) {
     // 首次進入該分頁，播放動畫
     sessionStorage.setItem('introPlayed', 'true')
+    showCursor.value = true
 
     const typingSpeed = 100
 
@@ -63,11 +71,11 @@ onMounted(() => {
     }
     typeLine1()
   } else {
-    // 本分頁已播放過動畫 → 直接顯示完整文字
     displayedLine1.value = line1
     displayedLine2.value = line2
     typingLine1.value = false
     typingLine2.value = false
+    showCursor.value = false // 光標完全不顯示
     show.value = false
   }
 })
