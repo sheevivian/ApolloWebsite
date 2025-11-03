@@ -277,9 +277,8 @@ const router = createRouter({
   component: () => import('../views/Member/RegisterView.vue')
 },
 {
-  path: '/member/complete-profile',
-  name: 'CompleteProfile',
-  component: () => import('../views/Member/CompleteProfile.vue')  // ← 改成 Member 資料夾下
+  path: '/member/profile',
+  component: () => import('@/views/Member/MemberProfile.vue')
 },
 {
   path: '/auth/callback',

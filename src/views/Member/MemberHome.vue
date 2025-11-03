@@ -43,9 +43,7 @@
               >
                 <i class="fi fi-rr-exclamation me-2"></i>
                 您的資料尚未完整，
-                <RouterLink to="/member/complete-profile" class="alert-link">
-                  點此完善
-                </RouterLink>
+                <RouterLink to="/member/profile" class="alert-link">點此完善</RouterLink>
               </div>
 
               <RouterLink
@@ -114,15 +112,15 @@ onMounted(() => {
   if (topbar) topbar.classList.add('member-topbar')
 
   const userData = localStorage.getItem('user')
-  if (userData) {
-    user.value = JSON.parse(userData)
-    if (!user.value.Name || !user.value.Phone) {
-      alert('請先完善個人資料')
-      router.push('/member/complete-profile')
-    }
-  } else {
-    router.push('/login')
+ if (userData) {
+  user.value = JSON.parse(userData)
+  // 👇 不再強制跳轉，只是提醒
+  if (!user.value.Name || !user.value.Phone) {
+    console.warn('提醒：會員資料尚未完善')
   }
+} else {
+  router.push('/login')
+}
 })
 </script>
 

@@ -70,12 +70,11 @@ const login = async () => {
 
     const data = await res.json()
     if (res.ok && data.success) {
-      localStorage.setItem('token', data.token)
-      localStorage.setItem('user', JSON.stringify(data.user))
-      alert('登入成功！')
+  localStorage.setItem('token', data.token)
+  localStorage.setItem('user', JSON.stringify(data.user))
+  alert('登入成功！')
+  router.push('/member') // 👈 不論是否需要補資料，都直接進會員中心
 
-      if (data.needsProfile) router.push('/member/complete-profile')
-      else router.push('/member')
     } else {
       alert('登入失敗：' + (data.message || '帳號或密碼錯誤'))
     }

@@ -39,7 +39,7 @@
         </li>
         <li>
           <RouterLink to="/member/profile" class="nav-link" :class="{ active: isActive('/member/profile') }" @click="closeMenu">
-            <i class="fi fi-rr-user me-2"></i> 完善資料
+            <i class="fi fi-rr-user me-2"></i> 編輯資料
           </RouterLink>
         </li>
         <li>
