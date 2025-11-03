@@ -10,11 +10,6 @@ const router = createRouter({
       component: HomeView,
     },
     {
-      path: "/about",
-      name: "about",
-      component: () => import("../views/AboutView.vue"),
-    },
-    {
       path: "/shop/cart",
       name: "shopCart",
       component: () => import("../views/shop/ShoppingCart.vue"),
@@ -23,6 +18,11 @@ const router = createRouter({
       path: "/shop",
       name: "shop",
       component: () => import("../views/shop/ShopView.vue"),
+    },
+    {
+      path: "/forum",
+      name: "forum",
+      component: () => import("../views/ForumView.vue"),
     },
     {
       path: "/shop/search", // 動態路由參數

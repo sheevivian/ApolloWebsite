@@ -57,16 +57,20 @@ export default {
     let connected = false;
     let joinedRoom = false;
 
-    // 建立 SignalR 連線
+    // ✅ 建立 SignalR 連線
     const startConnection = () => {
-      if (connection) return; // 避免重複建立連線
+      if (connection && connected) return;
 
       connection = new signalR.HubConnectionBuilder()
-        .withUrl("https://localhost:7231/chatHub")
+        .withUrl("https://localhost:7231/chathub", {
+          withCredentials: true,
+          accessTokenFactory: () => localStorage.getItem("jwt") || "" // 若有 token
+        })
         .withAutomaticReconnect()
+        .configureLogging(signalR.LogLevel.Information)
         .build();
 
-      // 接收訊息
+      // ✅ 接收訊息事件
       connection.on("ReceiveMessage", (roomId, senderType, senderId, message) => {
         messages.value.push({
           id: messages.value.length + 1,
@@ -75,7 +79,7 @@ export default {
           senderId,
           message
         });
-        // 自動滾動
+
         nextTick(() => {
           if (messageList.value) {
             messageList.value.scrollTop = messageList.value.scrollHeight;
@@ -83,16 +87,19 @@ export default {
         });
       });
 
-      // 開始連線
+      // ✅ 啟動連線
       connection.start()
         .then(() => {
           console.log("SignalR 連線成功！");
           connected = true;
         })
-        .catch(err => console.error("SignalR 連線失敗:", err));
+        .catch(err => {
+          console.error("SignalR 連線失敗:", err);
+          connected = false;
+        });
     };
 
-    // 新增聊天室
+    // ✅ 建立聊天室
     const createRoom = async () => {
       if (!username.value) return alert("請輸入使用者名稱");
 
@@ -104,46 +111,44 @@ export default {
         });
 
         const newRoom = await response.json();
-        chatRoomId.value = newRoom.id; // 記錄新聊天室 ID
+        chatRoomId.value = newRoom.id;
         alert(`聊天室已建立，ID: ${chatRoomId.value}`);
-
-        // 加入 SignalR 群組
         await joinRoom();
       } catch (err) {
         console.error(err);
       }
     };
 
-    // 加入聊天室
+    // ✅ 加入聊天室
     const joinRoom = async () => {
-      if (!connected) return alert("SignalR 尚未連線，請稍後");
+      if (!connected) return alert("SignalR 尚未連線");
       if (!chatRoomId.value) return alert("請輸入聊天室 ID");
 
       try {
         await connection.invoke("JoinRoom", chatRoomId.value);
         joinedRoom = true;
-        console.log(`加入聊天室 ${chatRoomId.value}`);
+        console.log(`已加入聊天室 ${chatRoomId.value}`);
       } catch (err) {
-        console.error(err);
+        console.error("加入聊天室失敗:", err);
       }
     };
 
-    // 離開聊天室
+    // ✅ 離開聊天室
     const leaveRoom = async () => {
       if (!connected || !joinedRoom) return;
       try {
         await connection.invoke("LeaveRoom", chatRoomId.value);
         joinedRoom = false;
-        console.log(`離開聊天室 ${chatRoomId.value}`);
+        console.log(`已離開聊天室 ${chatRoomId.value}`);
       } catch (err) {
         console.error(err);
       }
     };
 
-    // 發送訊息
+    // ✅ 發送訊息
     const sendMessage = async () => {
       if (!newMessage.value || !username.value) return alert("請輸入名稱與訊息");
-      if (!connected || !joinedRoom) return alert("尚未加入聊天室或連線失敗");
+      if (!connected || !joinedRoom) return alert("尚未加入聊天室");
 
       try {
         await connection.invoke(

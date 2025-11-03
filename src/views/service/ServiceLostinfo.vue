@@ -34,115 +34,122 @@
         <button class="btnSearch" @click="search">搜尋</button>
       </div>
 
-      <!-- 篩選標籤 -->
-      <div class="category-tags my-3">
-        <!-- 全部選項 -->
-        <button
-          :class="['btnCategory', { active: selectedStatus === 'all' }]"
-          @click="changeCategory('all')"
-        >
-          全部
-        </button>
-        <button
-          v-for="statu in status"
-          :key="statu"
-          :class="['btnCategory', { active: selectedStatus === statu }]"
-          @click="changeCategory(statu)"
-        >
-          {{ statu }}
-        </button>
+      <!-- 載入中 -->
+      <div v-if="isLoading" class="text-center py-5 text-secondary">
+        <p class="h4">內容載入中...</p>
       </div>
 
-      <!-- 類別篩選標籤 -->
-      <div class="category-tags my-3 mb-5">
-        <!-- 全部選項 -->
-        <button
-          :class="['btnCategory', { active: selectedCategory === 'all' }]"
-          @click="changeCategoryFilter('all')"
-        >
-          全部
-        </button>
-        <button
-          v-for="cat in categories"
-          :key="cat"
-          :class="['btnCategory', { active: selectedCategory === cat }]"
-          @click="changeCategoryFilter(cat)"
-        >
-          {{ cat }}
-        </button>
-      </div>
-
-      <!-- 卡片區 -->
-      <div
-        class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 mt-3 justify-content-center"
-        data-aos="fade-up"
-        data-aos-delay="200"
-      >
-        <div class="col" v-for="item in lostInfo.items" :key="item.no">
-          <div
-            class="lost-square-card max-w-300 rounded-3 h-100 mx-auto clickable-card"
-            @click="showContact(item)"
-            role="button"
-            tabindex="0"
+      <div v-else>
+        <!-- 篩選標籤 -->
+        <div class="category-tags my-3">
+          <!-- 全部選項 -->
+          <button
+            :class="['btnCategory', { active: selectedStatus === 'all' }]"
+            @click="changeCategory('all')"
           >
-            <div class="lost-square-img-wrap position-relative">
-              <img
-                :src="item.image || 'https://placehold.co/300x300?text=No+Image'"
-                alt="失物圖片"
-                class="lost-square-img"
-              />
-              <span
-                class="status-square-badge position-absolute top-0 start-0 m-2 px-2 py-1"
-                :class="item.status === '已領取' ? 'bg-success' : 'bg-warning text-dark'"
-              >
-                {{ item.status }}
-              </span>
-            </div>
+            全部
+          </button>
+          <button
+            v-for="statu in status"
+            :key="statu"
+            :class="['btnCategory', { active: selectedStatus === statu }]"
+            @click="changeCategory(statu)"
+          >
+            {{ statu }}
+          </button>
+        </div>
 
-            <div class="p-3">
-              <h4 class="text-white text-truncate-1 mb-1 fw-bold">{{ item.name }}</h4>
-              <p class="fs16px mb-0">
-                <i class="bi bi-calendar-event me-1"></i>
-                {{ formatDate(item.foundDate) }}
-              </p>
+        <!-- 類別篩選標籤 -->
+        <div class="category-tags my-3 mb-5">
+          <!-- 全部選項 -->
+          <button
+            :class="['btnCategory', { active: selectedCategory === 'all' }]"
+            @click="changeCategoryFilter('all')"
+          >
+            全部
+          </button>
+          <button
+            v-for="cat in categories"
+            :key="cat"
+            :class="['btnCategory', { active: selectedCategory === cat }]"
+            @click="changeCategoryFilter(cat)"
+          >
+            {{ cat }}
+          </button>
+        </div>
+
+        <!-- 卡片區 -->
+        <div
+          class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 mt-3 justify-content-center"
+          data-aos="fade-up"
+          data-aos-delay="200"
+        >
+          <div class="col" v-for="item in lostInfo.items" :key="item.no">
+            <div
+              class="lost-square-card max-w-300 rounded-3 h-100 mx-auto clickable-card"
+              @click="showContact(item)"
+              role="button"
+              tabindex="0"
+            >
+              <div class="lost-square-img-wrap position-relative">
+                <img
+                  :src="item.image || 'https://placehold.co/300x300?text=No+Image'"
+                  alt="失物圖片"
+                  class="lost-square-img"
+                />
+                <span
+                  class="status-square-badge position-absolute top-0 start-0 m-2 px-2 py-1"
+                  :class="item.status === '已領取' ? 'bg-success' : 'bg-warning text-dark'"
+                >
+                  {{ item.status }}
+                </span>
+              </div>
+
+              <div class="p-3">
+                <h4 class="text-white text-truncate-1 mb-1 fw-bold">{{ item.name }}</h4>
+                <p class="fs16px mb-0">
+                  <i class="bi bi-calendar-event me-1"></i>
+                  {{ formatDate(item.foundDate) }}
+                </p>
+              </div>
             </div>
+          </div>
+
+          <div v-if="!lostInfo.items || lostInfo.items.length === 0" class="text-center py-5">
+            <p class="text-secondary" style="font-size: 22px;">目前沒有符合條件的失物記錄</p>
           </div>
         </div>
 
-        <div v-if="!lostInfo.items || lostInfo.items.length === 0" class="text-center py-5">
-          <p class="text-secondary" style="font-size: 22px;">目前沒有符合條件的失物記錄</p>
-        </div>
-      </div>
+        <!-- 物品詳情 Modal -->
+        <div v-if="selectedItem" class="modal-mask">
+          <div class="modal-wrapper">
+            <div class="modal-container">
+              <div class="modal-header">
+                <h3>{{ selectedItem.name }}</h3>
+                <button class="modal-close" @click="closeModal"><i class="fa-solid fa-xmark"></i></button>
+              </div>
 
-      <!-- 物品詳情 Modal -->
-      <div v-if="selectedItem" class="modal-mask">
-        <div class="modal-wrapper">
-          <div class="modal-container">
-            <div class="modal-header">
-              <h3>{{ selectedItem.name }}</h3>
-              <button class="modal-close" @click="closeModal"><i class="fa-solid fa-xmark"></i></button>
-            </div>
+              <hr>
 
-            <hr>
-
-            <div class="modal-body">
-              <img
-                :src="selectedItem.image || 'https://placehold.co/400x300?text=No+Image'"
-                alt="失物圖片"
-                class="modal-img"
-              />
-              <div>
-                <p><strong>狀態：</strong>
-                <span :class="selectedItem.status === '已領取' ? 'text-success' : 'text-warning'">
-                  {{ selectedItem.status }}
-                </span>
-                </p>
-                <p><strong>拾獲日期：</strong> {{ formatDate(selectedItem.foundDate) }}</p>
-                <p><strong>類別：</strong> {{ selectedItem.category }}</p>
-                <p><strong>描述：</strong> {{ selectedItem.desc || "無詳細描述" }}</p>
-                <hr />
-                <p v-if="selectedItem.ownerName"></p>
-                <p v-else><strong>備註：</strong>請聯繫館方以確認領取資訊。</p>
+              <div class="modal-body">
+                <img
+                  :src="selectedItem.image || 'https://placehold.co/400x300?text=No+Image'"
+                  alt="失物圖片"
+                  class="modal-img"
+                />
+                <div>
+                  <p><strong>狀態：</strong>
+                  <span :class="selectedItem.status === '已領取' ? 'text-success' : 'text-warning'">
+                    {{ selectedItem.status }}
+                  </span>
+                  </p>
+                  <p><strong>拾獲日期：</strong> {{ formatDate(selectedItem.foundDate) }}</p>
+                  <p><strong>類別：</strong> {{ selectedItem.category }}</p>
+                  <p><strong>描述：</strong> {{ selectedItem.desc || "無詳細描述" }}</p>
+                  <hr />
+                  <p v-if="selectedItem.ownerName"></p>
+                  <p v-else><strong>備註：</strong>請聯繫館方以確認領取資訊。</p>
+                </div>
               </div>
             </div>
           </div>
@@ -169,6 +176,7 @@ import "aos/dist/aos.css";
 const baseFaqsUrl = "https://localhost:7231/api/LostInfoes";
 const query = ref("");
 const currentPage = ref(1);
+const isLoading = ref(false);
 const pageSizeOptions = [12, 24, 36, 48];
 const pageSize = ref(12);
 let debounceTimer = null;
@@ -194,6 +202,7 @@ const lostInfo = ref({
 // 呼叫 API
 async function fetchLostInfoes(page) {
   try {
+    isLoading.value = true;
     const keywordParam = encodeURIComponent(query.value.trim());
     const statusParam = selectedStatus.value === 'all' ? '' : encodeURIComponent(selectedStatus.value);
     const categoryParam = selectedCategory.value === 'all' ? '' : encodeURIComponent(selectedCategory.value);
@@ -210,6 +219,8 @@ async function fetchLostInfoes(page) {
   } catch (error) {
     console.error(error);
     lostInfo.value.items = [];
+  }finally{
+    isLoading.value = false;
   }
 }
 

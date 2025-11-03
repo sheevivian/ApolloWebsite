@@ -42,6 +42,7 @@
       const data = await res.json();
       categoryProducts.value = data;
       currentPage.value = data.page;
+        console.log(data);
     } catch (error){
       console.log(error)
     }

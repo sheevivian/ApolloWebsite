@@ -19,6 +19,7 @@
             <li><RouterLink to="/guide/about">認識天文館</RouterLink></li>
             <li><RouterLink to="/guide/time">開館時間</RouterLink></li>
             <li><RouterLink to="/guide/ticket">門票資訊</RouterLink></li>
+            <li><RouterLink to="/guide/ticket">館區地圖</RouterLink></li>
             <li><RouterLink to="/guide/transport">來館交通</RouterLink></li>
             <li><RouterLink to="/guide/rules">參觀須知</RouterLink></li>
           </ul>
@@ -185,7 +186,7 @@ export default {
 
     // ================= 滾動控制 topbar 顏色 =================
     const handleScroll = () => {
-      if (route.path.includes('/shop')) {
+      if (route.path.includes('/shop') || route.path.includes('/member') ) {
           $(".topbar").addClass("remove");
       } else {
         $(".topbar").removeClass("remove");
@@ -451,35 +452,36 @@ export default {
     flex-shrink: 0;
   }
 
-  /* 下拉選單 */
-  .nav ul li ul {
-    position: absolute;
-    text-align: center;
-    border-radius: 15px;
-    top: 48px;
-    left: -36px;
-    background: white;
-    padding: 10px 0;
-    list-style: none;
-    min-width: 170px;
-    display: none;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  }
+/* ================= 會員中心下拉選單 ================= */
+/* 下拉選單 */
+.nav ul li ul {
+  position: absolute;
+  text-align: center;
+  border-radius: 15px;
+  top: 50px;
+  left: -36px;
+  background: white;
+  padding: 10px 0;
+  list-style: none;
+  min-width: 170px;
+  display: none;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
 
-  .nav ul li ul li a {
-    display: inline-block;
-    color: black;
-    border-bottom: 1px solid rgba(184, 180, 180, 0.904);
-    width: 80%;
-  }
+.nav ul li ul li a {
+  display: inline-block;     /* 讓底線寬度可控 */
+  color: black;
+  border-bottom: 1px solid rgba(184, 180, 180, 0.904);
+  width: 80%;                /* 👈 控制線的長度 (例：80%) */
+}
 
-  .nav ul li ul li a:hover {
-    color: #733DB1;
-  }
+.nav ul li ul li a:hover {
+  color: #733DB1;
+}
 
-  .nav ul li ul li:last-child a {
-    border-bottom: none;
-  }
+.nav ul li ul li:last-child a {
+  border-bottom: none;
+}
 
   .title-link {
     text-decoration: none;
