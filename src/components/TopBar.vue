@@ -155,7 +155,6 @@ export default {
       localStorage.removeItem('user')
       userAvatar.value = null
       alert('已登出')
-      router.push('/login')
     }
 
     // ================= 響應式漢堡選單 =================
