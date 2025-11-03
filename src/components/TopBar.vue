@@ -114,9 +114,11 @@ export default {
       if (userData) {
         try {
           const user = JSON.parse(userData)
-          if (user.AvatarOption) {
-            userAvatar.value = `/images/avatars/avatar${user.AvatarOption}.png`
-          }
+            if (user.AvatarOption) {
+              userAvatar.value = `/img/avatars/avatar${user.AvatarOption}.png`
+            } else {
+              userAvatar.value = `/img/avatars/avatar1.png` // 預設頭像
+}
         } catch (e) {
           console.error('解析會員資料失敗', e)
         }

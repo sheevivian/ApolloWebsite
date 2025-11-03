@@ -37,9 +37,9 @@
             </label>
             <div class="avatar-options d-flex justify-content-center flex-wrap gap-3">
               <img
-                v-for="n in 5"
+                v-for="n in 9"
                 :key="n"
-                :src="`/images/avatars/avatar${n}.png`"
+                :src="`/img/avatars/avatar${n}.png`"
                 :class="{ active: selectedAvatar === n }"
                 @click="selectedAvatar = n"
                 class="avatar-option"
