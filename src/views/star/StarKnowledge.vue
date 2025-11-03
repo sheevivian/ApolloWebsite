@@ -497,29 +497,6 @@ onMounted(async()=>{
 }
 
 .carousel-more {
-  position: relative;
-  font-size: 20px;
-  color: #e6c786;
-  font-weight: bold;
-  display: inline-block;
-  cursor: pointer;
-  text-decoration: none;
-  transition: color 0.3s ease;
-}
-
-/* 底線動畫：初始寬度為 0 */
-.carousel-more::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  right: 0; /* 從右往左滑 */
-  width: 0;
-  height: 2px;
-  background-color: #ffb400;
-  transition: width 0.3s ease;
-}
-
-.carousel-more {
   display: inline-block;
   padding: 6px 16px;           /* 內距 */
   border: 2px solid #ffffffb9;   /* 外框 */
