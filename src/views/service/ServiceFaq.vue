@@ -10,40 +10,40 @@
     <div class="container text-white mt-2 mb-5">
       <BreadCrumb />
 
+      <!-- 搜尋區 + 每頁顯示數量 -->
+      <div class="search-box mb-0 d-flex align-items-center gap-2">
+        <!-- 搜尋輸入 -->
+        <div class="position-relative flex-grow-1">
+          <input
+            id="faqSearchInput"
+            type="text"
+            placeholder=""
+            v-model="query"
+            @input="onInput"
+          />
+          <label for="faqSearchInput">請輸入關鍵字</label>
+        </div>
+
+        <!-- 每頁顯示數量 -->
+        <div class="page-size-select">
+          <select id="pageSizeSelect" v-model.number="pageSize" @change="onPageSizeChange">
+            <option v-for="size in pageSizeOptions" :key="size" :value="size">
+              每頁 {{ size }} 筆
+            </option>
+          </select>
+        </div>
+
+        <!-- 搜尋按鈕 -->
+        <button class="btnSearch" @click="search">搜尋</button>
+      </div>
+
       <!-- 載入中 -->
-      <div v-if="isLoading" class="text-center py-5">
+      <div v-if="isLoading" class="text-center py-5 text-secondary">
         <p class="h4">內容載入中...</p>
       </div>
 
       <!-- 主要內容 -->
       <div v-else>
-        <!-- 搜尋區 + 每頁顯示數量 -->
-        <div class="search-box mb-0 d-flex align-items-center gap-2">
-          <!-- 搜尋輸入 -->
-          <div class="position-relative flex-grow-1">
-            <input
-              id="faqSearchInput"
-              type="text"
-              placeholder=""
-              v-model="query"
-              @input="onInput"
-            />
-            <label for="faqSearchInput">請輸入關鍵字</label>
-          </div>
-
-          <!-- 每頁顯示數量 -->
-          <div class="page-size-select">
-            <select id="pageSizeSelect" v-model.number="pageSize" @change="onPageSizeChange">
-              <option v-for="size in pageSizeOptions" :key="size" :value="size">
-                每頁 {{ size }} 筆
-              </option>
-            </select>
-          </div>
-
-          <!-- 搜尋按鈕 -->
-          <button class="btnSearch" @click="search">搜尋</button>
-        </div>
-
         <!-- 標籤篩選 -->
         <div class="category-tags mt-3">
           <button

@@ -1,5 +1,6 @@
 <script setup>
 import Homepage from '@/components/Homepage.vue';
+import IntroOverlay from '@/components/IntroOverlay.vue';
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import AOS from "aos";
@@ -126,6 +127,8 @@ onBeforeUnmount(() => {
 
 
 <template>
+  <!-- Overlay Component -->
+  <IntroOverlay />
   <div class="homePage">
     <Homepage/>
   </div>
@@ -447,7 +450,6 @@ onBeforeUnmount(() => {
   width: 60px;
   height: 80px;
   cursor: pointer;
-  border-radius: 4px;
 }
 
 .carousel-btn.left { left: 0; }
@@ -500,5 +502,4 @@ onBeforeUnmount(() => {
   right: 10px;
   margin-top: 5px;
 }
-
 </style>

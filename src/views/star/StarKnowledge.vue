@@ -11,7 +11,7 @@
       <BreadCrumb />
 
       <!-- 載入中 -->
-      <div v-if="isLoading" class="text-center py-5">
+      <div v-if="isLoading" class="text-center text-secondary py-5">
         <p class="h4">內容載入中...</p>
       </div>
 
