@@ -20,6 +20,11 @@ const router = createRouter({
       component: () => import("../views/shop/ShopView.vue"),
     },
     {
+      path: "/forum",
+      name: "forum",
+      component: () => import("../views/ForumView.vue"),
+    },
+    {
       path: "/shop/search", // 動態路由參數
       name: "shop-search",
       component: () => import("../views/shop/ShopSearch.vue"),
@@ -272,14 +277,13 @@ const router = createRouter({
   component: () => import('../views/Member/RegisterView.vue')
 },
 {
-  path: '/member/complete-profile',
-  name: 'CompleteProfile',
-  component: () => import('../views/Member/CompleteProfile.vue')  // ← 改成 Member 資料夾下
+  path: '/member/profile',
+  component: () => import('@/views/Member/MemberProfile.vue')
 },
 {
-  path: '/auth/callback',
-  name: 'AuthCallback',
-  component: () => import('@/views/Member/AuthCallbackView.vue')
+  path: '/auth/google-callback',
+  name: 'GoogleCallback',
+  component: () => import('@/views/Member/GoogleCallbackView.vue')
 },
 {
   path: '/auth/line-callback',

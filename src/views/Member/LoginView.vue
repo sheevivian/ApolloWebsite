@@ -23,9 +23,6 @@
         <button class="google-btn" @click="loginWithGoogle">
           <i class="fab fa-google"></i> Google
         </button>
-        <button class="facebook-btn" @click="loginWithFacebook">
-          <i class="fab fa-facebook-f"></i> Facebook
-        </button>
         <button class="line-btn" @click="loginWithLine">
           <i class="fab fa-line"></i> LINE
         </button>
@@ -72,13 +69,24 @@ const login = async () => {
     })
 
     const data = await res.json()
-    if (res.ok && data.success) {
-      localStorage.setItem('token', data.token)
-      localStorage.setItem('user', JSON.stringify(data.user))
-      alert('登入成功！')
+   if (res.ok && data.success) {
+  // ✅ 統一 key 名稱（無論大小寫）
+  const u = data.user
+  const normalizedUser = {
+    No: u.No || u.no,
+    Account: u.Account || u.account,
+    Email: u.Email || u.email,
+    Name: u.Name || u.name,
+    Phone: u.Phone || u.phone,
+    Provider: u.Provider || u.provider,
+    Address: u.Address || u.address
+  }
 
-      if (data.needsProfile) router.push('/member/complete-profile')
-      else router.push('/member')
+  localStorage.setItem('token', data.token)
+  localStorage.setItem('user', JSON.stringify(normalizedUser))
+  alert('登入成功！')
+  router.push('/member') // 👈 不論是否需要補資料，都直接進會員中心
+
     } else {
       alert('登入失敗：' + (data.message || '帳號或密碼錯誤'))
     }
@@ -90,38 +98,23 @@ const login = async () => {
   }
 }
 
-// 🔹 Google 登入
+// 🔹 Google 登入（新版 Authorization Code Flow）
 const loginWithGoogle = () => {
   const clientId = '537815570379-53462outm1tgh6hqprbsq9ppceqntgq9.apps.googleusercontent.com'
-  const redirectUri = 'http://localhost:5173/auth/callback'
+  const redirectUri = 'http://localhost:5173/auth/google-callback'
   const scope = 'openid email profile'
-  const responseType = 'token'
+  const responseType = 'code'
+  const accessType = 'offline'
+
   const googleAuthUrl =
     `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}` +
-    `&redirect_uri=${redirectUri}` +
+    `&redirect_uri=${encodeURIComponent(redirectUri)}` +
     `&response_type=${responseType}` +
-    `&scope=${scope}`
+    `&scope=${encodeURIComponent(scope)}` +
+    `&access_type=${accessType}`
+
   window.location.href = googleAuthUrl
 }
-
-// 🔹 Facebook 登入 (預留)
-// const loginWithFacebook = () => {
-//   const clientId = '👉 這裡放你的 Facebook App ID 👈'
-//   const redirectUri = 'http://localhost:5173/auth/facebook-callback'
-//   const scope = 'email,public_profile'
-
-//   // 🔹 state 防偽驗證
-//   const state = crypto.randomUUID()
-//   localStorage.setItem('fb_oauth_state', state)
-
-//   const fbAuthUrl =
-//     `https://www.facebook.com/v19.0/dialog/oauth?client_id=${clientId}` +
-//     `&redirect_uri=${encodeURIComponent(redirectUri)}` +
-//     `&state=${state}` +
-//     `&scope=${encodeURIComponent(scope)}`
-
-//   window.location.href = fbAuthUrl
-// }
 
 // 🔹 LINE 登入
 const loginWithLine = () => {
@@ -233,10 +226,6 @@ const loginWithLine = () => {
 
 .google-btn {
   background: #db4437;
-}
-
-.facebook-btn {
-  background: #4267b2;
 }
 
 .line-btn {

@@ -15,17 +15,14 @@ onMounted(async () => {
   const urlParams = new URLSearchParams(window.location.search)
   const code = urlParams.get('code')
   const state = urlParams.get('state')
-
   const savedState = localStorage.getItem('line_oauth_state')
 
-  // 🔹 安全驗證：防止 CSRF 攻擊
+  // 🔹 安全驗證
   if (!state || state !== savedState) {
     alert('安全驗證失敗，請重新登入')
     router.replace('/login')
     return
   }
-
-  // ✅ 驗證通過後就可以刪掉，避免污染 localStorage
   localStorage.removeItem('line_oauth_state')
 
   if (!code) {
@@ -36,20 +33,32 @@ onMounted(async () => {
 
   try {
     const res = await fetch('https://localhost:7231/api/Auth/LineLogin', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    Code: code,
-    State: state
-  })
-})
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ Code: code, State: state })
+    })
 
     const data = await res.json()
     console.log('📦 LINE 登入回傳資料：', data)
 
     if (res.ok && data.success) {
+      // ✅ 統一 key 名稱（大小寫無論哪種都能處理）
+      const u = data.user
+      const normalizedUser = {
+        No: u.No || u.no,
+        Account: u.Account || u.account,
+        Email: u.Email || u.email,
+        Name: u.Name || u.name,
+        Phone: u.Phone || u.phone || '', // 📱 即使資料庫有也要帶進來
+        Provider: u.Provider || u.provider,
+        Address: u.Address || u.address || ''
+      }
+
+      // ✅ 寫入 localStorage
       localStorage.setItem('token', data.token)
-      localStorage.setItem('user', JSON.stringify(data.user))
+      localStorage.setItem('user', JSON.stringify(normalizedUser))
+
+      console.log('✅ 儲存至 localStorage 的 user：', normalizedUser)
       alert('登入成功！')
       router.replace('/member')
     } else {

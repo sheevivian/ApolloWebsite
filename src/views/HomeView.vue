@@ -2,6 +2,7 @@
 /* global bootstrap */
 import Homepage from '@/components/Homepage.vue';
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
+import IntroOverlay from '@/components/IntroOverlay.vue';
 import { useRouter } from 'vue-router';
 import AOS from "aos";
 import "aos/dist/aos.css";
@@ -16,6 +17,7 @@ const router = useRouter();
 
 // 將 scrollAmount 設為 0，改用計算卡片寬度來決定每次滾動量
 const scrollAmount = ref(0);
+const showIntro = ref(false);
 
 // API 函數 (保持不變)
 async function fetchNews() {
@@ -142,18 +144,22 @@ function goTo(path) {
 }
 
 onMounted(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    AOS.init({ duration: 1000, once: false, mirror: true });
+  // 只在 sessionStorage 沒有標記時顯示
+  if (!sessionStorage.getItem('introPlayed')) {
+    showIntro.value = true;
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  AOS.init({ duration: 1000, once: false, mirror: true });
 
     fetchNews();
     fetchEvents();
     fetchExhibis();
 
-    // 確保 DOM 渲染後再計算滾動量
-    // 使用 requestAnimationFrame 確保 DOM 渲染完畢，比 setTimeout(500) 更精確
-    requestAnimationFrame(() => {
-        requestAnimationFrame(getOneSetWidth);
-    });
+  // 確保 DOM 渲染後再計算滾動量
+  // 使用 requestAnimationFrame 確保 DOM 渲染完畢，比 setTimeout(500) 更精確
+  requestAnimationFrame(() => {
+      requestAnimationFrame(getOneSetWidth);
+  });
 });
 
 onBeforeUnmount(() => {
@@ -174,6 +180,8 @@ onBeforeUnmount(() => {
 
 
 <template>
+  <!-- 只有 showIntro 為 true 時才渲染 IntroOverlay -->
+  <IntroOverlay v-if="showIntro" />
   <div class="homePage">
     <Homepage/>
   </div>
@@ -238,7 +246,6 @@ onBeforeUnmount(() => {
 
     <div class="carousel-wrapper">
       <button class="carousel-btn left" @click="scrollLeft">‹</button>
-
       <div class="m-permanentList-carousel" ref="carousel">
         <div class="m-permanentList__item" v-for="item in loopEvents" :key="item.loopKey" @click="onCardClick(item)">
           <div class="m-permanentList__img">
@@ -574,7 +581,6 @@ onBeforeUnmount(() => {
   width: 60px;
   height: 80px;
   cursor: pointer;
-  border-radius: 4px;
 }
 
 .carousel-btn.left { left: 0; }
