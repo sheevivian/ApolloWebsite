@@ -270,6 +270,14 @@ onBeforeUnmount(() => {
     </div>
   </section>
 
+  <!-- 固定背景圖區 -->
+<section class="user-hero">
+  <div class="hero-box">
+    <h2>星際論壇</h2>
+    <p>探索宇宙的奧秘</p>
+  </div>
+</section>
+
   <!-- 展覽資訊 -->
   <section class="exhibitions-hero">
     <div class="exhibitions-header">
@@ -364,6 +372,27 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 800px;
   background: url("../../public/img/Astronomical_Museum.jpg") center/cover no-repeat fixed;
+}
+
+.user-hero {
+  position: relative;
+  width: 100%;
+  height: 350px;
+  background: url("../../public/img/Astronomical_Museum.jpg") center/cover no-repeat fixed;
+  display: flex;                 /* 使子元素能置中 */
+  justify-content: center;       /* 水平置中 */
+  align-items: center;           /* 垂直置中 */
+}
+
+.hero-box {
+  background-color: rgba(255, 255, 255, 0.9); /* 半透明白底 */
+  width: 1700px;
+  height: 250px;
+  padding: 30px 50px;
+  border-radius: 12px;
+  text-align: center;
+  color: #000;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
 /* 浮動新聞卡片 */
