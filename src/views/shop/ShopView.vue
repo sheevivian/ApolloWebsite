@@ -83,9 +83,9 @@
         <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="2" aria-label="Slide 3"></button>
       </div>
       <div class="carousel-inner">
-        <div class="carousel-item active">
-          <img src="https://images.unsplash.com/photo-1464802686167-b939a6910659" class="d-block w-100" alt="...">
-        </div>
+        <RouterLink to="/shop/search?keyword=NASA&category=PROKIT&page=1&pageSize=10" class="carousel-item active">
+          <img src="https://duk.tw/ohDaFM.jpg" class="d-block w-100" alt="...">
+        </RouterLink>
         <div class="carousel-item">
           <img src="https://images.unsplash.com/photo-1610296669228-602fa827fc1f" class="d-block w-100" alt="...">
         </div>
