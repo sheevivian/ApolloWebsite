@@ -1,10 +1,10 @@
 <template>
-  <div class="d-flex">
+  <div :class="['member-layout', { 'mobile-layout': isMobile }]">
     <!-- 左側 Sidebar -->
     <MemberSidebar />
 
     <!-- 右側主內容 -->
-    <div class="flex-grow-1 p-4 member-content">
+    <div class="member-content flex-grow-1 p-4">
       <div class="container-fluid">
         <!-- 標題 -->
         <h2 class="mb-4">
@@ -37,21 +37,16 @@
               <div class="mb-3"><strong>手機：</strong>{{ user?.Phone || '未設定' }}</div>
 
               <!-- 資料完整度提示 -->
-              <div
-                v-if="!user?.Name || !user?.Phone"
-                class="alert alert-warning mb-0"
-              >
+              <div v-if="!user?.Name || !user?.Phone" class="alert alert-warning mb-0">
                 <i class="fi fi-rr-exclamation me-2"></i>
                 您的資料尚未完整，
-                <RouterLink to="/member/complete-profile" class="alert-link">
-                  點此完善
-                </RouterLink>
+                <RouterLink to="/member/profile" class="alert-link">點此完善</RouterLink>
               </div>
 
               <RouterLink
                 v-else
                 to="/member/profile"
-                class="btn btn-outline-primary btn-sm"
+                class="btn btn-outline-primary btn-sm mt-2"
               >
                 <i class="fi fi-rr-edit me-2"></i>編輯資料
               </RouterLink>
@@ -67,26 +62,6 @@
               <NasaApod />
             </div>
           </div>
-
-          <!-- 快速功能卡 -->
-          <div class="col-md-6">
-            <div class="info-card p-4 rounded shadow-sm">
-              <h5 class="mb-3">
-                <i class="fi fi-rr-apps me-2"></i>快速功能
-              </h5>
-              <div class="d-grid gap-2">
-                <RouterLink to="/member/orders" class="btn btn-outline-secondary text-start">
-                  <i class="fi fi-rr-document me-2"></i>查看訂單
-                </RouterLink>
-                <RouterLink to="/member/profile" class="btn btn-outline-secondary text-start">
-                  <i class="fi fi-rr-user me-2"></i>編輯個人資料
-                </RouterLink>
-                <RouterLink to="/member/settings" class="btn btn-outline-secondary text-start">
-                  <i class="fi fi-rr-settings me-2"></i>帳號設定
-                </RouterLink>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>
@@ -94,22 +69,23 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, onMounted, onBeforeUnmount, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import MemberSidebar from '@/components/MemberSidebar.vue'
 import NasaApod from '@/components/NasaApod.vue'
 
-onBeforeUnmount(() => {
-  const topbar = document.querySelector('.topbar')
-  if (topbar) {
-    topbar.classList.remove('member-topbar')
-  }
-})
-
 const user = ref(null)
 const router = useRouter()
+const isMobile = ref(window.innerWidth <= 768)
+
+// 🔹 判斷是否為手機裝置
+const handleResize = () => {
+  isMobile.value = window.innerWidth <= 768
+}
 
 onMounted(() => {
+  window.addEventListener('resize', handleResize)
+
   const topbar = document.querySelector('.topbar')
   if (topbar) topbar.classList.add('member-topbar')
 
@@ -117,17 +93,41 @@ onMounted(() => {
   if (userData) {
     user.value = JSON.parse(userData)
     if (!user.value.Name || !user.value.Phone) {
-      alert('請先完善個人資料')
-      router.push('/member/complete-profile')
+      console.warn('提醒：會員資料尚未完善')
     }
   } else {
     router.push('/login')
   }
 })
+
+onBeforeUnmount(() => {
+  const topbar = document.querySelector('.topbar')
+  if (topbar) topbar.classList.remove('member-topbar')
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize)
+})
 </script>
 
-
 <style scoped>
+/* ===============================
+   整體版面
+=============================== */
+.member-layout {
+  display: flex;
+  background: #f8f9fa;
+  min-height: 100vh;
+}
+
+/* 🔹 手機版：Sidebar 改為浮出、主內容單欄 */
+.member-layout.mobile-layout {
+  display: block;
+}
+
+/* ===============================
+   主內容區
+=============================== */
 .member-content {
   background: #f8f9fa;
   min-height: 100vh;
@@ -139,16 +139,6 @@ onMounted(() => {
   background: linear-gradient(135deg, #733DB1, #9b59d0);
   color: white;
 }
-
-/* 覆蓋 TopBar 在會員中心頁面的樣式 */
-:deep(.topbar.member-topbar) {
-  position: fixed !important;
-  background: #733DB1 !important;  /* 改成紫色或白底都行 */
-  color: white !important;
-  opacity: 1 !important;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-
 
 /* 資訊卡樣式 */
 .info-card {
@@ -169,8 +159,6 @@ onMounted(() => {
   padding: 12px;
 }
 
-
-
 /* 按鈕樣式 */
 .btn-outline-primary {
   color: #733DB1;
@@ -181,8 +169,12 @@ onMounted(() => {
   border-color: #733DB1;
   color: #fff;
 }
-.btn-outline-secondary:hover {
-  background: #6c757d;
-  color: #fff;
+
+/* 覆蓋 TopBar */
+:deep(.topbar.member-topbar) {
+  position: fixed !important;
+  background: #733DB1 !important;
+  color: white !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 </style>

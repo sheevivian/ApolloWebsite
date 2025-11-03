@@ -55,27 +55,37 @@
     </nav>
   <div class="member me-5">
   <ul>
+    <!-- 已登入：顯示頭貼 + 下拉選單 -->
     <li class="member-item" v-if="isLoggedIn">
-  <!-- 已登入時顯示下拉選單 -->
-  <RouterLink to="/member" class="member-link text-white text-decoration-none fs-3">
-    <i class="fi fi-tr-circle-user"></i>
-  </RouterLink>
+      <RouterLink to="/member" class="member-link text-white text-decoration-none">
+        <img
+          v-if="userAvatar"
+          :src="userAvatar"
+          alt="會員頭貼"
+          class="member-avatar"
+        />
+        <i v-else class="fi fi-tr-circle-user fs-3"></i>
+      </RouterLink>
 
-  <div class="member-menu">
-    <ul class="member-dropdown">
-      <li><RouterLink to="/member/user">個人資料</RouterLink></li>
-      <li><RouterLink to="/member/vip">會員等級</RouterLink></li>
-      <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
-      <li><RouterLink to="/member/like">收藏</RouterLink></li>
-      <li><RouterLink to="/member/setup">設定</RouterLink></li>
-      <li><a href="#" @click.prevent="logout">登出</a></li>
-    </ul>
-  </div>
-</li>
+      <div class="member-menu">
+        <ul class="member-dropdown">
+          <li><RouterLink to="/member/user">個人資料</RouterLink></li>
+          <li><RouterLink to="/member/vip">會員等級</RouterLink></li>
+          <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
+          <li><RouterLink to="/member/like">收藏</RouterLink></li>
+          <li><RouterLink to="/member/setup">設定</RouterLink></li>
+          <li><a href="#" @click.prevent="logout">登出</a></li>
+        </ul>
+      </div>
+    </li>
 
-<li v-else @click="goToLogin" class="text-white fs-4" style="cursor:pointer;">
-  <i class="fi fi-tr-circle-user"></i> 登入
-</li>
+    <!-- 未登入：顯示登入圖示 + 提示 -->
+    <li v-else class="member-item-guest" @click="goToLogin">
+      <div class="guest-icon">
+        <i class="fi fi-tr-circle-user fs-3"></i>
+      </div>
+      <div class="login-tooltip">請先登入會員</div>
+    </li>
 
   </ul>
 </div>
@@ -95,26 +105,57 @@ export default {
     const route = useRoute();
     const router = useRouter();
 
-    // ==================== 點會員圖案跳轉登入頁 ====================
-    const goToLogin = () => {
-      const isLoggedIn = localStorage.getItem('token'); // ← 這裡可以改成你判斷登入的方式
-      if (isLoggedIn) {
-        router.push('/member'); // 已登入 → 進會員中心
-      } else {
-        router.push('/login'); // 未登入 → 進登入頁
-      }
-    };
+    // ==================== 會員相關 ====================
     const isLoggedIn = ref(!!localStorage.getItem('token'))
+    const userAvatar = ref(null)
 
-      // 當使用者登入或登出時更新狀態
-      watchEffect(() => {
-        isLoggedIn.value = !!localStorage.getItem('token')
-      })
+    // 載入會員頭貼
+    const loadUserAvatar = () => {
+      const userData = localStorage.getItem('user')
+      if (userData) {
+        try {
+          const user = JSON.parse(userData)
+            if (user.AvatarOption) {
+              userAvatar.value = `/img/avatars/avatar${user.AvatarOption}.png`
+            } else {
+              userAvatar.value = `/img/avatars/avatar1.png` // 預設頭像
+}
+        } catch (e) {
+          console.error('解析會員資料失敗', e)
+        }
+      }
+    }
+
+    // 當使用者登入或登出時更新狀態
+    watchEffect(() => {
+      isLoggedIn.value = !!localStorage.getItem('token')
+      if (isLoggedIn.value) {
+        loadUserAvatar()
+      } else {
+        userAvatar.value = null
+      }
+    })
+
+    // 監聽會員資料更新事件
+    const handleUserUpdate = () => {
+      loadUserAvatar()
+    }
+
+    const goToLogin = () => {
+      const isLoggedIn = localStorage.getItem('token')
+      if (isLoggedIn) {
+        router.push('/member')
+      } else {
+        router.push('/login')
+      }
+    }
 
     const logout = () => {
-      localStorage.removeItem('token') // 清除登入資訊
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
+      userAvatar.value = null
       alert('已登出')
-      router.push('/login') // 回登入頁
+      router.push('/login')
     }
 
     // ================= 響應式漢堡選單 =================
@@ -158,18 +199,16 @@ export default {
     };
 
     onMounted(() => {
+      loadUserAvatar()
+      window.addEventListener('user-updated', handleUserUpdate)
       window.addEventListener('click', handleClickOutside);
-      // 監聽視窗大小改變
       window.addEventListener('resize', handleResize);
 
-      // 監聽滾動事件
       $(window).on("scroll.topbar", handleScroll);
       handleScroll();
 
-      // 啟用 Bootstrap tooltip
       document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
 
-      // 下拉選單延遲 + 停留效果（含緩衝區）
       const navItems = document.querySelectorAll(".nav > ul > li,.member-item");
 
       navItems.forEach((item) => {
@@ -202,20 +241,30 @@ export default {
     });
 
     onBeforeUnmount(() => {
+      window.removeEventListener('user-updated', handleUserUpdate)
       $(window).off("scroll.topbar");
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('click', handleClickOutside);
     });
 
-    // 路由切換監控
     watch(() => route.path, () => {
       handleScroll();
       if (isMobile.value) {
-        menuOpen.value = false; // 手機時換頁自動收合漢堡選單
+        menuOpen.value = false;
       }
     });
 
-    return { isMobile, menuOpen, toggleMenu, navRef, hamburgerRef, goToLogin , logout , isLoggedIn };
+    return {
+      isMobile,
+      menuOpen,
+      toggleMenu,
+      navRef,
+      hamburgerRef,
+      goToLogin,
+      logout,
+      isLoggedIn,
+      userAvatar
+    };
   }
 }
 </script>
@@ -252,7 +301,6 @@ export default {
 
   .topbar h4 {
     flex-shrink: 0;
-    /* 左邊 LOGO 不會被壓縮 */
   }
 
   .train {
@@ -279,7 +327,23 @@ export default {
   }
 
 
-/* 會員中心的style */
+/* ================= 會員頭貼樣式 ================= */
+.member-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid white;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.member-avatar:hover {
+  transform: scale(1.1);
+  border-color: #ffa500;
+  box-shadow: 0 0 10px rgba(255, 165, 0, 0.5);
+}
+
 /* ================= 會員中心下拉選單 ================= */
 .member {
   position: relative;
@@ -295,11 +359,15 @@ export default {
   position: relative;
 }
 
-/* 預設隱藏 */
+.member-link {
+  display: inline-block;
+}
+
 .member-dropdown {
   position: absolute;
-  top: 48px;
-  right: 0; /* 👈 改成右對齊 */
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
   background: white;
   border-radius: 15px;
   padding: 10px 0;
@@ -311,12 +379,16 @@ export default {
   z-index: 1000;
 }
 
-/* 滑過 icon 顯示下拉 */
-.member-item:hover > .member-dropdown {
+/* hover 到頭貼時顯示下拉選單 */
+.member-item:hover .member-dropdown {
   display: block;
 }
 
-/* 子項目樣式 */
+/* 保持下拉選單顯示當滑鼠在選單上 */
+.member-dropdown:hover {
+  display: block;
+}
+
 .member-dropdown li a {
   display: inline-block;
   color: black;
@@ -334,14 +406,53 @@ export default {
   border-bottom: none;
 }
 
+/* ================= 未登入時的提示樣式 ================= */
+.member-item-guest {
+  position: relative;
+  cursor: pointer;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.guest-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+}
+
+.login-tooltip {
+  position: absolute;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  color: #733DB1;
+  padding: 8px 16px;
+  border-radius: 8px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  z-index: 1000;
+}
+
+.member-item-guest:hover .login-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
   .member {
     flex-shrink: 0;
-    /* 右邊會員中心固定 */
   }
 
 /* ================= 會員中心下拉選單 ================= */
-
-
 /* 下拉選單 */
 .nav ul li ul {
   position: absolute;
@@ -372,23 +483,19 @@ export default {
   border-bottom: none;
 }
 
-
-
-  /* 針對 RouterLink 移除底線與 hover/focus 變色 */
   .title-link {
-    text-decoration: none; /* 移除底線 */
-    color: #FFFFFF;        /* 文字顏色 */
-    cursor: pointer;       /* 手型 */
+    text-decoration: none;
+    color: #FFFFFF;
+    cursor: pointer;
   }
 
   .title-link:hover,
   .title-link:focus,
   .title-link:active {
-    text-decoration: none; /* 確保 hover/focus/active 無底線 */
-    color: #FFFFFF;        /* 顏色不變 */
+    text-decoration: none;
+    color: #FFFFFF;
   }
 
-  /* 第一層 nav-link（無論 a 或 span） */
   .nav>ul>li>.nav-link {
     position: relative;
     display: inline-block;
@@ -397,7 +504,6 @@ export default {
     text-decoration: none;
   }
 
-  /* 底線效果 */
   .nav>ul>li>.nav-link::after {
     content: "";
     position: absolute;
@@ -410,12 +516,10 @@ export default {
     border-radius: 5px;
   }
 
-  /* hover 第一層 li 時，底線展開 */
   .nav>ul>li:hover>.nav-link::after {
     width: 78%;
   }
 
-  /* hover 顏色變化 */
   .nav>ul>li>.nav-link:hover,
   .nav>ul>li>.nav-link:focus {
     color: #FFFFFF;
@@ -437,8 +541,9 @@ export default {
     }
 
     .nav>ul>li>.nav-link::after {
-      display: none;  /* 隱藏底線 */
+      display: none;
     }
+
     .member-link i {
       width: 42px;
       height: 42px;
@@ -452,12 +557,11 @@ export default {
 
     .member-link:hover i {
       background-color: white;
-      color: #733DB1; /* 你網站主色 */
+      color: #733DB1;
       border-color: #2e0d4d;
-      transform: scale(1.1); /* 稍微放大 */
+      transform: scale(1.1);
       box-shadow: 0 0 8px rgba(43, 76, 140, 0.4);
     }
-
 
     .mx30px{
       margin: 30px 0 !important;
