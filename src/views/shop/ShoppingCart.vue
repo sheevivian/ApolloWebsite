@@ -184,7 +184,7 @@ const currentStep = 0;
 
 // ===== 購物車資料 =====
 const carts = ref([]);
-const userNo = 11;
+const userNo = "11";
 
 // ===== 優惠券相關 =====
 const promotions = ref([]);
