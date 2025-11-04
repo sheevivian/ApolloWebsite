@@ -4,6 +4,7 @@
   import "slick-carousel";
   import "slick-carousel/slick/slick.css";
   import "slick-carousel/slick/slick-theme.css";
+import { RouterLink } from "vue-router";
 
   onMounted(() => {
     $(".ticket-carousel").slick({
@@ -30,58 +31,45 @@
 </script>
 
 <template>
-  <div class="ticket-page bg-white" style="margin-top: -45px; padding-bottom: 30px;">
-    <p class="desc">
-      請選擇欲訂購票券 詳細展覽介紹請前往
-      <a href="#">此連結</a>。
-    </p>
-
-    <div class="ticket-carousel">
-      <div class="ticket active">
-        <span class="badge">中秋特展</span>
-        <h3>Title abc...</h3>
-        <div class="price">
-          一般票價：$80<br />
-          優待票價：$64
-        </div>
-        <a href="#" class="btn">前往訂購</a>
+  <div class="bg-white" style="padding-top: 55px; padding-bottom: 30px; height: 100vh;">
+    <div class="container pt-5">
+      <div class="pb-3" style="border-bottom: 2px solid #000000;">
+        <span class="fs-1 fw-bold me-3">請選擇欲訂購票券</span>
+        <span class="fs-5">詳細展覽介紹請前往<RouterLink to="/show/exhibition">此連結</RouterLink>。</span>
       </div>
-      <div class="ticket"></div>
-      <div class="ticket"></div>
-      <div class="ticket"></div>
-      <div class="ticket"></div>
     </div>
-  </div>
+
+
+      <div class="ticket-carousel">
+        <div class="ticket active">
+          <span class="badge">中秋特展</span>
+          <h3>Title abc...</h3>
+          <div class="price">
+            一般票價：$80<br />
+            優待票價：$64
+          </div>
+          <a href="#" class="btn">前往訂購</a>
+        </div>
+        <div class="ticket"></div>
+        <div class="ticket"></div>
+        <div class="ticket"></div>
+        <div class="ticket"></div>
+      </div>
+    </div>
+
 </template>
 
 <style scoped>
-.ticket-page {
-  text-align: center;
-  color: #333;
-  margin: 0;
-  padding: 2rem;
-}
-
-.desc {
-  margin-top: 1rem;
-  font-weight: bold;
-}
-
-.desc a {
-  color: #007bff;
-  text-decoration: underline;
-}
-
 /* 輪播區 */
-.ticket-carousel {
+:deep(.ticket-carousel) {
   margin: 3rem auto;
-  max-width: 900px; /* 至少 240 * 3 + 間距 */
-  width: 80%;
+  /* max-width: 900px;  */
+  /* width: 80%; */
 }
 
-.ticket {
+:deep(.ticket) {
   width: 240px;
-  height: 380px;
+  height: 600px;
   background: #e0e0e0;
   border-radius: 16px;
   position: relative;
@@ -91,8 +79,8 @@
   color: #333;
 }
 
-.ticket::before,
-.ticket::after {
+:deep(.ticket::before),
+:deep(.ticket::after) {
   content: "";
   position: absolute;
   left: 50%;
@@ -102,18 +90,18 @@
   background: #fff;
   border-radius: 50%;
 }
-.ticket::before {
+:deep(.ticket::before) {
   top: -15px;
 }
-.ticket::after {
+:deep(.ticket::after) {
   bottom: -15px;
 }
 
-.ticket.active {
+:deep(.ticket.active) {
   background: #ffe45c;
 }
 
-.badge {
+:deep(.badge) {
   display: inline-block;
   background: #dc3545;
   color: #fff;
@@ -123,7 +111,7 @@
   margin-bottom: 0.5rem;
 }
 
-.ticket h3 {
+:deep(.ticket h3) {
   font-size: 1.3rem;
   margin: 0.5rem 0;
   white-space: nowrap;
@@ -131,12 +119,12 @@
   text-overflow: ellipsis;
 }
 
-.price {
+:deep(.price) {
   margin-top: 1rem;
   line-height: 1.6;
 }
 
-.btn {
+:deep(.btn) {
   display: block;
   width: 100%;
   background: #7f5fff;
@@ -149,17 +137,20 @@
   text-decoration: none;
 }
 
-.slick-prev:before,
-.slick-next:before {
+:deep(.slick-prev:before),
+:deep(.slick-next:before) {
   color: #ccc;
   font-size: 2rem;
 }
 
-.slick-dots li button:before {
+:deep(.slick-dots li button:before) {
   color: #999;
 }
 
-.slick-dots li.slick-active button:before {
+:deep(.slick-dots li.slick-active button:before) {
   color: #333;
+}
+:deep(.slick-slide) {
+  margin: 0 10px;
 }
 </style>
