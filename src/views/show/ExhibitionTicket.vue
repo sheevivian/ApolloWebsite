@@ -1,6 +1,6 @@
 <script setup>
   import { ref, onMounted, onBeforeUnmount } from "vue";
-  import { RouterLink } from "vue-router";
+  import { RouterLink, useRouter } from "vue-router";
   import $ from "jquery";
   import "slick-carousel";
   import "slick-carousel/slick/slick.css";
@@ -10,6 +10,22 @@
   const baseAddress = "https://localhost:7231";
   const resultExhibis = ref({});
   const activeIndex = ref(0); // 目前選中的票券 index
+
+
+
+  // 重新寫購票按鈕
+  const router = useRouter();
+  const goToShop = () => {
+    router.push('/shop');
+  };
+
+  // 日期格式化
+  function formatDate(dateStr) {
+    // 保持不變
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+  }
 
   // 呼叫展覽
   const fetchExhibis = async () => {
@@ -28,9 +44,9 @@
     $(".ticket-carousel").slick("slickGoTo", index); // 點擊後同步 Slick 位置
   };
 
-  function formatTicPrice(num) {
-    return num.toString().padStart(2, ' ');
-  }
+  // function formatTicPrice(num) {
+  //   return num.toString().padStart(2, ' ');
+  // }
 
 
   onMounted(() => {
@@ -39,12 +55,13 @@
 
     fetchExhibis().then(() => {
       $(".ticket-carousel").slick({
-        centerMode: true,
-        centerPadding: "60px",
         slidesToShow: 5,
         arrows: true,
         dots: true,
         focusOnSelect: true,
+        centerMode: true,
+        centerPadding: "30px",
+        initialSlide: 0,
         responsive: [
           { breakpoint: 768, settings: { slidesToShow: 1 } }
         ]
@@ -73,11 +90,24 @@
     <div class="ticket-carousel">
       <div  v-for="(exhibi, index) in resultExhibis"
             class="ticket"
-            style="padding: 0px"
+            style="padding: 0px;"
             :key="exhibi.ticket.ticketNo"
             @click="selectTicket(index)">
+        <div class="mask"></div>
         <div class="img-wrapper">
           <img :src="exhibi.ticket.imageUrl" style="width: 100%; height: 100% ; object-fit: cover;">
+          <!-- 地點時間 -->
+          <div class="timeLoca">
+            <template v-if="exhibi.ticket.startDate">
+              <div>
+                <i class="fa-solid fa-clock" style="margin-left: 3px; font-size: 18px;"></i>
+                {{ formatDate(exhibi.ticket.startDate) }}~{{ formatDate(exhibi.ticket.endDate) }}
+              </div>
+            </template>
+              <div>
+                <i class="fa-solid fa-location-dot" style="margin-left: 3px; font-size: 20px;"></i>{{ exhibi.ticket.location }}
+              </div>
+          </div>
           <!-- 分類標籤 -->
           <div v-if="exhibi.ticket.ticCateName" class="rounded-pill fs-6 fw-bold cateTag"
             :class="{
@@ -96,12 +126,19 @@
         </div>
         <div class="price fs-5">
           <div v-for="price in exhibi.prices" :key="price.ticketTypeNo" class="ticket-price">
-            <div class="ps-3">{{ price.type }}</div>
+            <div class="ps-4">{{ price.type }}</div>
             <div class="dots"></div>
-            <div class="pe-3 price-amount">${{ formatTicPrice(price.price) }}</div>
+            <div style="font-size: 18px;">$</div>
+            <div class="pe-4 price-amount">{{ price.price }}</div>
           </div>
         </div>
-        <a href="#" class="btn">前往訂購</a>
+        <div class="px-3">
+          <!-- 只有中央票券按鈕才可點 -->
+          <div class="btn btnGoToBook fs-4"
+               @click.stop="activeIndex === index && goToShop()">
+            前往訂購
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -111,7 +148,7 @@
 .ticket-page {
    padding-top: 55px;
    padding-bottom: 30px;
-   height: 100vh;
+   /* height: 100vh; */
    overflow-x: hidden;
 }
 
@@ -122,9 +159,9 @@
   /* width: 80%; */
 }
 
-:deep(.ticket) {
+:deep(.slick-slide .ticket) {
   height: 600px;
-  background: #e0e0e0;
+  background-color: #CDC3D4 !important;
   border-radius: 16px;
   position: relative;
   box-sizing: border-box;
@@ -132,6 +169,7 @@
   color: #333;
   cursor: pointer;
 }
+
 
 :deep(.ticket::before),
 :deep(.ticket::after) {
@@ -152,12 +190,31 @@
   bottom: -30px;
 }
 
-:deep(.ticket h3) {
-  font-size: 1.3rem;
-  margin: 0.5rem 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* 新增遮罩層 */
+:deep(.ticket .mask) {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 16px;
+  z-index: 5;
+  pointer-events: auto !important; /* 攔截滑鼠 */
+}
+
+/* hover 時可淡出一些 */
+:deep(.slick-slide:not(.slick-center):hover .ticket .mask) {
+  background: rgba(0, 0, 0, 0.2);
+  z-index: 3;
+}
+
+:deep(.slick-slide.slick-center .ticket .mask) {
+  background: rgba(0, 0, 0, 0); /* 或 opacity:0 */
+  pointer-events: none !important;
+}
+
+/* 保證內容層在遮罩上方 */
+:deep(.ticket > *:not(.mask)) {
+  position: relative;
+  z-index: 4;
 }
 
 :deep(.price) {
@@ -165,26 +222,70 @@
   line-height: 1.6;
 }
 
-:deep(.btn) {
+:deep(.btnGoToBook) {
+  opacity: 0;
   display: block;
   width: 100%;
-  background: #7f5fff;
-  color: #fff;
+  background-color: #733DB1;
+  color: #FFFFFF;
   text-align: center;
   border-radius: 2rem;
   padding: 0.5rem 0;
   font-weight: bold;
-  margin-top: 2rem;
+  margin-top: 2.5rem;
   text-decoration: none;
+  z-index: 2;
+  border: none;
+}
+
+:deep(.slick-center .btnGoToBook) {
+  opacity: 1;
+  transform: translateY(-1rem);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+/* hover 狀態 */
+:deep(.slick-center .btnGoToBook:hover) {
+  background-color: rgba(115, 61, 177, 0.8); /* 避免太透明，建議 0.8 */
+}
+
+:deep(.slick-center .btnGoToBook:focus),
+:deep(.slick-center .btnGoToBook:active) {
+  opacity: 1;
+  background-color: #572e87 !important;
+  color: #FFFFFF;
+}
+
+:deep(.slick-prev),
+:deep(.slick-next) {
+  z-index: 20; /* 確保顯示在最上層 */
+  width: 100px;
+  height: 100px;
+
+}
+
+/* 可微調位置：往外移出輪播範圍一點 */
+:deep(.slick-prev) {
+  left: 285px;
+}
+:deep(.slick-next) {
+  right: 285px;
 }
 
 :deep(.slick-prev:before),
 :deep(.slick-next:before) {
-  color: #ccc;
-  font-size: 2rem;
+  color: #FFFFFF;
+  font-size: 90px;
+  opacity: 0.8;
+  text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+}
+
+:deep(.slick-dots) {
+  bottom: -50px; /* 向下移出一些距離，可依需求調整 */
 }
 
 :deep(.slick-dots li button:before) {
+  font-size: 12px;
   color: #999;
 }
 
@@ -206,13 +307,9 @@
   text-align: left;
   color: #333;
   cursor: pointer;
-  transition: all 0.3s ease; /* 放大/變色動畫 */
+  transition: all 0.3s ease; /* 變色動畫 */
 }
 
-/* 當滑到中央的 slide，讓票券變黃 */
-:deep(.slick-current .ticket) {
-  background: #ffe45c;
-}
 
 .text-limit-2 {
   display: -webkit-box;
@@ -226,26 +323,72 @@
 .img-wrapper {
   position: relative;
   width: 100%;
-  height: 300px;
+  height: 330px;
   overflow: hidden;
   border-top-right-radius: 16px;
   border-top-left-radius: 16px;
 }
 
-.img-wrapper img {
+:deep(.ticket .img-wrapper img) {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+/* 滑鼠移上去 */
+:deep(.ticket:hover .img-wrapper img) {
+  transform: scale(1.05); /* 輕微放大效果 */
 }
 
 /* 遮罩層 */
-.img-wrapper::after {
+/* 上暈 */
+:deep(.ticket .img-wrapper)::after {
   content: "";
   position: absolute;
-  inset: 0; /* 等同 top:0; left:0; right:0; bottom:0 */
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.3));
-  pointer-events: none; /* 不影響點擊 */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 130px; /* 暈框高度 */
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0));
+  pointer-events: none; /* 不影響滑鼠 */
   z-index: 1;
+}
+
+/* 下暈 */
+:deep(.ticket .img-wrapper)::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 180px; /* 暈框高度 */
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.8));
+  pointer-events: none; /* 不影響滑鼠 */
+  z-index: 1;
+}
+
+.timeLoca {
+  opacity: 0;
+  color: #FFFFFF;
+  position: absolute;
+  top: 40px;
+  right: 15px;
+  z-index: 2;
+  text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+  font-size: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+}
+
+/* 輪到中間的 ticket 時顯示 */
+:deep(.slick-center .ticket .timeLoca) {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(1rem);
+  top: 24px;
+  transition: opacity 0.5s ease, transform 0.5s ease;
 }
 
 .cateTag {
@@ -281,6 +424,9 @@
 }
 
 .price-amount {
+  display: inline-block;
+  width: 60px; /* 固定寬度，確保 $ 對齊 */
+  text-align: right; /* 右對齊 */
   white-space: nowrap; /* 防止換行 */
 }
 
