@@ -3,6 +3,7 @@ import { RouterView, useRoute } from 'vue-router'
 import { ref, watch, computed } from 'vue'
 import TopBar from './components/TopBar.vue'
 import ShopTopBar from './components/ShopTopBar.vue'
+import TicketTopBar from './components/TicketTopBar.vue'
 import BackTotop from './components/BackTotop.vue'
 import FooterBar from './components/FooterBar.vue'
 
@@ -19,9 +20,10 @@ watch(route, (newRoute) => {
 
 <template>
   <div class="page-wrapper">
-    <!-- 🔥 只有不是會員中心頁面時才顯示 TopBar、ShopTopBar、Footer -->
+    <!-- 🔥 只有不是會員中心頁面時才顯示 TopBar、ShopTopBar、TicketTopBar、Footer -->
     <TopBar v-if="!isMemberPage" :isHome="isHome" />
     <ShopTopBar v-if="!isMemberPage" />
+    <TicketTopBar v-if="!isMemberPage" />
 
     <main class="content">
       <RouterView />

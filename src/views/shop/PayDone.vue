@@ -1,5 +1,5 @@
 <template>
-  <div id="payBg">
+  <div id="app">
     <header class="cart-header">
       <h1> 線上購物管理 Galactic Shopping Cart</h1>
       <p style="font-size: 16px; text-align: center;">Welcome to Galactic Shopping Cart — where shopping goes beyond the stars.</p>
@@ -13,38 +13,44 @@
       </div>
     </div>
 
+
     <!-- 主要內容：左商品 + 右結帳摘要 -->
+    <main class="main-layout">
+
+      <div class="left-section">
 
           <!-- 結帳區域 -->
     <div class="paybox">
-      <h4 style="font-weight: bold; color: #733DB1;"> <i class="fa-solid fa-circle-check"></i> 感謝您的購買</h4>
-      <div class="payway">
-
-     </div>
+      <br>
+      <div style="margin: 0 auto; scale: 4;color: green;"><i class="fa-solid fa-circle-check"></i></div>
+<br><br>
+    <h2 style="color: green;">交易成功處理</h2>
 
       <hr style=" border: 3px dotted black ;">
+      <p>付款成功！感謝您的購買。</p>
 
 
       <br>
 
-<RouterLink to="/shop/paydone"><button class="checkout-btn" >查看訂單</button></RouterLink>
 
     </div>
+
       </div>
 
 
 
-
+    </main>
+  </div>
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from "vue";
-import axios from "axios";
-import Swal from 'sweetalert2';
+// ===== 步驟星星 =====
+
+
 
 const steps = ['選擇訂單', '確認訂單', '訂單完成'];
 const currentStep = 2;
-const carts = ref([]);
+
 
 
 </script>
@@ -57,9 +63,9 @@ body {
   font-family: 'Poppins', sans-serif;
 }
 /* ===== 背景與主架構 ===== */
-#payBg {
-  min-height: 200vh;
-  background-image: url("https://cdn.pixabay.com/photo/2017/08/10/00/40/stars-2616537_1280.jpg");
+#app {
+  min-height: 100vh;
+  background-color: white;
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
@@ -68,73 +74,66 @@ body {
 }
 
 .cart-header {
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.15) 0%,
-    rgba(0, 0, 0, 0.819) 100%
-  ),
-  radial-gradient(
-    at top center,
-    rgba(255, 255, 255, 0.40) 0%,
-    rgba(0, 0, 0, 0.40) 120%
-  ) #989898 !important;
-  background-blend-mode: multiply, multiply !important;
-  color: #cdb3ea;
-  padding-top: 3%;
+  position: sticky;
+  margin-top: 2%;
+  background: linear-gradient(135deg, black , #51208e );
+  color: white;
+  padding: 40px 20px;
+  text-align: center;
+  border-bottom: 5px solid #cfc2ff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
 
-  margin-top: 20px;
+.cart-header h1 {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.cart-header p {
+  font-size: 15px;
+  opacity: 0.9;
+}
+
+/* ===== 表格樣式 ===== */
+.product-container {
   display: flex;
   flex-direction:column;
-  justify-content: center;
-  align-items: center;
-   font-family: 'Elsie Swash Caps', 'Microsoft JhengHei', '微軟正黑體', sans-serif;
-}
-
-h1 {
-  font-size: 1.8rem;
-  font-weight: bold;
-  margin: 0;
+  gap: 30px; /* 控制商品與票券之間距離 */
 }
 
 
 
+.product-list {
+  margin-bottom: 0; /* 由 main gap 控制上下間距 */
+  margin: 0 auto;
+  width: 850px;
+  flex: 3.5;
 
-
-/* ===== 總計區塊 ===== */
-.precount {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  font-size: 16px;
-  color: white;
+  background-color: rgba(255, 255, 255, 0.88);
+  border-radius: 1px;
+  border: #8e8e91f9  inset 15px;
+  padding: 20px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  color: #333;
 }
 
-.precount button {
-  background-color: #6c5ce7;
-  border: none;
-  color: white;
-  padding: 16px 16px;
-  border-radius: 8px;
-  cursor: pointer;
+
+.column-header th {
+  background-color: #AE97C7 !important;
+  border-radius: 2px;
+  color: white !important;
+  text-align: center;
 }
 
-.precount button:hover {
-  background-color: #e40404;
+.table td, .table th {
+  text-align: center;
+  vertical-align: middle;
 }
 
-/* ===== 勾選框樣式 ===== */
-.form-check {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin: 4px 0;
-}
 
-.form-check-input {
-  margin: 0 !important;
-}
+
+
 
 .main-layout {
   display: flex;
@@ -145,6 +144,11 @@ h1 {
 
 
 
+
+.summary-card p {
+  font-size: 16px;
+  margin: 8px 0;
+}
 
 .checkout-btn {
   background-color: #7f26ae;
@@ -159,7 +163,7 @@ h1 {
 }
 
 .checkout-btn:hover {
-  background-color: #5a1983;
+  background-color: #bcaac8;
 }
 .main-layout {
   display: flex;
@@ -173,32 +177,14 @@ h1 {
   flex: 3;
 }
 
-.right-summary {
-  flex: 1;
-  position: sticky;
-  top: 100px;
-}
 
 
-.delivery-card{ background:#a083b4 ;
-  padding: 20px;
-  margin-right: 80%;
-  width: 500px;
-  border-radius: 5px;
-   border: #8e8e91f9  inset 15px;
-  box-shadow: 0 0 10px rgba(74, 44, 122, 0.3);}
 
-
-  .delivery-card h3 {
-  text-align: center;
-  color: #e7e5eb;
-  margin-bottom: 15px;
-}
 .checkout-btn {
-  width: 30%;
+  width: 100%;
   margin-top: 10px;
   padding: 10px;
-  background-color: #7f26ae;
+  background-color: #bfd9dd;
   color: white;
   border: none;
   border-radius: 8px;
@@ -210,90 +196,73 @@ h1 {
   scale: 1.05;
 }
 
-/* 時間軸容器 */
+/* === 時間軸 === */
 .progress-container {
   display: flex;
-  justify-content: space-between; /* 三個星星左右平均分布 */
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;  /* ⭐ 改成靠左 */
+  width: 70%;
+  margin: 20px 0 -550px 0;
+  margin-left: 5%;          /* ⭐ 想往左多少就調這裡 */
   position: relative;
-  margin: 40px auto;
-  width: 90%;       /* 容器寬度佔 90% */
-  max-width: 1200px; /* 可視情況調整最大寬度 */
-  padding: 0 40px;  /* 左右留白 */
 }
 
-/* 底線 */
 .progress-container::before {
-  content: '';
-  background: #8d919491;
+  content: "";
   position: absolute;
-  top: 50%;
-  left: 5%;
-  width: 90%;      /* 拉滿容器 */
-  height: 4px;
-  transform: translateY(-50%);
+  left: 28px;               /* ⭐線的位置，越小越靠左 */
+  top: 80px;
+  bottom: 20px;
+  width: 3px;
+  height: 450px;
+  background-color: #7f26ae;   /* ✅線顏色回來 */
   z-index: 0;
-  border-radius: 2px;
 }
 
-/* 每個步驟星星 */
-.progress-step {
+.step-wrapper {
+  display: flex;
+  align-items: center;
+  margin: 75px 0;
   position: relative;
+  z-index: 1;               /* ⭐讓星星浮在線上面，不被吃掉 */
+}
+.progress-step {
   z-index: 1;
-  background-image: linear-gradient(to top, #cd9cf2 0%, #f6f3ff 100%);;
-  color: #f2f2f8;
   width: 60px;
   height: 60px;
+  background: linear-gradient(to top, #e4d4ff, #c3a6ff);
+  color: #fff;
   display: flex;
   justify-content: center;
   align-items: center;
   font-weight: bold;
   transition: 0.3s ease;
   clip-path: polygon(
-    50% 0%,
-    61% 35%,
-    98% 35%,
-    68% 57%,
-    79% 91%,
-    50% 70%,
-    21% 91%,
-    32% 57%,
-    2% 35%,
-    39% 35%
+    50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%,
+    50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%
   );
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  padding: 10px;
+
 }
 
 .progress-step.active {
-  background-image: linear-gradient(to top, #5f72bd 0%, #9b23ea 100%);
-  color: #f2f1fc;
+  background: linear-gradient(to top, #6f43b9, #b06dfc);
 }
 
-/* 標籤 */
 .progress-label {
-  position: absolute;
-  top: 70px;      /* 調整文字與星星距離 */
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.9rem;
-  color: #f0f0f4;
-  opacity: 0.9;
-}
-
-/* 步驟包裹器 */
-.step-wrapper {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  margin-top: 10px;
+  font-size: 0.95rem;
+  color: #4a2c7a;
 }
 .paybox{
-  background-color: #dedddd ;
-  color: #7f26ae;
+  background-color: #dcdddc ;
+  color: green;
  text-align: center;
  margin: 0 auto;
-width: 850px;
- margin-top: 120px;
- padding: 50px;
+width: 1000px;
+ margin-top: 25px;
+ padding: 20px;
   border-radius: 10px;
 
 }
@@ -304,4 +273,3 @@ width: 850px;
 
 }
 </style>
-
