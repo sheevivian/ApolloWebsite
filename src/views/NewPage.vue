@@ -59,7 +59,7 @@
       <!-- 內容 -->
       <div class="news-list my-4" data-aos="fade-up" data-aos-delay="200">
         <!-- 載入中 -->
-        <div v-if="isLoading" class="loading-message text-center py-5">
+        <div v-if="isLoading" class="loading-message text-center py-5 text-secondary">
           <p class="h4">內容載入中...</p>
         </div>
 
