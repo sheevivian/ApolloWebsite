@@ -17,44 +17,55 @@
         </button>
       </div>
 
-      <div class="posts-list">
-        <div
-          v-for="post in posts.items"
-          :key="post.no"
-          class="post-card"
-        >
-          <img
-            :src="post.images[post.carouselIndex || 0]?.url"
-            class="post-img"
-            data-bs-toggle="modal"
-            :data-bs-target="'#postModal'+post.no"
-          />
+      <div v-if="isLoading" class="loading-message text-center py-5 text-secondary">
+        <p class="h4">內容載入中...</p>
+      </div>
 
-          <!-- Carousel 按鈕 -->
-          <button
-            v-if="post.images.length > 1"
-            class="carousel-prev"
-            @click.stop="prev(post)"
-          >‹</button>
-          <button
-            v-if="post.images.length > 1"
-            class="carousel-next"
-            @click.stop="next(post)"
-          >›</button>
+      <div v-else>
+        <div class="posts-list">
+          <div
+            v-for="post in posts.items"
+            :key="post.no"
+            class="post-card"
+          >
+            <img
+              :src="post.images[post.carouselIndex || 0]?.url"
+              class="post-img"
+              data-bs-toggle="modal"
+              :data-bs-target="'#postModal'+post.no"
+            />
 
-          <!-- 愛心 / 收藏 -->
-          <div class="card-actions fs-4">
-            <span><i class="fa-solid fa-heart" style="color: red;"></i>{{ post.likeCount }}</span>
-            <span><i class="fa-solid fa-bookmark" style="color: rgb(70, 200, 240);"></i>{{ post.favoriteCount }}</span>
-          </div>
+            <!-- Carousel 按鈕 -->
+            <button
+              v-if="post.images.length > 1"
+              class="carousel-prev"
+              @click.stop="prev(post)"
+            >‹</button>
+            <button
+              v-if="post.images.length > 1"
+              class="carousel-next"
+              @click.stop="next(post)"
+            >›</button>
 
-          <!-- hover 底部展開文字層 -->
-          <div class="card-hover-overlay">
-            <div class="post-user">{{ post.userName }}</div>
-            <div class="post-content">{{ post.content }}</div>
+            <!-- 愛心 / 收藏 -->
+            <div class="card-actions fs-4">
+              <span class="me-1"><i class="fa-solid fa-heart" style="color: red;"></i>{{ post.likeCount }}</span>
+              <span class="me-1"><i class="fa-solid fa-comment-dots" style="color: rgb(70, 200, 240);"></i>{{ post.commentCount }}</span>
+              <span><i class="fa-solid fa-bookmark" style="color: #ffa500;"></i>{{ post.favoriteCount }}</span>
+            </div>
+
+            <!-- hover 底部展開文字層 -->
+            <div class="card-hover-overlay">
+              <div class="post-user">{{ post.userName }}</div>
+              <div class="post-content">{{ post.content }}</div>
+            </div>
           </div>
         </div>
       </div>
+
+
+
+
     </div>
 
     <!-- 🔹 每篇貼文的 Bootstrap Modal -->
@@ -153,6 +164,7 @@ async function fetchAllPosts(page) {
       return;
     }
     const data =await res.json();
+    console.log(data)
     // 將每篇貼文的圖片依 sortOrder 排序，並初始化 carouselIndex
     posts.value.items = data.items.map(post => ({
       ...post,
@@ -164,6 +176,23 @@ async function fetchAllPosts(page) {
     console.error(error);
   } finally {
     isLoading.value = false;
+  }
+}
+
+async function fetchCreatPosts() {
+  try {
+    const res = await fetch(baseFaqsUrl,
+    {method: "POST", headers: { "Content-Type": "application/json" }});
+
+    if (!res.ok) {
+      alert("API取得失敗");
+      posts.value.items = [];
+      return;
+    }
+    const data =await res.json();
+    console.log(data)
+  } catch (error) {
+    console.error(error);
   }
 }
 
