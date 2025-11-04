@@ -7,6 +7,8 @@
 import { RouterLink } from "vue-router";
 
   onMounted(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
     $(".ticket-carousel").slick({
       centerMode: true,
       centerPadding: "60px",
