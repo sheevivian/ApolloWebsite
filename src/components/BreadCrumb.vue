@@ -43,6 +43,10 @@ const nameMap = {
   show: '展覽活動',
   exhibition: '展覽資訊',
   event: '活動總覽',
+  'event-filter': '活動篩選結果',
+  registration: '活動報名',
+  'event-past':'過往活動回顧',
+  //YY
 
   star: '星空探索',
   knowledge: '宇宙新知',
