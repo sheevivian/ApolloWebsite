@@ -74,6 +74,8 @@ const scorpioProductsRandom3 = ref([]); // 改成 ref
 
   // 網頁載入時自動呼叫 API
   onMounted(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    
     fetchLatestProducts();
     fetchTopSellingProducts();
     fetchTelProducts();

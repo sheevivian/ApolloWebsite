@@ -317,13 +317,13 @@ onBeforeUnmount(() => {
               :to="`/show/exhibition/${exhibi.ticketNo}`"
               class="d-flex flex-column text-decoration-none text-black"
               style="display: block;">
-              <div class="d-flex flex-row bg-white p-3 gap-3 align-items-center" style="width: 890px;">
+              <div class="d-flex flex-row bg-white align-items-center" style="width: 890px;">
                 <!-- 展覽圖片 -->
                 <div style="width:400px; height:400px;">
-                  <img :src="exhibi.imageUrl" alt="" style="width:400px; height:400px; object-fit:cover; border-radius: 20px;"/>
+                  <img :src="exhibi.imageUrl" alt="" style="width:400px; height:400px; object-fit:cover;"/>
                 </div>
                 <!-- 展覽介紹 -->
-                <div>
+                <div class="p-4">
                   <!-- 分類標籤 -->
                   <div v-if="exhibi.ticCateName" class="rounded-pill fs-6 fw-bold"
                     :class="{

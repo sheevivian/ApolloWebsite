@@ -19,15 +19,15 @@
 
       <div class="posts-list">
         <div
-          v-for="post in posts"
-          :key="post.id"
+          v-for="post in posts.items"
+          :key="post.no"
           class="post-card"
-          data-bs-toggle="modal"
-          :data-bs-target="'#postModal'+post.id"
         >
           <img
-            :src="post.images.length > 0 ? post.images[post.carouselIndex] : 'https://via.placeholder.com/378x500?text=No+Image'"
+            :src="post.images[post.carouselIndex || 0]?.url"
             class="post-img"
+            data-bs-toggle="modal"
+            :data-bs-target="'#postModal'+post.no"
           />
 
           <!-- Carousel 按鈕 -->
@@ -44,13 +44,13 @@
 
           <!-- 愛心 / 收藏 -->
           <div class="card-actions fs-4">
-            <span><i class="fa-solid fa-heart"></i>{{ post.likes }}</span>
-            <span><i class="fa-solid fa-bookmark"></i>{{ post.favorites }}</span>
+            <span><i class="fa-solid fa-heart" style="color: red;"></i>{{ post.likeCount }}</span>
+            <span><i class="fa-solid fa-bookmark" style="color: rgb(70, 200, 240);"></i>{{ post.favoriteCount }}</span>
           </div>
 
           <!-- hover 底部展開文字層 -->
           <div class="card-hover-overlay">
-            <div class="post-user">{{ post.user }}</div>
+            <div class="post-user">{{ post.userName }}</div>
             <div class="post-content">{{ post.content }}</div>
           </div>
         </div>
@@ -59,10 +59,10 @@
 
     <!-- 🔹 每篇貼文的 Bootstrap Modal -->
     <div
-      v-for="post in posts"
-      :key="'modal-'+post.id"
+      v-for="post in posts.items"
+      :key="'modal-'+post.no"
       class="modal fade"
-      :id="'postModal'+post.id"
+      :id="'postModal'+post.no"
       tabindex="-1"
       aria-hidden="true"
     >
@@ -75,7 +75,7 @@
           <div class="modal-body">
             <p>{{ post.content }}</p>
             <div v-for="img in post.images" :key="img" class="mb-3">
-              <img :src="img" class="img-fluid rounded" />
+              <img :src="img.url" class="img-fluid rounded" />
             </div>
           </div>
           <div class="modal-footer border-secondary">
@@ -86,7 +86,7 @@
     </div>
 
     <!-- 🔹 新增貼文 Modal -->
-    <div class="modal fade" id="addPostModal" tabindex="-1" aria-hidden="true">
+    <!-- <div class="modal fade" id="addPostModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content bg-dark text-white">
           <div class="modal-header border-secondary">
@@ -118,7 +118,7 @@
           </div>
         </div>
       </div>
-    </div>
+    </div> -->
 
   </div>
 </template>
@@ -128,90 +128,83 @@
 import { ref, onMounted } from "vue";
 import BreadCrumb from "../components/BreadCrumb.vue";
 
-onMounted(() => {
-  window.scrollTo({ top: 0, behavior: "smooth" });
+const baseFaqsUrl = "https://localhost:7231/api/Posts";
+const currentPage = ref(1);
+const pageSizeOptions = [5, 10, 15, 20, 25, 30]; // 下拉選單選項
+const pageSize = ref(10); // 預設 10 筆
+const isLoading = ref(false);
+const posts = ref({
+  page: 1,
+  pageSize: 20,
+  total: 0,
+  totalPages: 0,
+  items: []
 });
 
-const posts = ref([
-  {
-    id: 1,
-    title: "星際論壇第一篇",
-    user: "Alice",
-    category: "科技",
-    content: "這是第一篇貼文內容，文字會超過兩行...",
-    images: [
-      "https://images.pexels.com/photos/844297/pexels-photo-844297.jpeg",
-      "https://images.pexels.com/photos/12469412/pexels-photo-12469412.jpeg",
-    ],
-    likes: 12,
-    favorites: 3,
-    carouselIndex: 0,
-  },
-  {
-    id: 2,
-    title: "第二篇貼文",
-    user: "Bob",
-    category: "天文",
-    content: "第二篇貼文內容，短一些",
-    images: [],
-    likes: 5,
-    favorites: 1,
-    carouselIndex: 0,
-  },
-  {
-    id: 3,
-    title: "第三篇貼文",
-    user: "Carol",
-    category: "探索",
-    content: "第三篇貼文內容，有一張圖片",
-    images: [
-      "https://images.pexels.com/photos/844297/pexels-photo-844297.jpeg",
-    ],
-    likes: 8,
-    favorites: 2,
-    carouselIndex: 0,
-  },
-]);
+async function fetchAllPosts(page) {
+  try {
+    isLoading.value = true;
+    const res = await fetch(`${baseFaqsUrl}?page=${page}&pageSize=${pageSize.value}`,
+    {method: "GET", headers: { "Content-Type": "application/json" }});
 
-const newPost = ref({
-  title: "",
-  user: "",
-  content: "",
-  imageUrls: "",
+    if (!res.ok) {
+      alert("API取得失敗");
+      posts.value.items = [];
+      return;
+    }
+    const data =await res.json();
+    // 將每篇貼文的圖片依 sortOrder 排序，並初始化 carouselIndex
+    posts.value.items = data.items.map(post => ({
+      ...post,
+      images: post.images.sort((a, b) => a.sortOrder - b.sortOrder),
+      carouselIndex: 0
+    }));
+    currentPage.value = data.page;
+  } catch (error) {
+    console.error(error);
+  } finally {
+    isLoading.value = false;
+  }
+}
+
+onMounted(() => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  fetchAllPosts(1)
 });
 
 function next(post) {
+  if (!post.carouselIndex) post.carouselIndex = 0;
   post.carouselIndex = (post.carouselIndex + 1) % post.images.length;
 }
 
 function prev(post) {
-  post.carouselIndex =
-    (post.carouselIndex - 1 + post.images.length) % post.images.length;
+  if (!post.carouselIndex) post.carouselIndex = 0;
+  post.carouselIndex = (post.carouselIndex - 1 + post.images.length) % post.images.length;
 }
 
-function addPost() {
-  const id = posts.value.length + 1;
-  const imgs = newPost.value.imageUrls
-    ? newPost.value.imageUrls.split(",").map((s) => s.trim())
-    : [];
-  posts.value.unshift({
-    id,
-    title: newPost.value.title,
-    user: newPost.value.user,
-    category: "未分類",
-    content: newPost.value.content,
-    images: imgs,
-    likes: 0,
-    favorites: 0,
-    carouselIndex: 0,
-  });
-  newPost.value = { title: "", user: "", content: "", imageUrls: "" };
+// function addPost() {
+//   const id = posts.value.length + 1;
+//   const imgs = newPost.value.imageUrls
+//     ? newPost.value.imageUrls.split(",").map((s) => s.trim())
+//     : [];
+//   posts.value.unshift({
+//     id,
+//     title: newPost.value.title,
+//     user: newPost.value.user,
+//     category: "未分類",
+//     content: newPost.value.content,
+//     images: imgs,
+//     likes: 0,
+//     favorites: 0,
+//     carouselIndex: 0,
+//   });
+//   newPost.value = { title: "", user: "", content: "", imageUrls: "" };
 
-  // 關閉 modal
-  const modalEl = document.getElementById("addPostModal");
-  const modal = bootstrap.Modal.getInstance(modalEl);
-  modal.hide();
-}
+//   // 關閉 modal
+//   const modalEl = document.getElementById("addPostModal");
+//   const modal = bootstrap.Modal.getInstance(modalEl);
+//   modal.hide();
+// }
 </script>
 
 <style scoped>
@@ -285,15 +278,15 @@ function addPost() {
 }
 
 .carousel-prev {
-  left: 0px;
+  left: 10px;
 }
 .carousel-next {
-  right: 0px;
+  right: 10px;
 }
 
 .card-actions {
   position: absolute;
-  top: 10px;
+  top: 15px;
   right: 20px;
   color: #fff;
   display: flex;
