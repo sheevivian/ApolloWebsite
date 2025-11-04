@@ -14,12 +14,20 @@ const email = ref('')
 const msg = ref('')
 
 const submit = async () => {
+try {
   const res = await fetch('https://localhost:7231/api/Auth/ForgotPassword', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: email.value })
+    body: JSON.stringify({ email })
   })
-  const data = await res.json()
-  msg.value = data.message
+
+  const text = await res.text()   // 👈 改用 text()，避免 JSON 解析錯誤
+  const data = JSON.parse(text || '{}')
+
+  if (!res.ok) throw new Error(data.message || '伺服器錯誤')
+  alert(data.message)
+} catch (err) {
+  alert(`寄信失敗：${err.message}`)
+}
 }
 </script>
