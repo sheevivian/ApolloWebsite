@@ -73,7 +73,6 @@
           <li><RouterLink to="/member/vip">會員等級</RouterLink></li>
           <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
           <li><RouterLink to="/member/like">收藏</RouterLink></li>
-          <li><RouterLink to="/member/setup">設定</RouterLink></li>
           <li><a href="#" @click.prevent="logout">登出</a></li>
         </ul>
       </div>

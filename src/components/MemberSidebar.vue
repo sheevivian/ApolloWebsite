@@ -68,7 +68,6 @@ const links = [
   { label: '我的活動 / 票券', path: '/member/tickets', icon: 'fi fi-rr-ticket' },
   { label: '收藏', path: '/member/favorite', icon: 'fi fi-rr-heart' },
   { label: '訂單紀錄', path: '/member/orders', icon: 'fi fi-rr-document' },
-  { label: '設定', path: '/member/settings', icon: 'fi fi-rr-settings' }
 ]
 
 const isActive = (path) => route.path === path
