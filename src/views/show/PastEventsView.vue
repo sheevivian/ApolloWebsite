@@ -158,8 +158,8 @@ function onInput() {
   clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {
     currentPage.value = 1;
-    loadPastEvents();
-  }, 000);
+    // loadPastEvents();
+  }, 1000);
 }
 
 function search() {

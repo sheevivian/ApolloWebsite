@@ -22,7 +22,7 @@
 
         <template v-else>
           <div v-if="events.length > 0">
-            <p data-aos="fade-right" data-aos-delay="200">共 {{ events.length }} 筆</p>
+            <p data-aos="fade-right" data-aos-delay="200">共 {{ events.length }} 筆精彩活動可供報名</p>
             <div class="m-permanentList">
               <div v-for="event in events" :key="event.id" class="m-permanentList__item" data-aos="flip-right"
                 data-aos-delay="200">

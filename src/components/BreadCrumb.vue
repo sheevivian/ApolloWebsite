@@ -4,13 +4,8 @@
       <li class="breadcrumb-item">
         <a href="http://localhost:5174/"><i class="fa-solid fa-house me-2"></i>首頁</a>
       </li>
-      <li
-        v-for="(crumb, index) in crumbs"
-        :key="index"
-        class="breadcrumb-item"
-        :class="{ active: index === crumbs.length - 1 }"
-        aria-current="page"
-      >
+      <li v-for="(crumb, index) in crumbs" :key="index" class="breadcrumb-item"
+        :class="{ active: index === crumbs.length - 1 }" aria-current="page">
         <template v-if="index !== crumbs.length - 1">
           <router-link :to="crumb.path">{{ crumb.name }}</router-link>
         </template>
@@ -44,8 +39,11 @@ const nameMap = {
   exhibition: '展覽資訊',
   event: '活動總覽',
   'event-filter': '活動篩選結果',
-  registration: '活動報名',
-  'event-past':'過往活動回顧',
+  'event-past': '過往活動回顧',
+  registration: '活動報名資料填寫',
+  'registration-pay':'確認與付款',
+  'registration-success':'報名成功',
+
   //YY
 
   star: '星空探索',
@@ -90,11 +88,11 @@ const crumbs = computed(() => {
 </script>
 
 <style scoped>
-nav{
+nav {
   margin-bottom: 1.5rem;
 }
 
-.breadcrumb-item+.breadcrumb-item::before{
+.breadcrumb-item+.breadcrumb-item::before {
   color: #d6dadf !important;
 }
 

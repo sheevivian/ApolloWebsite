@@ -72,7 +72,11 @@
 
         <section v-if="activities.length > 0" class="s-permanentEvents">
           <div class="m-titleBox">
+          <div class="m-titleBox__txt" data-aos="fade-right" data-aos-delay="200">
+            <h4 class="m-titleDeco"><span>當期</span></h4>
+            <p>報名下一趟星際旅程</p>
           </div>
+        </div>
           <div class="m-permanentList">
             <div v-for="item in activities" :key="item.no" class="m-permanentList__item" data-aos="flip-right"
               data-aos-delay="200">

@@ -27,9 +27,12 @@ import BreadCrumb from "../../components/BreadCrumb.vue";
   height: 450px;
   background: url("/img/eventcover.jpg")center bottom/cover no-repeat;
   background-repeat: no-repeat;
-  background-position: center bottom; /* 水平置中，底部對齊 */
-  background-size: cover;             /* 填滿容器 */
-  background-attachment: fixed;       /* 背景固定 */
+  background-position: center bottom;
+  /* 水平置中，底部對齊 */
+  background-size: cover;
+  /* 填滿容器 */
+  background-attachment: fixed;
+  /* 背景固定 */
 }
 
 /* 遮罩與文字 */
@@ -39,7 +42,8 @@ import BreadCrumb from "../../components/BreadCrumb.vue";
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(107, 107, 107, 0.082); /* 半透明遮罩 */
+  background: rgba(107, 107, 107, 0.082);
+  /* 半透明遮罩 */
   display: flex;
   justify-content: center;
   align-items: center;
