@@ -14,13 +14,22 @@
           <h4 class="m-titleDeco"><span>回顧</span></h4>
           <p>重溫過往的精彩活動</p>
         </div>
-      </div>
 
+        <div v-if="!loading" class="search-box">
+          <div class="position-relative flex-grow-1">
+            <input id="eventSearchInput" type="text" placeholder="" v-model="query" @input="onInput"
+              @keyup.enter="search" />
+            <label for="eventSearchInput"><i class="fa-solid fa-meteor" style="color: #FFD43B;"></i> 探索宇宙回顧</label>
+          </div>
+          <button class="btnSearch" @click="search">搜尋 🔎</button>
+        </div>
+      </div>
       <div v-if="loading" class="s-loading-placeholder">
         <div class="container text-white text-center"
           style="min-height: 500px; padding: 56px 0; display: flex; align-items: center; justify-content: center;">
           <h4 style="color: #AE97C7;">活動內容載入中...</h4>
         </div>
+        <div style="min-height: 480px;"></div>
       </div>
 
       <template v-else>
@@ -43,9 +52,7 @@
               </RouterLink>
             </div>
           </div>
-
           <PaginationPart :currentPage="currentPage" :totalPages="totalPages" @changePage="handlePageChange" />
-
         </section>
 
         <section v-if="pastEvents.length === 0 && !loading" class="s-empty">
@@ -64,23 +71,22 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from "vue";
 import BreadCrumb from "@/components/BreadCrumb.vue";
-// 引入分頁組件
 import PaginationPart from "@/components/PaginationPart.vue";
 import AOS from "aos";
 import "aos/dist/aos.css";
 
-// --- 狀態與常數 ---
 const API = "https://localhost:7231/api";
 const pastEvents = ref([]);
 const loading = ref(false);
 const error = ref(null);
 
-// 分頁狀態
-const currentPage = ref(1); // 當前頁碼，從 1 開始
-const totalPages = ref(1); // 總頁數
+const query = ref("");
+let debounceTimer = null;
+
+const currentPage = ref(1);
+const totalPages = ref(1);
 const pageSize = ref(12);
 
-// --- 生命週期與初始化 ---
 onMounted(() => {
   window.scrollTo({ top: 0, behavior: "auto" });
   loadPastEvents();
@@ -93,9 +99,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   abort?.abort();
+  clearTimeout(debounceTimer);
 });
-
-// --- 輔助函式 (保持不變) ---
 
 function toQuery(obj) {
   const p = new URLSearchParams();
@@ -149,35 +154,44 @@ function formatPermanentEventTime(startDateStr) {
   return formattedTime;
 }
 
-// --- 核心邏輯 (已修改) ---
+function onInput() {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => {
+    currentPage.value = 1;
+    loadPastEvents();
+  }, 500);
+}
+
+function search() {
+  clearTimeout(debounceTimer);
+  currentPage.value = 1;
+  loadPastEvents();
+}
+
 
 let abort;
-// 載入回顧活動的函式：現在會傳入分頁參數
 async function loadPastEvents() {
   loading.value = true; error.value = null;
   abort?.abort();
   abort = new AbortController();
 
-  // 傳遞 Page 和 PageSize 參數給 API
   const common = {
     IncludePast: true,
     Sort: "TimeDesc",
-    Status: "已結束", // 載入非「報名中」的活動
-    Page: currentPage.value, // 當前頁碼
-    PageSize: pageSize.value, // 每頁大小
+    Status: "已結束",
+    Page: currentPage.value,
+    PageSize: pageSize.value,
+    Keyword: query.value.trim() || undefined,
   };
 
   try {
     const result = await getJSON(`/Events?${toQuery(common)}`, { signal: abort.signal });
 
     pastEvents.value = (result?.items || []).map(mapToCard);
-
-    // 從 API 回應中更新分頁資訊
     totalPages.value = result?.totalPages || 1;
-    currentPage.value = result?.page || 1; // 確認當前頁碼正確
+    currentPage.value = result?.page || 1;
 
     if (pastEvents.value.length === 0 && currentPage.value > 1) {
-      // 如果當前頁沒有資料但頁碼大於 1，可能是最後一頁剛好被刪除了，退回到前一頁
       currentPage.value = currentPage.value - 1;
       loadPastEvents();
       return;
@@ -192,21 +206,19 @@ async function loadPastEvents() {
   } finally {
     loading.value = false;
     AOS.refreshHard();
-    window.scrollTo({ top: 0, behavior: "smooth" }); // 捲動到頁面頂部
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }
 
-// 處理分頁組件發出的事件
 function handlePageChange(page) {
   if (page !== currentPage.value) {
     currentPage.value = page;
-    loadPastEvents(); // 重新載入該頁的活動
+    loadPastEvents();
   }
 }
 </script>
 
 <style scoped>
-/* 完整複製總覽檔案中的 <style scoped> 內容 */
 .about-hero {
   position: relative;
   width: 100%;
@@ -251,6 +263,10 @@ page__breadcrumb {
   padding-bottom: 16px;
 }
 
+.m-titleBox__txt {
+  flex-shrink: 0;
+}
+
 .m-titleBox__txt h4 {
   margin: 0 0 8px;
   font-size: 28px;
@@ -258,7 +274,7 @@ page__breadcrumb {
   color: #d4ebff;
   letter-spacing: 4px;
   display: inline-block;
-  border-bottom: 2px solid #ddd;
+  border-bottom: 2px solid #733db1;
   padding-bottom: 8px;
 }
 
@@ -269,7 +285,7 @@ page__breadcrumb {
 .m-titleBox__txt p {
   margin: 0;
   font-size: 14px;
-  color: whitesmoke;
+  color: #a7a7a7;
 }
 
 .m-arrowRight {
@@ -450,12 +466,79 @@ page__breadcrumb {
   color: #958E98;
 }
 
-.m-titleBox__txt h4 {
-  color: #d4ebff;
-  border-bottom-color: #733db1;
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  width: 40%;
+  max-width: 400px;
 }
 
-.m-titleBox__txt p {
-  color: #a7a7a7;
+@media (max-width: 768px) {
+  .m-titleBox {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .search-box {
+    width: 100%;
+    max-width: none;
+    margin-top: 20px;
+  }
+}
+
+.search-box {
+  position: relative;
+  flex: 1;
+}
+
+.search-box input {
+  width: 100%;
+  border: none;
+  border-bottom: 2px solid #ccc;
+  background: transparent;
+  padding: 8px 0 6px;
+  color: #fff;
+  font-size: 18px;
+  transition: all 0.3s ease;
+}
+
+.search-box input:focus {
+  border-color: #b294ff;
+  outline: none;
+}
+
+.search-box label {
+  position: absolute;
+  left: 0;
+  top: 12px;
+  color: #aaa;
+  font-size: 18px;
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+
+.search-box input:focus+label,
+.search-box input:not(:placeholder-shown)+label {
+  top: -10px;
+  font-size: 14px;
+  color: #b294ff;
+}
+
+.btnSearch {
+  width: 120px;
+  background-color: #b294ff00;
+  border: #b294ff solid 2px;
+  color: #fff;
+  font-size: 18px;
+  padding: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btnSearch:hover {
+  background-color: #733db1;
+  border: #fff solid 2px;
 }
 </style>
