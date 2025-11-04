@@ -330,15 +330,13 @@ function formatDateTime(dateStr) {
   left: 0;
   width: 100%;
   height: 80px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 1) 20%, rgba(0, 0, 0, 0) 100%);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 100%);
   color: #fff;
   display: flex;
   flex-direction: column;
   justify-content: start;
   padding: 10px 20px;
   overflow: hidden;
-  transition: height 0.3s ease;
-  box-sizing: border-box;
   z-index: 4;
 }
 

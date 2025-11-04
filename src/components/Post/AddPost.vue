@@ -1,6 +1,6 @@
 <template>
   <div class="modal fade" id="addPostModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
       <div class="modal-content bg-dark text-white">
         <div class="modal-header border-secondary">
           <h5 class="modal-title">新增貼文</h5>
