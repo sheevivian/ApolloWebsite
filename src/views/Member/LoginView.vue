@@ -16,6 +16,10 @@
         還沒有帳號嗎？
         <RouterLink to="/register" class="register-link">立即註冊</RouterLink>
       </p>
+      <p class="mt-3">
+        <RouterLink to="/forgot-password" class="forgot-link">忘記密碼？</RouterLink>
+      </p>
+
 
       <div class="divider">或使用社群帳號登入</div>
 
@@ -198,6 +202,13 @@ const loginWithLine = () => {
 .register-link:hover {
   text-decoration: underline;
 }
+
+.forgot-link {
+  color: #733DB1;
+  text-decoration: underline;
+  font-size: 14px;
+}
+
 
 .divider {
   margin: 20px 0;

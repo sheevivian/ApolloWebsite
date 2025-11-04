@@ -294,8 +294,17 @@ const router = createRouter({
   path: '/auth/facebook-callback',
   name: 'FacebookCallback',
   component: () => import('@/views/Member/FacebookCallbackView.vue')
-}
-
+},
+{
+  path: '/forgot-password',
+  name: 'ForgotPassword',
+  component: () => import('../views/member/ForgotPasswordView.vue')
+},
+{
+  path: '/reset-password',
+  name: 'ResetPassword',
+  component: () => import('../views/member/ResetPasswordView.vue')
+},
   ],
 });
 
