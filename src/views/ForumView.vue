@@ -120,7 +120,16 @@
     @prev-image="prev"
     @next-image="next"
     @delete-post="handleDeletePost"
+    @edit-post="handleEditPost"
   />
+
+  <EditPostModal
+    ref="editPostModalRef"
+    :post="selectedPost"
+    :userNo="currentUser?.No"
+    @updated="fetchAllPosts(currentPage)"
+  />
+
 </template>
 
 <script setup>
@@ -130,6 +139,7 @@ import BreadCrumb from "../components/BreadCrumb.vue";
 import PaginationPart from "../components/PaginationPart.vue";
 import AddPostModal from "../components/Post/AddPost.vue";
 import PostDetail from "@/components/Post/PostDetail.vue";
+import EditPostModal from "@/components/Post/EditPost.vue";
 
 const baseFaqsUrl = "https://localhost:7231/api/Posts";
 const currentPage = ref(1);
@@ -379,6 +389,17 @@ function openPostDetail(post) {
 function closePostDetail() {
   isPostDetailVisible.value = false;
   selectedPost.value = null; // 清空選中的貼文
+}
+
+function handleEditPost(post) {
+  selectedPost.value = post;
+  // 隱藏 PostDetail
+  isPostDetailVisible.value = false;
+
+  // 顯示 EditPostModal
+  const modalEl = document.getElementById('editPostModal');
+  const modal = new bootstrap.Modal(modalEl);
+  modal.show();
 }
 </script>
 

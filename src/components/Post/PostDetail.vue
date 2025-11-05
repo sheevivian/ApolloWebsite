@@ -8,7 +8,7 @@
           </button>
           <!-- 僅限發文者本人顯示 -->
           <template v-if="currentUserNo && post?.userNo === currentUserNo">
-            <button class="edit-btn" @click="closeModal" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="編輯貼文" data-bs-trigger="hover">
+            <button class="edit-btn" @click.stop="$emit('edit-post', post)" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="編輯貼文" data-bs-trigger="hover">
               <i class="fa-solid fa-pen-to-square"></i>
             </button>
             <button class="trash-btn" @click="confirmDelete" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="刪除貼文" data-bs-trigger="hover">
