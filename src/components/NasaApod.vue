@@ -1,43 +1,39 @@
 <template>
-  <div class="nasa-apod text-center">
-    <!-- 載入動畫 -->
+  <div class="apod-card">
+    <!-- 載入中 -->
     <div v-if="loading" class="loading-spinner">
-      <div class="planet"></div>
-      <p class="mt-3 text-secondary">正在載入哈伯望遠鏡影像資料...</p>
+      <DotLottieVue
+        src="https://lottie.host/460b4dfc-a29b-4ba1-86cf-eb302b843ba8/3Kc3pn2hln.lottie"
+        style="height: 240px; width: 240px; margin-bottom: 12px;"
+        autoplay
+        loop
+      />
+      <p>正在載入哈伯望遠鏡影像資料...</p>
     </div>
 
-    <!-- 主內容 -->
+    <!-- 成功載入 -->
     <div v-else>
-      <h4 class="mb-3">Hubble 觀測影像</h4>
+      <h4 class="apod-title">Hubble 觀測影像</h4>
 
-      <!-- 影像 -->
       <div v-if="imageUrl" class="image-container">
         <a :href="officialUrl" target="_blank">
-          <img :src="imageUrl" alt="Hubble Image" class="img-fluid mb-3" />
+          <img :src="imageUrl" alt="Hubble Image" />
         </a>
       </div>
 
-      <!-- 資訊 -->
-      <div class="observation-info">
+      <div class="apod-info">
         <p>
           <strong>🔭 觀測目標：</strong>{{ targetName || '未知' }}
           <span class="divider">｜</span>
           <strong>🕓 觀測時間：</strong>{{ obsTime || '未知' }}
         </p>
+        <p v-if="description" class="apod-desc">{{ description }}</p>
+        <p v-if="lastUpdate" class="apod-date">📅 最後更新：{{ lastUpdate }}</p>
       </div>
 
-      <p v-if="description" class="description text-muted small px-3">
-        {{ description }}
-      </p>
+      <p v-if="errorMsg" class="apod-error">{{ errorMsg }}</p>
 
-      <p v-if="lastUpdate" class="text-secondary small mb-1">
-        📅 最後更新：{{ lastUpdate }}
-      </p>
-
-      <p v-if="errorMsg" class="text-danger small">{{ errorMsg }}</p>
-
-      <!-- 🔁 切換下一張按鈕 -->
-      <button class="next-btn mt-3" @click="loadHubbleImage" :disabled="loadingNext">
+      <button class="next-btn mt-2" @click="loadHubbleImage" :disabled="loadingNext">
         <span v-if="loadingNext">載入中...</span>
         <span v-else>🔁 換一張星象</span>
       </button>
@@ -47,8 +43,9 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-
+import { DotLottieVue } from '@lottiefiles/dotlottie-vue'
 const title = ref('')
+
 const imageUrl = ref('')
 const description = ref('')
 const targetName = ref('')
@@ -79,8 +76,7 @@ async function fetchWithRetry(url, retries = 3, timeoutMs = 8000) {
     }
   }
 }
-
-// 🖼️ 檢查圖片是否有效
+  // 🖼️ 檢查圖片是否有效
 function checkImage(url) {
   return new Promise(resolve => {
     const img = new Image()
@@ -170,33 +166,94 @@ onMounted(() => loadHubbleImage())
 </script>
 
 <style scoped>
-.nasa-apod {
-  max-width: 700px;
-  margin: 0 auto;
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-  padding-bottom: 16px;
+/* 🌙 外層卡片 */
+.daily-apod-card {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10px) saturate(180%);
+  border-radius: 20px;
+  box-shadow: 0 8px 18px rgba(115, 61, 177, 0.08);
+  padding: 24px 32px;
+  transition: all 0.3s ease;
 }
 
-img {
-  border-radius: 10px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-  max-width: 100%;
-  transition: transform 0.3s;
+/* 標題列 */
+.apod-header {
+  display: flex;
+  align-items: center;
+  color: #733DB1;
+  font-weight: 600;
+  margin-bottom: 16px;
 }
-img:hover {
+
+.apod-header h3 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 0.5px;
+}
+
+/* 主要卡片 */
+.apod-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  padding: 28px 24px;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 320px;
+  color: #733DB1;
+  background: #faf9fc;
+  border-radius: 16px;
+}
+
+.loading-spinner p {
+  margin-top: 12px;
+  font-size: 15px;
+  color: #7a7182;
+}
+
+.image-container img {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(115, 61, 177, 0.15);
+  max-width: 100%;
+  transition: transform 0.3s ease;
+}
+.image-container img:hover {
   transform: scale(1.02);
+}
+
+.apod-info {
+  margin-top: 16px;
+  color: #6f6a75;
+  font-size: 14px;
+}
+.apod-desc {
+  margin-top: 8px;
+  color: #7b7482;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.apod-date {
+  font-size: 13px;
+  color: #999;
+  margin-top: 6px;
 }
 
 .next-btn {
   background-color: #733DB1;
   color: white;
   border: none;
-  padding: 10px 18px;
-  border-radius: 30px;
+  padding: 8px 16px;
+  border-radius: 25px;
   cursor: pointer;
   font-weight: 500;
+  font-size: 14px;
   transition: all 0.3s ease;
 }
 .next-btn:hover {
@@ -208,28 +265,8 @@ img:hover {
   cursor: not-allowed;
 }
 
-.loading-spinner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 300px;
-  color: #733DB1;
-}
-.planet {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #d4ebff, #733db1 70%);
-  box-shadow: 0 0 20px rgba(115, 61, 177, 0.8);
-  animation: spin 2.5s linear infinite, glow 2s ease-in-out infinite alternate;
-}
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-@keyframes glow {
-  from { box-shadow: 0 0 10px rgba(115, 61, 177, 0.6); }
-  to { box-shadow: 0 0 25px rgba(212, 235, 255, 0.9); }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 </style>

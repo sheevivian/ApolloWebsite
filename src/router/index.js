@@ -291,11 +291,6 @@ const router = createRouter({
       name: 'LineCallback',
       component: () => import('@/views/Member/LineCallbackView.vue')
     },
-    {
-      path: '/auth/facebook-callback',
-      name: 'FacebookCallback',
-      component: () => import('@/views/Member/FacebookCallbackView.vue')
-    },
     { path: '/forgot-password',
       redirect: '/login' },
     {
