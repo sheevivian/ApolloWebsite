@@ -69,7 +69,7 @@
 
       <!-- 下拉選單 -->
       <ul class="member-dropdown">
-        <li><RouterLink to="/member/user">個人資料</RouterLink></li>
+        <li><RouterLink to="/member/profile">個人資料</RouterLink></li>
         <li><RouterLink to="/member/vip">會員等級</RouterLink></li>
         <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
         <li><RouterLink to="/member/like">收藏</RouterLink></li>
@@ -139,20 +139,18 @@ export default {
     }
 
     const goToLogin = () => {
-      const isLoggedIn = localStorage.getItem('token')
-      if (isLoggedIn) {
-        router.push('/member')
-      } else {
-        router.push('/login')
-      }
+    if (isLoggedIn.value) {
+    router.push('/member')
+    } else {
+    router.push('/login')
     }
-
-const logout = () => {
-  localStorage.removeItem('token');
-  localStorage.removeItem('user');
-  userAvatar.value = null;
-  alert('已登出');
-};
+    }
+    const logout = () => {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      userAvatar.value = null;
+      alert('已登出');
+    };
     // ================= 響應式漢堡選單 =================
     const isMobile = ref(window.innerWidth < 1300);
     const menuOpen = ref(false);

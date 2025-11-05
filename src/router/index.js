@@ -262,50 +262,85 @@ const router = createRouter({
       component: () => import("../views/star/StarForecast.vue"),
     },
     {
-  path: '/member',
-  name: 'member',
-  component: () => import('../views/Member/MemberHome.vue'),
-},
+      path: '/member',
+      name: 'member',
+      component: () => import('../views/Member/MemberHome.vue'),
+      // ⭐️ 標記：需要登入
+      meta: { requiresAuth: true }
+    },
 {
-  path: '/login',
-  name: 'login',
-  component: () => import('../views/Member/LoginView.vue')
-},
+      path: '/login',
+      name: 'login',
+      // 替換成您新的合併組件檔案路徑
+      component: () => import('../views/Member/LoginRegisterView.vue')
+    },
 {
-  path: '/register',
-  name: 'register',
-  component: () => import('../views/Member/RegisterView.vue')
-},
-{
-  path: '/member/profile',
-  component: () => import('@/views/Member/MemberProfile.vue')
-},
-{
-  path: '/auth/google-callback',
-  name: 'GoogleCallback',
-  component: () => import('@/views/Member/GoogleCallbackView.vue')
-},
-{
-  path: '/auth/line-callback',
-  name: 'LineCallback',
-  component: () => import('@/views/Member/LineCallbackView.vue')
-},
-{
-  path: '/auth/facebook-callback',
-  name: 'FacebookCallback',
-  component: () => import('@/views/Member/FacebookCallbackView.vue')
-},
-{
-  path: '/forgot-password',
-  name: 'ForgotPassword',
-  component: () => import('../views/member/ForgotPasswordView.vue')
-},
-{
-  path: '/reset-password',
-  name: 'ResetPassword',
-  component: () => import('../views/member/ResetPasswordView.vue')
-},
-  ],
-});
+      path: '/member/profile',
+      name: 'memberProfile', // 建議補上 name
+       component: () => import('@/views/Member/MemberProfile.vue'),
+      // ✅ 放在路由物件內部
+       meta: { requiresAuth: true }
+     },
+    {
+      path: '/auth/google-callback',
+      name: 'GoogleCallback',
+      component: () => import('@/views/Member/GoogleCallbackView.vue')
+    },
+    {
+      path: '/auth/line-callback',
+      name: 'LineCallback',
+      component: () => import('@/views/Member/LineCallbackView.vue')
+    },
+    {
+      path: '/auth/facebook-callback',
+      name: 'FacebookCallback',
+      component: () => import('@/views/Member/FacebookCallbackView.vue')
+    },
+    { path: '/forgot-password',
+      redirect: '/login' },
+    {
+    path: '/reset-password',
+    name: 'ResetPassword',
+    // ⚠️ 請確保 'member' 是 'Member'
+    component: () => import('../views/Member/ResetPasswordView.vue')
+    },  ],
+    });
+
+// ... (const router = createRouter({ routes: [...] }) 定義在上面) ...
+
+// ===========================================
+// 🛡️ 全局導航守衛 (Global Navigation Guard)
+// ===========================================
+router.beforeEach((to, from, next) => {
+  // 檢查 localStorage 中是否有 token
+  const isAuthenticated = localStorage.getItem('token')
+
+  // 1. 檢查目標路由是否需要登入 (requiresAuth: true)
+  if (to.meta.requiresAuth) {
+    // 如果需要登入，但用戶未登入
+    if (!isAuthenticated) {
+      // 導向到登入頁面
+      alert('請先登入才能訪問此頁面！');
+      // 將用戶重定向到登入頁，並將目標路徑作為查詢參數 (query) 傳遞
+      // 這樣登入成功後，可以自動跳回原本想去的頁面
+      next({
+        name: 'login',
+        query: { redirect: to.fullPath }
+      })
+    } else {
+      // 如果需要登入，且用戶已登入
+      next() // 繼續導航
+    }
+  } else {
+    // 2. 檢查目標路由是否是登入頁 (如果已登入，則不允許再次訪問登入頁)
+    if (to.name === 'login' && isAuthenticated) {
+        // 如果已經登入，導向到會員主頁 (MemberHome)
+        next({ name: 'member' })
+    } else {
+        // 其他不需要登入的公開頁面
+        next() // 確保 always call next()
+    }
+  }
+})
 
 export default router

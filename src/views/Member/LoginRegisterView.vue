@@ -1,0 +1,931 @@
+<template>
+  <div class="cosmic-auth-page">
+    <!-- 多層星空背景 -->
+    <div class="stars-layer layer-1"></div>
+    <div class="stars-layer layer-2"></div>
+    <div class="stars-layer layer-3"></div>
+
+    <!-- 登入中動畫 -->
+    <transition name="fade">
+      <div v-if="isLoggingIn" class="login-animation-overlay">
+        <div class="rocket-container">
+          <div class="rocket">🚀</div>
+          <div class="rocket-trail"></div>
+        </div>
+        <h2 class="login-text">正在前往宇宙...</h2>
+        <div class="loading-dots">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </transition>
+
+    <!-- 登入成功動畫 -->
+    <transition name="fade">
+      <div v-if="loginSuccess" class="success-overlay">
+        <div class="success-content">
+          <div class="success-icon">✨</div>
+          <h2 class="success-text">歡迎回到宇宙！</h2>
+          <p class="success-subtitle">登入成功，正在進入會員中心...</p>
+        </div>
+      </div>
+    </transition>
+
+    <!-- 登入卡片容器 -->
+    <div class="auth-container">
+      <div class="auth-card">
+        <!-- 表單切換區域 -->
+        <div class="form-area">
+          <div class="form-slider" :style="{ transform: sliderTransform }">
+
+            <!-- 註冊表單 (左邊) -->
+            <div class="form-panel">
+              <h2 class="form-title">
+                <i class="fas fa-user-astronaut"></i>
+                會員註冊
+              </h2>
+
+              <div class="form-content">
+                <div class="input-group">
+                  <input
+                    type="text"
+                    placeholder="帳號"
+                    v-model="registerData.account"
+                    class="cosmic-input"
+                  />
+                </div>
+
+                <div class="input-group">
+                  <input
+                    type="email"
+                    placeholder="Email"
+                    v-model="registerData.email"
+                    class="cosmic-input"
+                  />
+                </div>
+
+                <div class="input-group">
+                  <input
+                    type="password"
+                    placeholder="密碼"
+                    v-model="registerData.password"
+                    class="cosmic-input"
+                  />
+                </div>
+
+                <button
+                  class="cosmic-btn primary"
+                  @click="register"
+                  :disabled="loading"
+                >
+                  <span v-if="!loading">建立帳號</span>
+                  <span v-else>建立中...</span>
+                </button>
+
+                <div class="form-links">
+                  <p>
+                    已經有帳號？
+                    <a @click.prevent="switchTo('login')" class="link">立即登入</a>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 登入表單 (中間) -->
+            <div class="form-panel">
+              <h2 class="form-title">
+                <i class="fas fa-rocket"></i>
+                會員登入
+              </h2>
+
+              <div class="form-content">
+                <div class="input-group">
+                  <input
+                    type="text"
+                    placeholder="帳號或 Email"
+                    v-model="loginData.account"
+                    class="cosmic-input"
+                  />
+                </div>
+
+                <div class="input-group">
+                  <input
+                    type="password"
+                    placeholder="密碼"
+                    v-model="loginData.password"
+                    class="cosmic-input"
+                  />
+                </div>
+
+                <button
+                  class="cosmic-btn primary"
+                  @click="login"
+                  :disabled="loading"
+                >
+                  <span v-if="!loading">啟動登入</span>
+                  <span v-else>傳送中...</span>
+                </button>
+
+                <div class="form-links">
+                  <p>
+                    還沒有帳號？
+                    <a @click.prevent="switchTo('register')" class="link">立即註冊</a>
+                  </p>
+                  <a @click.prevent="switchTo('forgot')" class="link forgot">忘記密碼？</a>
+                </div>
+
+                <div class="divider">
+                  <span>或使用社群帳號登入</span>
+                </div>
+
+                <div class="social-btns">
+                  <button class="social-btn google" @click="loginWithGoogle">
+                    <i class="fab fa-google"></i>
+                    Google
+                  </button>
+                  <button class="social-btn line" @click="loginWithLine">
+                    <i class="fab fa-line"></i>
+                    LINE
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 忘記密碼表單 (右邊) -->
+            <div class="form-panel">
+              <h2 class="form-title">
+                <i class="fas fa-satellite"></i>
+                忘記密碼
+              </h2>
+
+              <div class="form-content">
+                <p class="instruction">
+                  請輸入註冊時的 Email，我們會寄送重設連結給您。
+                </p>
+
+                <div class="input-group">
+                  <input
+                    type="email"
+                    placeholder="Email"
+                    v-model="forgotEmail"
+                    class="cosmic-input"
+                  />
+                </div>
+
+                <button
+                  class="cosmic-btn primary"
+                  @click="submitForgotPassword"
+                >
+                  送出重設連結
+                </button>
+
+                <div class="form-links">
+                  <p>
+                    <a @click.prevent="switchTo('login')" class="link">返回登入</a>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 隱私提示 -->
+        <div class="privacy-notice">
+          <small>
+            登入即表示您同意本服務的
+            <a href="https://apollo.tw/privacy" target="_blank">隱私權政策</a>
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, computed } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+const loading = ref(false)
+const isLoggingIn = ref(false)
+const loginSuccess = ref(false)
+const currentMode = ref('login')
+const forgotEmail = ref('')
+
+const loginData = reactive({
+  account: '',
+  password: ''
+})
+
+const registerData = reactive({
+  account: '',
+  email: '',
+  password: ''
+})
+
+// 計算滑動位置 - 調整順序：註冊(左) 登入(中) 忘記密碼(右)
+const sliderTransform = computed(() => {
+  const positions = {
+    register: 0,        // 註冊在最左邊
+    login: -33.333,     // 登入在中間
+    forgot: -66.666     // 忘記密碼在最右邊
+  }
+  return `translateX(${positions[currentMode.value]}%)`
+})
+
+// 切換表單
+const switchTo = (mode) => {
+  currentMode.value = mode
+}
+
+// 登入成功後的過場動畫
+const showLoginAnimation = async () => {
+  isLoggingIn.value = true
+  await new Promise(resolve => setTimeout(resolve, 2000))
+  isLoggingIn.value = false
+  loginSuccess.value = true
+  await new Promise(resolve => setTimeout(resolve, 1500))
+  loginSuccess.value = false
+}
+
+// 登入
+const login = async () => {
+  if (!loginData.account || !loginData.password) {
+    alert('請輸入帳號與密碼')
+    return
+  }
+
+  loading.value = true
+  try {
+    const res = await fetch('https://localhost:7231/api/Auth/Login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        Account: loginData.account,
+        Password: loginData.password
+      })
+    })
+
+    const data = await res.json()
+
+    if (res.ok && data.success) {
+      const u = data.user
+      const normalizedUser = {
+        No: u.No || u.no,
+        Account: u.Account || u.account,
+        Email: u.Email || u.email,
+        Name: u.Name || u.name,
+        Phone: u.Phone || u.phone,
+        Provider: u.Provider || u.provider,
+        Address: u.Address || u.address
+      }
+
+      localStorage.setItem('token', data.token)
+      localStorage.setItem('user', JSON.stringify(normalizedUser))
+
+      loading.value = false
+      await showLoginAnimation()
+      router.push('/member')
+    } else {
+      alert('登入失敗：' + (data.message || '帳號或密碼錯誤'))
+      loading.value = false
+    }
+  } catch (err) {
+    console.error(err)
+    alert('伺服器連線失敗')
+    loading.value = false
+  }
+}
+
+// 註冊
+const register = async () => {
+  if (!registerData.account || !registerData.email || !registerData.password) {
+    alert('請完整輸入資料')
+    return
+  }
+
+  loading.value = true
+  try {
+    const res = await fetch('https://localhost:7231/api/Auth/Register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        Account: registerData.account,
+        Email: registerData.email,
+        Password: registerData.password
+      })
+    })
+
+    const data = await res.json()
+
+    if (res.ok && data.success) {
+      alert(data.message || '註冊成功！請登入')
+      switchTo('login')
+      registerData.account = ''
+      registerData.email = ''
+      registerData.password = ''
+    } else {
+      alert('註冊失敗：' + (data.message || '未知錯誤'))
+    }
+  } catch (err) {
+    console.error(err)
+    alert('伺服器連線失敗')
+  } finally {
+    loading.value = false
+  }
+}
+
+// 忘記密碼
+const submitForgotPassword = async () => {
+  if (!forgotEmail.value) {
+    alert('請輸入 Email 地址')
+    return
+  }
+
+  try {
+    const res = await fetch('https://localhost:7231/api/Auth/ForgotPassword', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: forgotEmail.value })
+    })
+
+    const text = await res.text()
+    let data = {}
+
+    try {
+      data = JSON.parse(text || '{}')
+    } catch {
+      data.message = res.ok ? '成功寄送' : '伺服器返回了無效內容'
+    }
+
+    if (!res.ok) {
+      alert(data.message || '伺服器錯誤，無法送出信件。')
+      return
+    }
+
+    alert(data.message || '重設密碼連結已送出，請檢查您的 Email！')
+    switchTo('login')
+    forgotEmail.value = ''
+  } catch (err) {
+    console.error(err)
+    alert(`寄信失敗：${err.message}`)
+  }
+}
+
+// Google 登入
+const loginWithGoogle = () => {
+  const clientId = '537815570379-53462outm1tgh6hqprbsq9ppceqntgq9.apps.googleusercontent.com'
+  const redirectUri = 'http://localhost:5173/auth/google-callback'
+  const scope = 'openid email profile'
+
+  const googleAuthUrl =
+    `https://accounts.google.com/o/oauth2/v2/auth?` +
+    `client_id=${clientId}&` +
+    `redirect_uri=${encodeURIComponent(redirectUri)}&` +
+    `response_type=code&` +
+    `scope=${encodeURIComponent(scope)}&` +
+    `access_type=offline`
+
+  window.location.href = googleAuthUrl
+}
+
+// LINE 登入
+const loginWithLine = () => {
+  const clientId = '2008400744'
+  const redirectUri = 'http://localhost:5173/auth/line-callback'
+  const scope = 'profile openid email'
+  const state = crypto.randomUUID()
+
+  localStorage.setItem('line_oauth_state', state)
+
+  const lineAuthUrl =
+    `https://access.line.me/oauth2/v2.1/authorize?` +
+    `response_type=code&` +
+    `client_id=${clientId}&` +
+    `redirect_uri=${encodeURIComponent(redirectUri)}&` +
+    `scope=${encodeURIComponent(scope)}&` +
+    `state=${state}`
+
+  window.location.href = lineAuthUrl
+}
+</script>
+
+<style scoped>
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
+
+/* ========== 宇宙背景 ========== */
+.cosmic-auth-page {
+  min-height: 100vh;
+  position: relative;
+  background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 多層星空 */
+.stars-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-repeat: repeat;
+}
+
+.layer-1 {
+  background-image:
+    radial-gradient(2px 2px at 20% 30%, white, transparent),
+    radial-gradient(2px 2px at 60% 70%, white, transparent),
+    radial-gradient(1px 1px at 50% 50%, white, transparent),
+    radial-gradient(1px 1px at 80% 10%, white, transparent),
+    radial-gradient(2px 2px at 90% 60%, white, transparent);
+  background-size: 200px 200px;
+  animation: twinkle 4s ease-in-out infinite;
+  opacity: 0.5;
+}
+
+.layer-2 {
+  background-image:
+    radial-gradient(1px 1px at 30% 20%, #8ab4f8, transparent),
+    radial-gradient(1px 1px at 70% 80%, #f28cb1, transparent),
+    radial-gradient(1px 1px at 10% 90%, #81c995, transparent);
+  background-size: 300px 300px;
+  animation: twinkle 6s ease-in-out infinite 1s;
+  opacity: 0.3;
+}
+
+.layer-3 {
+  background-image:
+    radial-gradient(3px 3px at 40% 40%, rgba(138, 180, 248, 0.4), transparent),
+    radial-gradient(2px 2px at 85% 15%, rgba(242, 140, 177, 0.4), transparent);
+  background-size: 400px 400px;
+  animation: twinkle 8s ease-in-out infinite 2s;
+  opacity: 0.2;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.8; }
+}
+
+/* ========== 登入中動畫 ========== */
+.login-animation-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.3) 0%, rgba(9, 10, 15, 0.95) 70%);
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.rocket-container {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin-bottom: 40px;
+}
+
+.rocket {
+  font-size: 80px;
+  animation: rocketFly 2s ease-in-out infinite;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.rocket-trail {
+  position: absolute;
+  top: 60%;
+  left: 60%;
+  width: 100px;
+  height: 4px;
+  background: linear-gradient(90deg,
+    rgba(255, 107, 107, 0.8) 0%,
+    rgba(255, 168, 0, 0.6) 50%,
+    transparent 100%);
+  border-radius: 50%;
+  animation: trailPulse 1s ease-in-out infinite;
+  transform-origin: left center;
+  transform: rotate(135deg);
+}
+
+@keyframes rocketFly {
+  0%, 100% {
+    transform: translate(-50%, -50%) rotate(-45deg) translateY(0);
+  }
+  50% {
+    transform: translate(-50%, -50%) rotate(-45deg) translateY(-20px);
+  }
+}
+
+@keyframes trailPulse {
+  0%, 100% {
+    opacity: 0.8;
+    width: 100px;
+  }
+  50% {
+    opacity: 0.4;
+    width: 80px;
+  }
+}
+
+.login-text {
+  color: white;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  text-shadow: 0 0 30px rgba(139, 92, 246, 0.8);
+}
+
+.loading-dots {
+  display: flex;
+  gap: 10px;
+}
+
+.loading-dots span {
+  width: 12px;
+  height: 12px;
+  background: #8b5cf6;
+  border-radius: 50%;
+  animation: dotBounce 1.4s ease-in-out infinite;
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.6);
+}
+
+.loading-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.loading-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes dotBounce {
+  0%, 80%, 100% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+
+/* ========== 登入成功動畫 ========== */
+.success-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at center, rgba(129, 201, 149, 0.3) 0%, rgba(9, 10, 15, 0.95) 70%);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.success-content {
+  text-align: center;
+}
+
+.success-icon {
+  font-size: 100px;
+  animation: successPulse 1s ease-out;
+  margin-bottom: 20px;
+}
+
+@keyframes successPulse {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.success-text {
+  color: white;
+  font-size: 36px;
+  font-weight: 700;
+  margin-bottom: 15px;
+  text-shadow: 0 0 30px rgba(129, 201, 149, 0.8);
+  animation: fadeInUp 0.6s ease-out 0.3s both;
+}
+
+.success-subtitle {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 18px;
+  animation: fadeInUp 0.6s ease-out 0.5s both;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 過場動畫 */
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 0.5s ease;
+}
+
+.fade-enter-from, .fade-leave-to {
+  opacity: 0;
+}
+
+/* ========== 登入卡片 ========== */
+.auth-container {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 560px;
+  padding: 20px;
+}
+
+.auth-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  padding: 40px;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    inset 0 1px 1px rgba(255, 255, 255, 0.1);
+}
+
+/* 表單區域 */
+.form-area {
+  overflow: hidden;
+  height: 600px;
+  position: relative;
+}
+
+.form-slider {
+  display: flex;
+  width: 300%;
+  height: 100%;
+  transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.form-panel {
+  width: 33.333%;
+  flex-shrink: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+/* 標題 */
+.form-title {
+  color: #fff;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 35px;
+  text-align: center;
+  text-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+  width: 100%;
+}
+
+.form-title i {
+  margin-right: 12px;
+  color: #8b5cf6;
+}
+
+/* 表單內容 */
+.form-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 420px;
+}
+
+.input-group {
+  margin-bottom: 20px;
+}
+
+.cosmic-input {
+  width: 100%;
+  padding: 16px 20px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  color: #fff;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+.cosmic-input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 16px;
+}
+
+.cosmic-input:focus {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #8b5cf6;
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+}
+
+/* 按鈕 */
+.cosmic-btn {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: visible;
+}
+
+.cosmic-btn.primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+}
+
+.cosmic-btn.primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 30px rgba(102, 126, 234, 0.6);
+}
+
+.cosmic-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 連結 */
+.form-links {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.form-links p {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.link {
+  color: #8b5cf6;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.link:hover {
+  color: #a78bfa;
+  text-decoration: underline;
+}
+
+.link.forgot {
+  display: block;
+  font-size: 16px;
+}
+
+/* 說明文字 */
+.instruction {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 16px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+/* 分隔線 */
+.divider {
+  position: relative;
+  text-align: center;
+  margin: 25px 0;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 40%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.divider::before {
+  left: 0;
+}
+
+.divider::after {
+  right: 0;
+}
+
+.divider span {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 15px;
+  padding: 0 10px;
+  background: transparent;
+}
+
+/* 社群登入按鈕 */
+.social-btns {
+  display: flex;
+  gap: 12px;
+}
+
+.social-btn {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.social-btn.google {
+  background: #db4437;
+}
+
+.social-btn.line {
+  background: #06C755;
+}
+
+.social-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* 隱私提示 */
+.privacy-notice {
+  margin-top: 25px;
+  text-align: center;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.privacy-notice a {
+  color: #8b5cf6;
+  text-decoration: none;
+}
+
+.privacy-notice a:hover {
+  text-decoration: underline;
+}
+
+/* 響應式設計 */
+@media (max-width: 576px) {
+  .auth-card {
+    padding: 30px 20px;
+  }
+
+  .form-title {
+    font-size: 26px;
+  }
+
+  .social-btns {
+    flex-direction: column;
+  }
+
+  .login-text {
+    font-size: 24px;
+  }
+
+  .success-text {
+    font-size: 28px;
+  }
+}
+</style>
