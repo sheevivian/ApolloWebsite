@@ -1,10 +1,11 @@
+
 <template>
     <div class="complete-profile-page">
         <div class="stars-bg"></div>
         <div class="planets-decoration"></div>
 
-<div class="container pt-4 pb-5">
-              <div class="profile-card mx-auto">
+        <div class="container pt-4 pb-5">
+            <div class="profile-card mx-auto">
                 <div class="text-center mb-4">
                     <h2 class="page-title">編輯個人資料</h2>
                     <p class="page-subtitle">完善您的星際檔案，探索更多宇宙奧秘</p>
@@ -126,6 +127,7 @@ const selectedAvatar = ref(1)
 const loading = ref(false)
 const hasUnsavedChanges = ref(false)
 const showToast = ref(false)
+const isInitialLoad = ref(true) // 🔧 新增：追蹤是否為初始載入
 
 const cities = [
     '台北市','新北市','桃園市','台中市','台南市','高雄市','基隆市','新竹市','嘉義市',
@@ -159,7 +161,7 @@ const cityDistrictMap = {
 }
 const districts = computed(() => cityDistrictMap[city.value] || [])
 
-// 頁面載入時抓會員資料
+// 🔧 修正：頁面載入時抓會員資料
 onMounted(() => {
     const userData = localStorage.getItem('user')
     if (!userData) {
@@ -172,27 +174,47 @@ onMounted(() => {
     phone.value = user.Phone || ''
     selectedAvatar.value = user.AvatarOption || 1
 
-    // 解析地址
+    // 🔧 解析地址 - 確保格式正確
     if (user.Address) {
         const parts = user.Address.split('|')
         city.value = parts[0] || ''
         district.value = parts[1] || ''
         postalCode.value = parts[2] || ''
         street.value = parts[3] || ''
+
+        console.log("📥 載入地址:", {
+            raw: user.Address,
+            city: city.value,
+            district: district.value,
+            postalCode: postalCode.value,
+            street: street.value
+        })
+    }
+
+    // 初始載入時不標記為未儲存
+    hasUnsavedChanges.value = false
+
+    // 🔧 延遲標記載入完成，避免 watch 誤觸發
+    setTimeout(() => {
+        isInitialLoad.value = false
+    }, 100)
+})
+
+// 🔧 修正：欄位變更檢測 - 延遲執行避免初始載入觸發
+watch([name, phone, city, district, postalCode, street, selectedAvatar], () => {
+    if (!isInitialLoad.value) {
+        hasUnsavedChanges.value = true
+    }
+}, { deep: true })
+
+// 🔧 修正：當城市改變時，清空區域選擇
+watch(city, (newCity, oldCity) => {
+    if (newCity !== oldCity && !isInitialLoad.value) {
+        district.value = ''
     }
 })
 
-// 欄位變更檢測
-watch([name, phone, city, district, postalCode, street, selectedAvatar], () => {
-    hasUnsavedChanges.value = true
-})
-
-// 當城市改變時，清空區域選擇
-watch(city, () => {
-    district.value = ''
-})
-
-// 儲存修改
+// 🔧 修正：儲存修改
 const submitProfile = async () => {
     if (!name.value || !phone.value) {
         alert('請填寫姓名和手機號碼')
@@ -209,10 +231,16 @@ const submitProfile = async () => {
 
     loading.value = true
     try {
-        // 組合地址
-        const fullAddress = [city.value, district.value, postalCode.value, street.value]
-            .filter(Boolean)
-            .join('|')
+        // 🔧 修正：組合地址時保持固定格式 (不用 filter)
+        const fullAddress = `${city.value || ''}|${district.value || ''}|${postalCode.value || ''}|${street.value || ''}`
+
+        console.log("📦 Full address sent:", fullAddress)
+        console.log("📦 分解:", {
+            city: city.value,
+            district: district.value,
+            postalCode: postalCode.value,
+            street: street.value
+        })
 
         // 更新基本資料
         const res = await fetch('https://localhost:7231/api/Auth/CompleteProfile', {
@@ -243,8 +271,6 @@ const submitProfile = async () => {
             user.Address = fullAddress
             user.AvatarOption = selectedAvatar.value
             localStorage.setItem('user', JSON.stringify(user))
-
-            // 通知 TopBar 重新載入頭像
             window.dispatchEvent(new Event('user-updated'))
 
             // 顯示成功提示 + 自動跳轉
@@ -282,7 +308,6 @@ function handleBeforeUnload(e) {
 onMounted(() => window.addEventListener('beforeunload', handleBeforeUnload))
 onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnload))
 </script>
-
 <style scoped>
 /* 🌌 整體背景 */
 .complete-profile-page {
@@ -557,67 +582,62 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnl
     transform: translateX(-50%);
     display: flex;
     align-items: center;
-    background: radial-gradient(circle at 30% 30%, rgba(115, 61, 177, 0.95), rgba(60, 40, 130, 0.95)); /* 💜 紫藍星際漸層 */
-    backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: radial-gradient(circle at 30% 30%, rgba(60, 40, 130, 0.9), rgba(20, 10, 60, 0.95));    border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 18px;
     padding: 20px 32px;
-    box-shadow:
-        0 0 20px rgba(115, 61, 177, 0.5),
-        0 0 40px rgba(90, 0, 180, 0.3);
-    color: #fff;
+    box-shadow: 0 0 16px rgba(115, 61, 177, 0.35), 0 0 30px rgba(90, 0, 180, 0.25);    color: #fff;
     font-weight: 500;
     z-index: 3000;
-animation: slideInBounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55), glow-pulse 3s ease-in-out infinite;}
+    animation: glow-pulse 4s ease-in-out infinite;
 
-@keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 20px rgba(115, 61, 177, 0.4), 0 0 40px rgba(90, 0, 180, 0.3); }
-  50% { box-shadow: 0 0 30px rgba(140, 90, 255, 0.8), 0 0 60px rgba(115, 61, 177, 0.6); }
-}
+    @keyframes glow-pulse {
+      0%, 100% { box-shadow: 0 0 16px rgba(115, 61, 177, 0.35), 0 0 30px rgba(90, 0, 180, 0.25); }
+      50% { box-shadow: 0 0 22px rgba(140, 90, 255, 0.6), 0 0 45px rgba(115, 61, 177, 0.4); }
+    }
 
-.slide-up-enter-active, .slide-up-leave-active {
-    transition: all 0.5s ease;
-}
+    .slide-up-enter-active, .slide-up-leave-active {
+        transition: all 0.5s ease;
+    }
 
-.slide-up-enter-from, .slide-up-leave-to {
-    transform: translate(-50%, -100px);
-    opacity: 0;
-}
+    .slide-up-enter-from, .slide-up-leave-to {
+        transform: translate(-50%, -100px);
+        opacity: 0;
+    }
 
-/* 🌟 小圖示的外框 */
-.toast-icon {
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 50%;
-    width: 52px;
-    height: 52px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 24px;
-    margin-right: 16px;
-    box-shadow: 0 0 15px rgba(200, 150, 255, 0.4);
-}
+    /* 🌟 小圖示的外框 */
+    .toast-icon {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        width: 48px;
+        height: 48px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 22px;
+        margin-right: 16px;
+        box-shadow: 0 0 10px rgba(150, 120, 255, 0.2);
+    }
 
-.toast-icon i {
-    color: #FFD700; /* 💫 改為星星金色 */
-    text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
-}
+    .toast-icon i {
+      color: #f2dfff;
+      text-shadow: 0 0 6px rgba(200, 170, 255, 0.4);
+    }
 
-/* ✨ 文字內容 */
-.toast-text strong {
-    font-size: 18px;
-    display: block;
-    margin-bottom: 4px;
-    color: #fff;
-    letter-spacing: 0.5px;
-}
+    /* ✨ 文字內容 */
+    .toast-text strong {
+        font-size: 18px;
+        display: block;
+        margin-bottom: 4px;
+        color: #fff;
+        letter-spacing: 0.5px;
+    }
 
-.toast-text p {
-    margin: 0;
-    opacity: 0.9;
-    font-size: 14px;
-    color: #dcdcff;
-}
+    .toast-text p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 14px;
+        color: #dcdcff;
+    }
 /* 📱 響應式設計 */
 @media (max-width: 768px) {
     .profile-card {
@@ -643,5 +663,6 @@ animation: slideInBounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55), glow-pulse
     .page-title {
         font-size: 24px;
     }
+}
 }
 </style>
