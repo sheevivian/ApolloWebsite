@@ -46,6 +46,7 @@ const reset = async () => {
     return
   }
 
+  // 呼叫 API
   const res = await fetch('https://localhost:7231/api/Auth/ResetPassword', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -55,9 +56,17 @@ const reset = async () => {
       newPassword: p1.value
     })
   })
-  const data = await res.json()
+
+ const data = await res.json()
   msg.value = data.message
-  if (data.success) setTimeout(() => router.push('/login'), 1500)
+
+  if (data.success) {
+    // ✅ 清除登入資料（避免舊 token 還存在）
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+    msg.value = '密碼已重設成功，請重新登入'
+    setTimeout(() => router.push('/login'), 1500)
+  }
 }
 </script>
 

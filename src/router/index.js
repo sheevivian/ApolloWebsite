@@ -306,36 +306,46 @@ const router = createRouter({
 // ===========================================
 // 🛡️ 全局導航守衛 (Global Navigation Guard)
 // ===========================================
-router.beforeEach((to, from, next) => {
-  // 檢查 localStorage 中是否有 token
-  const isAuthenticated = localStorage.getItem('token')
+router.beforeEach(async (to, from, next) => {
+  const token = localStorage.getItem('token')
 
-  // 1. 檢查目標路由是否需要登入 (requiresAuth: true)
-  if (to.meta.requiresAuth) {
-    // 如果需要登入，但用戶未登入
-    if (!isAuthenticated) {
-      // 導向到登入頁面
-      alert('請先登入才能訪問此頁面！');
-      // 將用戶重定向到登入頁，並將目標路徑作為查詢參數 (query) 傳遞
-      // 這樣登入成功後，可以自動跳回原本想去的頁面
-      next({
-        name: 'login',
-        query: { redirect: to.fullPath }
+  // 需要登入的頁面
+  if (to.meta.requiresAuth && !token) {
+    alert('請先登入才能訪問此頁面！')
+    return next({ name: 'login', query: { redirect: to.fullPath } })
+  }
+
+  // 如果有 token，但要驗證是否過期
+  if (token) {
+    try {
+      const res = await fetch('https://localhost:7231/api/Auth/ValidateToken', {
+        headers: { Authorization: `Bearer ${token}` }
       })
-    } else {
-      // 如果需要登入，且用戶已登入
-      next() // 繼續導航
-    }
-  } else {
-    // 2. 檢查目標路由是否是登入頁 (如果已登入，則不允許再次訪問登入頁)
-    if (to.name === 'login' && isAuthenticated) {
-        // 如果已經登入，導向到會員主頁 (MemberHome)
-        next({ name: 'member' })
-    } else {
-        // 其他不需要登入的公開頁面
-        next() // 確保 always call next()
+      if (!res.ok) {
+        console.warn('Token 無效或過期')
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        if (to.meta.requiresAuth) {
+          alert('登入憑證已失效，請重新登入')
+          return next('/login')
+        }
+      }
+    } catch {
+      console.error('伺服器驗證 token 時發生錯誤')
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
+      if (to.meta.requiresAuth) {
+        return next('/login')
+      }
     }
   }
+
+  // 防止已登入的使用者訪問登入頁
+  if (to.name === 'login' && token) {
+    return next({ name: 'member' })
+  }
+
+  next()
 })
 
 export default router
