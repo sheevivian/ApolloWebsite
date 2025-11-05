@@ -16,7 +16,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 // 假設組員的檔案路徑為 ./CreditPaybox.vue
-import CreditPaybox from './CreditPaybox.vue';
+import CreditPaybox from './CredictPaybox.vue';
 
 // 由於 CreditPaybox 需要 props，我們必須將它們傳遞下去
 defineProps({

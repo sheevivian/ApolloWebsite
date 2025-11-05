@@ -157,7 +157,7 @@ const router = createRouter({
     },
     {
       // 報名付款頁
-      path: "/show/event/registration/:no/pay",
+      path: "/show/event/registration/pay/:No",
       name: "registration-pay",
       component: () => import("../views/show/RegistrationPayView.vue"),
       props: true,

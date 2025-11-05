@@ -2,202 +2,242 @@
 import BreadCrumb from "../../components/BreadCrumb.vue";
 import { ref, computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-// ⭐️ 修正：使用您指定的 YCreditPayboxWrapper
-import YCreditPayboxWrapper from '../../components/YCreditPayboxWrapper.vue';
 
 const router = useRouter();
 const route = useRoute();
-// 接收報名單號
-const registrationNo = route.params.No;
 
-// ------------------- 客服資訊 -------------------
-const CustomerServiceEmail = "apollotw2025@gmail.com";
-const CustomerServicePhone = "(03)453-3013 #202";
+// 1. 確保 registrationNo 被正確初始化 (使用路由參數 :No)
+const registrationNo = ref(route.params.No || null);
 
-// ------------------- 響應式狀態 (使用 DTO 結構初始化) -------------------
-const registrationDetails = ref({
-  registrationNo: registrationNo || 'N/A',
-  eventNo: 0,
-  status: '載入中',
-  contactEmail: '',
-  createdAt: new Date(),
+// 檢查報名編號是否遺失
+if (!registrationNo.value) {
+  console.warn('⚠️ 缺少報名編號 (route.params.No)。無法載入訂單詳情。');
+}
 
-  // 金額資訊 (來自後端 DTO)
-  totalAmount: 0, // 總報名費 (未折扣)
-  discountAmount: 0,
-  finalAmount: 0, // 最終應付金額
-
-  // 活動資訊 (來自後端 DTO)
-  Event: {
-    No: 0,
-    Title: '活動資料載入中...',
-    StartDate: new Date(),
-    UnitPrice: 0,
-    ImageUrl: 'https://via.placeholder.com/350x200?text=Loading+Image',
-    Location: '載入中...'
-  },
-  // 參與者資訊 (用於計算數量)
-  Participants: []
-});
-
-const currentStep = ref(2); // 當前步驟為 2: 確認與付款
-const selectedPayment = ref('creditCard'); // 預設選擇信用卡
-const isDataLoading = ref(true);
-const loadingMessage = ref('載入訂單資料中...');
-const showCouponInput = ref(false); // 控制優惠碼輸入欄位顯示
-
-// ------------------- Computed 屬性 -------------------
-
-const finalEventTitle = computed(() => registrationDetails.value.Event.Title ? `${registrationDetails.value.Event.Title} - 確認與付款` : '活動報名');
-
-// 總計應付金額 (直接使用 DTO 回傳的 FinalAmount)
-const finalPaymentAmount = computed(() => registrationDetails.value.finalAmount);
-const totalParticipants = computed(() => registrationDetails.value.Participants?.length || 0);
-
-// 使用原生 JS 格式化日期 (修正 date-fns 錯誤)
-const formattedEventDate = computed(() => {
-  const startDate = registrationDetails.value.Event?.StartDate;
-  if (!startDate) return '日期資訊未提供';
-
-  const dateObj = new Date(startDate);
-
-  try {
-    // 確保格式化能正常運作
-    const dateStr = dateObj.toLocaleDateString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '.');
-    const timeStr = dateObj.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
-    return `${dateStr} ${timeStr}`;
-  } catch {
-    return '日期格式錯誤';
-  }
-});
-
-// ------------------- API Client -------------------
+// 沿用 registrationview.vue 的 API 客戶端結構
 const apiClient = {
+  getAuthToken: () => localStorage.getItem('token'),
   baseUrl: 'https://localhost:7231',
 
-  // 獲取實際訂單詳情 (使用我們設計的新 API)
+  /**
+   * 從後端 API 根據 RegistrationNo 獲取報名/訂單詳情。
+   * 修正：根據使用者提供的 JSON 結構進行精確的欄位映射。
+   */
   async fetchRegistrationDetails(regNo) {
     if (!regNo) {
-      throw new Error("報名單號遺失，無法載入訂單。");
+      throw new Error('API 呼叫失敗：報名編號為空。');
     }
-    const url = `${this.baseUrl}/api/Registrations/${regNo}`;
-    const response = await fetch(url);
 
-    if (!response.ok) {
-      const errorResult = await response.json();
-      throw new Error(errorResult.message || `無法載入訂單詳情 (HTTP ${response.status})`);
+    const url = `${this.baseUrl}/api/Registrations/${regNo}`;
+    const token = this.getAuthToken();
+
+    try {
+      const response = await fetch(url, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (!response.ok) {
+        if (response.status === 404) throw new Error(`報名編號 ${regNo} 不存在。`);
+        const errorResult = await response.json();
+        console.error("報名詳情 API 錯誤詳情:", errorResult);
+        throw new Error(errorResult.detail || errorResult.title || `載入訂單資料失敗 (HTTP ${response.status})`);
+      }
+
+      const result = await response.json();
+
+      // 由於 API 回傳的頂層就是報名資料，我們直接使用 result
+      const regData = result;
+
+      // 報名人數 (quantity) 從 participants 陣列的長度取得
+      const quantity = regData.participants ? regData.participants.length : 1;
+
+      // 檢查 event 物件是否存在，用於抓取活動詳情
+      const eventData = regData.event || {};
+
+      // *** 這是根據 JSON 結構修正後的欄位映射部分 ***
+      return {
+        registrationNo: regData.registrationNo,
+        eventNo: regData.eventNo,
+
+        // 活動名稱：從 event.title 取得
+        title: eventData.title || '活動名稱未提供',
+
+        // 單價：從 event.fee 取得
+        unitPrice: eventData.fee || 0,
+
+        // 報名人數：從 participants 陣列長度取得
+        quantity: quantity,
+
+        // 總金額：從頂層 totalAmount 或 finalAmount 取得
+        totalAmount: regData.totalAmount || regData.finalAmount || 0,
+
+        // 日期：從 event.startDate 取得
+        date: eventData.startDate || '日期資訊未提供',
+
+        // 地點：從 event.location 取得
+        location: eventData.location || '地點資訊未提供',
+
+        // 圖片：從 event.image 取得
+        image: eventData.image || 'https://images.pexels.com/photos/1761279/pexels-photo-1761279.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
+
+        // 聯絡人：從 participants 陣列的第一位取得
+        contactName: (regData.participants && regData.participants[0]) ? regData.participants[0].name : '未提供',
+      };
+      // **********************************
+
+    } catch (error) {
+      console.error("載入報名詳情失敗:", error.message);
+      throw new Error(`無法載入訂單資訊: ${error.message}`);
     }
-    return response.json();
   },
 
-  // 模擬或實際呼叫後端 API，將訂單標記為已付款
-  async markAsPaid(regNo) {
-    const url = `${this.baseUrl}/api/Registrations/${regNo}/mark-paid`;
-    const response = await fetch(url, { method: 'POST' });
+  /**
+   * 處理付款提交 (此處為示意，需串接金流服務)
+   */
+  async submitPayment(regNo, paymentMethod) {
+    // 這裡需要串接導向金流服務的 API
+    const url = `${this.baseUrl}/api/Payments/Submit`;
+    const token = this.getAuthToken();
+
+    const payload = {
+      registrationNo: regNo,
+      paymentMethod: paymentMethod,
+    };
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify(payload)
+    });
 
     if (!response.ok) {
       const errorResult = await response.json();
-      throw new Error(errorResult.message || '標記付款狀態失敗');
+      throw new Error(errorResult.detail || errorResult.title || '支付提交失敗');
     }
-    return response.json();
+
+    const result = await response.json();
+
+    // 假設後端回傳一個導向的 URL (如果是線上金流)
+    if (paymentMethod === 'ecpay_credit' || paymentMethod === 'paypal') {
+      const gatewayUrl = result.redirectUrl;
+      if (gatewayUrl) {
+        // *** 實際導向金流服務商 ***
+        window.location.href = gatewayUrl;
+        return { success: true, message: "導向金流頁面...", action: 'redirect_gateway' };
+      }
+    }
+
+    // 如果是現場繳費 (onsite)
+    if (paymentMethod === 'onsite') {
+      return { success: true, message: "已選擇現場付款。", action: 'redirect_success' };
+    }
+
+    return result;
   }
 };
 
-// ------------------- 核心功能 -------------------
+// 狀態管理
+const eventDetails = ref({});
+const isDataLoading = ref(true);
+const loadingMessage = ref('載入訂單與活動詳情中...');
+const currentStep = ref(2);
 
+// 支付頁特有狀態
+const selectedPaymentMethod = ref('ecpay_credit');
+const isDetailCollapsed = ref(false);
+const isCreditCardInfoVisible = computed(() => selectedPaymentMethod.value === 'ecpay_credit');
+
+// Computed Properties
+const finalEventTitle = computed(() => eventDetails.value.title ? `${eventDetails.value.title} - 確認與付款` : '活動確認與付款');
+const totalAmount = computed(() => eventDetails.value.totalAmount || 0);
+
+// 支付方式列表
+const paymentMethods = ref([
+  { id: 'ecpay_credit', name: '線上付款 (信用卡 / ATM)', provider: '綠界科技 ECPay', icon: 'fa-solid fa-credit-card', category: '線上付款' },
+  { id: 'paypal', name: 'PayPal', provider: 'PayPal', icon: 'fa-brands fa-paypal', category: '線上付款' },
+  { id: 'onsite', name: '現場繳費', provider: '活動當天', icon: 'fa-solid fa-money-bill-wave', category: '線下付款' },
+]);
+
+
+// ------------------- 核心功能: 載入數據 -------------------
 const fetchInitialData = async () => {
+  // 檢查 registrationNo 是否存在
+  if (!registrationNo.value) {
+    // 此處不應該執行，因為 onMounted 已經處理了此檢查
+    return;
+  }
+
   isDataLoading.value = true;
-  loadingMessage.value = '正在從後端載入訂單資料...';
+  loadingMessage.value = '載入報名與活動資料中...';
   try {
-    const data = await apiClient.fetchRegistrationDetails(registrationNo);
+    // 使用 ref 的值
+    const data = await apiClient.fetchRegistrationDetails(registrationNo.value);
 
-    registrationDetails.value = data;
-
-    // 如果訂單已經是 PAID，則不允許再次付款
-    if (data.status === '已付款') {
-      alert('此訂單已完成付款，將導向成功頁面。');
-      router.push({
-        name: 'registration-success',
-        params: { No: registrationNo },
-        query: { status: data.status }
-      });
-      return;
-    }
+    if (!data) throw new Error('報名資料載入失敗');
+    eventDetails.value = data;
 
   } catch (error) {
-    console.error('載入訂單資料失敗:', error);
-    alert(`載入訂單資料失敗: ${error.message}，請檢查報名編號是否正確。`);
-    // 載入失敗則導回我的報名頁
-    router.push({ name: 'my-registrations' });
+    alert(`資料載入失敗: ${error.message}，請聯絡客服。`);
   } finally {
     isDataLoading.value = false;
   }
 };
 
-
-// 處理通用付款按鈕點擊 (僅處理線下付款和自控線上付款)
-const handlePayment = async () => {
-  if (!selectedPayment.value) {
-    alert('請選擇一種付款方式！');
+// 處理付款提交
+const handlePaymentSubmit = async () => {
+  if (!selectedPaymentMethod.value) {
+    alert('請選擇一種支付方式！');
+    return;
+  }
+  if (totalAmount.value === 0) {
+    alert('訂單金額為零，無需支付。請直接聯絡客服確認報名結果。');
     return;
   }
 
   isDataLoading.value = true;
-  const payment = selectedPayment.value;
+  loadingMessage.value = '處理支付中...';
 
-  // --- 1. 線下繳費：現場繳費/超商/ATM (狀態：待付款) ---
-  if (['onsite', 'atm', 'famiport'].includes(payment)) {
-    loadingMessage.value = '訂單處理中，請稍候...';
-    alert(`您選擇了${payment === 'onsite' ? '現場繳費' : payment === 'atm' ? 'ATM轉帳' : '超商繳費'}。訂單已成立，狀態為「待付款」。`);
+  try {
+    // 使用 ref 的值
+    const result = await apiClient.submitPayment(registrationNo.value, selectedPaymentMethod.value);
 
-    router.push({
-      name: 'registration-success',
-      params: { No: registrationNo },
-      query: { payment: payment, status: '待付款' }
-    });
-    isDataLoading.value = false;
+    if (result.action === 'redirect_success') {
+      alert(`訂單 ${registrationNo.value} 提交成功，將前往成功頁面。`);
 
-  }
-
-  // --- 2. 自控線上繳費：信用卡/LINE Pay (狀態：已付款) ---
-  else if (['creditCard', 'linepay'].includes(payment)) {
-    loadingMessage.value = `正在導向 ${payment === 'creditCard' ? '信用卡' : 'LINE Pay'} 付款頁面... (模擬)`;
-
-    try {
-      // 模擬金流網關處理時間
-      await new Promise(resolve => setTimeout(resolve, 1500));
-
-      loadingMessage.value = '付款成功，通知後端更新訂單狀態中...';
-      await apiClient.markAsPaid(registrationNo);
-
-      alert('恭喜您，付款成功！');
-      router.push({
-        name: 'registration-success',
-        params: { No: registrationNo },
-        query: { payment: payment, status: '已付款' }
-      });
-
-    } catch (error) {
-      console.error('付款處理失敗:', error);
-      alert(`付款處理失敗: ${error.message}。`);
-    } finally {
-      isDataLoading.value = false;
+      setTimeout(() => {
+        router.push({ name: 'registration-success', params: { No: registrationNo.value } });
+      }, 1000);
     }
-  }
-  // 注意：對於 'paypal' 和 'ecpay'，我們依賴 YCreditPayboxWrapper 內部的邏輯來處理付款和導向。
-};
+    else if (result.action === 'redirect_gateway') {
+      loadingMessage.value = '已導向金流服務商，請稍候...';
+      // 頁面已跳轉，無需將 isDataLoading.value 設為 false
+      return;
+    }
 
-const goBackToRegistration = () => {
-  // 導回報名填寫頁
-  router.push({
-    name: 'registration',
-    params: { no: registrationDetails.value.Event.No }
-  });
+  } catch (error) {
+    console.error("支付提交錯誤:", error.message);
+    alert(`支付發生錯誤: ${error.message}，請聯絡本館客服。`);
+  } finally {
+    isDataLoading.value = false;
+  }
 };
 
 onMounted(async () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  await fetchInitialData();
+
+  // 確保有編號才執行載入
+  if (registrationNo.value) {
+    await fetchInitialData();
+  } else {
+    // 如果連 onMounted 都沒有編號，發出警報並導向
+    alert('錯誤：缺少報名編號。將導向首頁。');
+    router.push({ name: 'home' });
+  }
 });
 </script>
 
@@ -210,188 +250,161 @@ onMounted(async () => {
 
     <section class="registration-hero">
       <div class="overlayAbout">
-        <p class="text-center m-0">確認與付款</p>
+        <p class="text-center m-0">活動報名</p>
       </div>
     </section>
-
     <div class="container text-white mt-2 mb-5">
       <BreadCrumb :lastTitle="finalEventTitle" />
     </div>
 
     <div class="main-content-container">
       <div class="steps-container">
-        <div class="step completed">
+        <div :class="['step', { completed: currentStep > 1 }]">
           <div class="step-circle">1</div>
           <div class="step-label">報名資料填寫 <i class="fa-regular fa-pen-to-square" style="color: #4CAF50;"></i></div>
         </div>
-        <div class="step active">
+        <div :class="['step', { active: currentStep === 2 }, { completed: currentStep > 2 }]">
           <div class="step-circle">2</div>
-          <div class="step-label">確認與付款 <i class="fa-solid fa-cart-shopping" style="color: #007bff;"></i></div>
+          <div class="step-label">確認與付款 <i class="fa-solid fa-cart-shopping" style="color: #FFD43B;"></i></div>
         </div>
-        <div class="step">
+        <div :class="['step', { active: currentStep === 3 }, { completed: currentStep > 3 }]">
           <div class="step-circle">3</div>
           <div class="step-label">報名成功 <i class="fa-solid fa-check" style="color: #3bc93d;"></i></div>
         </div>
       </div>
 
-      <div class="main-content-layout">
+      <div v-if="registrationNo" class="main-content-layout">
+
         <div class="event-info-sidebar">
-          <div class="coupon-section">
-            <input type="text" placeholder="輸入優惠代碼" style="width: 70%;" />
-            <button class="btn-coupon-apply">兌換</button>
+          <img :src="eventDetails.image" :alt="eventDetails.title || '活動圖片'" class="event-image" />
+          <div class="event-details">
+            <h4>{{ eventDetails.title || '載入中...' }}</h4>
+            <p class="event-meta">🗓️ {{ eventDetails.date }}</p>
+            <p class="event-meta">📍 {{ eventDetails.location }}</p>
+            <hr />
+            <div class="summary-section">
+              <h4>報名資訊</h4>
+              <div class="summary-item">
+                <span>報名人數：</span>
+                <span>{{ eventDetails.quantity || 0 }} 名</span>
+              </div>
+              <div class="summary-item total">
+                <span>活動費用（每名）：</span>
+                <span>NT$ {{ (eventDetails.unitPrice || 0).toLocaleString() }}</span>
+              </div>
+              <div class="summary-item total-amount">
+                <span>費用總計</span>
+                <span class="price">NT$ {{ totalAmount.toLocaleString() }}</span>
+              </div>
+            </div>
+            <hr />
+            <div class="refund-policy">
+              <h4>📄 購票須知</h4>
+              <p>1. 此活動票券一旦售出，恕不接受退票。</p>
+              <p>2. 詳細活動規定請參閱官方頁面。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="registration-form payment-form">
+          <h2>2. 報名確認與付款</h2>
+          <div class="alert-success mb-4">
+            ✅ 訂單 **{{ registrationNo }}** 已成立。請完成付款以確認報名。
           </div>
 
-          <div class="payment-summary-card">
-            <h4>付款金額 <span class="price-title">NT$ {{ finalPaymentAmount.toLocaleString() }}</span></h4>
-            <button class="btn-link" @click="showCouponInput = !showCouponInput">
-              {{ showCouponInput ? '— 收合訂單明細' : '＋ 展開訂單明細' }}
-            </button>
-
-            <table class="summary-table" v-if="showCouponInput">
-              <thead>
-                <tr>
-                  <th>項目</th>
-                  <th>數量</th>
-                  <th>價格</th>
-                  <th>小計</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    {{ registrationDetails.Event.Title }}<br>
-                    <small class="text-muted">票券可用時間: {{ formattedEventDate }}</small>
-                  </td>
-                  <td>{{ totalParticipants }}</td>
-                  <td>NT$ {{ registrationDetails.Event.UnitPrice.toLocaleString() }}</td>
-                  <td>NT$ {{ registrationDetails.totalAmount.toLocaleString() }}</td>
-                </tr>
-                <tr v-if="registrationDetails.discountAmount > 0">
-                  <td>優惠折扣</td>
-                  <td></td>
-                  <td></td>
-                  <td class="text-danger">- NT$ {{ registrationDetails.discountAmount.toLocaleString() }}</td>
-                </tr>
-              </tbody>
-            </table>
-
-            <div class="final-payment-line">
-              <span>付款金額</span>
-              <span class="final-price">NT$ {{ finalPaymentAmount.toLocaleString() }}</span>
+          <div :class="['accordion-item', { 'is-open': isDetailCollapsed }]">
+            <div class="accordion-header" @click="isDetailCollapsed = !isDetailCollapsed">
+              <h3>🛒 訂單明細</h3>
+              <i :class="['fas', isDetailCollapsed ? 'fa-chevron-up' : 'fa-chevron-down']"></i>
+            </div>
+            <div class="accordion-content" :style="{ 'max-height': isDetailCollapsed ? '500px' : '0' }">
+              <div class="detail-content-inner">
+                <div class="summary-item detail-header">
+                  <span>項目</span>
+                  <span>數量 / 單價</span>
+                </div>
+                <div class="summary-item">
+                  <span>{{ eventDetails.title || '活動項目' }}</span>
+                  <span>{{ eventDetails.quantity || 0 }} x NT$ {{ (eventDetails.unitPrice || 0).toLocaleString()
+                    }}</span>
+                </div>
+                <hr class="detail-hr" />
+                <div class="summary-item total-amount">
+                  <span>費用總計</span>
+                  <span class="price">NT$ {{ totalAmount.toLocaleString() }}</span>
+                </div>
+                <p class="contact-info">訂單編號: {{ registrationNo }} | 聯絡人：{{ eventDetails.contactName || '載入中...' }}</p>
+              </div>
             </div>
           </div>
 
-          <div class="refund-policy">
-            <h4>📄 購票須知</h4>
-            <p>1. 此活動票券一旦售出，恕不接受退票。</p>
-            <p>2. 詳細活動規定請參閱官方頁面。</p>
-            <p>3. 客服信箱: {{ CustomerServiceEmail }} / 客服電話: {{ CustomerServicePhone }}</p>
-          </div>
-        </div>
+          <div class="form-section payment-section">
+            <h4>💳 選擇支付方式</h4>
+            <div class="payment-options-list">
+              <div v-for="method in paymentMethods" :key="method.id"
+                :class="['payment-option', { 'selected': selectedPaymentMethod === method.id }]"
+                @click="selectedPaymentMethod = method.id">
+                <input type="radio" :id="method.id" :value="method.id" v-model="selectedPaymentMethod"
+                  class="radio-input" />
+                <label :for="method.id" class="radio-label">
+                  <i :class="[method.icon, 'payment-icon']"></i>
+                  <div class="option-details">
+                    <span class="option-name">{{ method.name }}</span>
+                    <small class="provider-name">{{ method.provider }}</small>
+                  </div>
+                </label>
+              </div>
 
-        <div class="payment-selection-form">
-          <h2>請選擇付款方式</h2>
-
-          <div class="payment-group">
-            <div class="payment-group-header">線上付款 (立即繳費)</div>
-            <label class="payment-option" :class="{ selected: selectedPayment === 'creditCard' }">
-              <input type="radio" v-model="selectedPayment" value="creditCard" />
-              <div class="payment-method-details">
-                <i class="fas fa-credit-card"></i> 信用卡 - VISA / Master Card / JCB
+              <div v-if="isCreditCardInfoVisible" class="credit-card-info-accordion">
+                <div class="credit-card-content">
+                  <h5>信用卡支付說明 (綠界科技)：</h5>
+                  <p>1. 點擊「確認支付」後，系統將導引至綠界科技的安全金流服務頁面。</p>
+                  <p>2. 您可選擇使用 **Visa, MasterCard, JCB** 信用卡進行一次性或分期付款 (若活動有開放)。</p>
+                  <p>3. 請確保您的網路連線安全，並於時限內完成付款。</p>
+                </div>
               </div>
-              <i class="fa-solid fa-check check-icon" v-if="selectedPayment === 'creditCard'"></i>
-            </label>
-            <label class="payment-option" :class="{ selected: selectedPayment === 'linepay' }">
-              <input type="radio" v-model="selectedPayment" value="linepay" />
-              <div class="payment-method-details">
-                <i class="fa-brands fa-line"></i> LINE Pay
-              </div>
-              <i class="fa-solid fa-check check-icon" v-if="selectedPayment === 'linepay'"></i>
-            </label>
-            <label class="payment-option" :class="{ selected: selectedPayment === 'paypal' }">
-              <input type="radio" v-model="selectedPayment" value="paypal" />
-              <div class="payment-method-details">
-                <i class="fa-brands fa-paypal"></i> PayPal
-              </div>
-              <i class="fa-solid fa-check check-icon" v-if="selectedPayment === 'paypal'"></i>
-            </label>
-            <label class="payment-option" :class="{ selected: selectedPayment === 'ecpay' }">
-              <input type="radio" v-model="selectedPayment" value="ecpay" />
-              <div class="payment-method-details">
-                <img src="https://www.ecpay.com.tw/Content/themes/service/SearchIntegration/images/ecpay_logo.svg"
-                  alt="ECPay Logo" width="80" style="margin-right: 15px;" /> 綠界科技
-              </div>
-              <i class="fa-solid fa-check check-icon" v-if="selectedPayment === 'ecpay'"></i>
-            </label>
+            </div>
           </div>
 
-          <div class="payment-group mt-4">
-            <div class="payment-group-header">線下付款 / 其他 (需後續操作)</div>
-            <label class="payment-option" :class="{ selected: selectedPayment === 'onsite' }">
-              <input type="radio" v-model="selectedPayment" value="onsite" />
-              <div class="payment-method-details">
-                <i class="fa-solid fa-store"></i> 現場繳費 (展覽活動)
-              </div>
-              <i class="fa-solid fa-check check-icon" v-if="selectedPayment === 'onsite'"></i>
-            </label>
-            <label class="payment-option" :class="{ selected: selectedPayment === 'famiport' }">
-              <input type="radio" v-model="selectedPayment" value="famiport" />
-              <div class="payment-method-details">
-                <i class="fa-solid fa-store"></i> 超商代碼 - 全家 FamiPort
-              </div>
-              <i class="fa-solid fa-check check-icon" v-if="selectedPayment === 'famiport'"></i>
-            </label>
-            <label class="payment-option" :class="{ selected: selectedPayment === 'atm' }">
-              <input type="radio" v-model="selectedPayment" value="atm" />
-              <div class="payment-method-details">
-                <i class="fa-solid fa-building-columns"></i> ATM 轉帳 - 國泰世華銀行
-              </div>
-              <i class="fa-solid fa-check check-icon" v-if="selectedPayment === 'atm'"></i>
-            </label>
-          </div>
-
-          <div v-if="['paypal', 'ecpay'].includes(selectedPayment)"
-            class="mt-4 p-3 border rounded border-warning bg-light">
-            <p class="text-danger small fw-bold">⚠️ **重要提醒**：點擊下方按鈕將導向金流網關，由於組件限制，付款成功後可能會導向購物車頁面
-              (`/shop/paydone`)。請務必返回您的會員中心或查看郵件以確認報名狀態。</p>
-
-            <YCreditPayboxWrapper :total-amount="finalPaymentAmount"
-              :grouped-items="[{ name: registrationDetails.Event.Title, items: registrationDetails.Participants.map(p => ({ quantity: 1, product: { name: p.Name, price: registrationDetails.Event.UnitPrice } })) }]"
-              :registration-no="registrationNo" class="mt-3" />
-          </div>
-
-          <div class="form-navigation mt-5">
-            <button class="btn-secondary" @click="goBackToRegistration" :disabled="isDataLoading">上一步</button>
-
-            <button v-if="['onsite', 'atm', 'famiport', 'creditCard', 'linepay'].includes(selectedPayment)"
-              class="btn-primary" @click="handlePayment" :disabled="isDataLoading || !selectedPayment">
-              {{ ['onsite', 'atm', 'famiport'].includes(selectedPayment) ? '確認訂單' : '前往付款' }} (NT$ {{
-                finalPaymentAmount.toLocaleString() }})
+          <div class="form-navigation">
+            <button class="btn-secondary"
+              @click="router.push({ name: 'registration', params: { no: eventDetails.eventNo || '123' } })"
+              :disabled="isDataLoading">
+              返回上一步 (修改資料)
+            </button>
+            <button class="btn-primary" @click="handlePaymentSubmit"
+              :disabled="isDataLoading || !selectedPaymentMethod || totalAmount === 0">
+              {{ isDataLoading ? '處理中...' : `確認並支付 NT$ ${totalAmount.toLocaleString()}` }}
             </button>
           </div>
-
         </div>
       </div>
+      <div v-else class="alert-warning text-center p-5">
+        <h4>🔴 訂單載入失敗</h4>
+        <p>您似乎是直接訪問了此頁面，請先回到活動頁面完成報名步驟。</p>
+        <button class="btn-primary" @click="router.push({ name: 'home' })">返回首頁</button>
+      </div>
     </div>
+
+    <div v-if="false" class="login-modal-overlay"></div>
   </div>
 </template>
 
 <style scoped>
-/* 樣式部分保持不變 */
 .registration-page {
   font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
-  background-color: transparent;
+  background-color: transparent
 }
 
 .registration-hero {
   position: relative;
   width: 100%;
-  height: 350px;
+  height: 450px;
   background-image: url(https://images.pexels.com/photos/7269452/pexels-photo-7269452.jpeg);
   background-repeat: no-repeat;
   background-position: center bottom;
   background-size: cover;
-  background-attachment: fixed;
+  background-attachment: fixed
 }
 
 .overlayAbout {
@@ -400,21 +413,21 @@ onMounted(async () => {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(107, 107, 107, 0.082);
+  background: rgba(107, 107, 107, .082);
   display: flex;
   justify-content: center;
   align-items: center;
   color: white;
-  font-size: 40px;
+  font-size: 60px;
   font-weight: 500;
   text-align: center;
-  letter-spacing: 15px;
+  letter-spacing: 20px
 }
 
 .container {
   max-width: 1200px;
   margin-left: auto;
-  margin-right: auto;
+  margin-right: auto
 }
 
 .loading-overlay {
@@ -423,7 +436,7 @@ onMounted(async () => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, .9);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -431,7 +444,7 @@ onMounted(async () => {
   z-index: 1001;
   color: #007bff;
   font-size: 18px;
-  font-weight: bold;
+  font-weight: bold
 }
 
 .loading-spinner {
@@ -441,16 +454,16 @@ onMounted(async () => {
   width: 30px;
   height: 30px;
   animation: spin 1s linear infinite;
-  margin-bottom: 10px;
+  margin-bottom: 10px
 }
 
 @keyframes spin {
   0% {
-    transform: rotate(0deg);
+    transform: rotate(0deg)
   }
 
   100% {
-    transform: rotate(360deg);
+    transform: rotate(360deg)
   }
 }
 
@@ -458,7 +471,7 @@ onMounted(async () => {
   max-width: 1200px;
   margin: 0 auto;
   padding: 40px 20px;
-  background-color: transparent;
+  background-color: transparent
 }
 
 .steps-container {
@@ -469,7 +482,7 @@ onMounted(async () => {
   margin-bottom: 30px;
   background-color: #fff;
   border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, .05)
 }
 
 .step {
@@ -477,7 +490,7 @@ onMounted(async () => {
   align-items: center;
   position: relative;
   flex: 1;
-  max-width: 300px;
+  max-width: 300px
 }
 
 .step:not(:last-child)::after {
@@ -488,7 +501,7 @@ onMounted(async () => {
   height: 2px;
   width: 100%;
   background-color: #ccc;
-  z-index: 1;
+  z-index: 1
 }
 
 .step-circle {
@@ -502,300 +515,350 @@ onMounted(async () => {
   align-items: center;
   font-weight: bold;
   z-index: 2;
-  margin-right: 10px;
+  margin-right: 10px
 }
 
 .step.active .step-circle {
-  background-color: #007bff;
+  background-color: #007bff
 }
 
 .step.completed .step-circle {
-  background-color: #4CAF50;
+  background-color: #4CAF50
 }
 
 .step-label {
   font-size: 16px;
   color: #333;
-  font-weight: 500;
+  font-weight: 500
 }
 
 .step.active .step-label {
-  color: #007bff;
+  color: #007bff
 }
 
 .main-content-layout {
   display: flex;
   gap: 30px;
   margin-top: 30px;
+  flex-direction: row;
 }
 
 .event-info-sidebar {
-  flex: 0 0 400px;
+  flex: 0 0 350px;
   background-color: white;
   border: 1px solid #e0e0e0;
   border-radius: 8px;
   overflow: hidden;
   height: auto;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .05);
 }
 
-.payment-selection-form {
+.registration-form {
   flex: 1;
   background-color: white;
   padding: 30px;
   border: 1px solid #e0e0e0;
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .05);
 }
 
-.payment-selection-form h2 {
+.event-image {
+  width: 100%;
+  height: auto;
+  object-fit: cover
+}
+
+.event-details,
+.summary-section,
+.refund-policy {
+  padding: 15px
+}
+
+.event-details h4 {
+  margin-top: 0;
+  color: #333
+}
+
+.event-meta {
+  font-size: 14px;
+  color: #666
+}
+
+hr {
+  border: none;
+  border-top: 1px solid #eee;
+  margin: 15px 0
+}
+
+.registration-form h2 {
   border-bottom: 2px solid #e0e0e0;
   padding-bottom: 15px;
-  margin-bottom: 20px;
+  margin-bottom: 20px
 }
 
-/* --- 側邊欄付款摘要樣式 --- */
-.coupon-section {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid #eee;
-}
-
-.coupon-section input {
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  flex-grow: 1;
-}
-
-.btn-coupon-apply {
-  background-color: #ccc;
-  color: #fff;
-  padding: 10px 15px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: bold;
-  transition: background-color .2s;
-}
-
-.btn-coupon-apply:hover {
-  background-color: #a0a0a0;
-}
-
-.payment-summary-card h4 {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 5px;
-}
-
-.payment-summary-card .price-title {
-  font-size: 24px;
-  color: #d9534f;
-}
-
-.btn-link {
-  background: none;
-  border: none;
-  color: #007bff;
-  text-decoration: none;
-  cursor: pointer;
-  font-size: 14px;
+.registration-form h4 {
+  margin-top: 30px;
   margin-bottom: 15px;
-  display: block;
-  text-align: right;
-  padding: 0;
+  font-size: 20px;
+  color: #733db1
 }
 
-.summary-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 15px;
-  font-size: 14px;
-}
-
-.summary-table th,
-.summary-table td {
-  padding: 8px 0;
-  text-align: right;
-  border-bottom: 1px solid #eee;
-}
-
-.summary-table th:first-child,
-.summary-table td:first-child {
-  text-align: left;
-}
-
-.summary-table thead th {
-  font-weight: bold;
-  color: #666;
-  border-bottom: 2px solid #ccc;
-}
-
-.summary-table td.text-danger {
-  color: #d9534f;
-  font-weight: bold;
-}
-
-.final-payment-line {
+.summary-item {
   display: flex;
   justify-content: space-between;
-  padding-top: 15px;
-  margin-top: 10px;
-  border-top: 1px solid #ccc;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 15px
+}
+
+.summary-item.total-amount {
   font-weight: bold;
-  font-size: 20px;
-}
-
-.final-price {
-  color: #d9534f;
-}
-
-.refund-policy {
-  padding: 15px 0;
-  border-top: 1px solid #eee;
-  margin-top: 20px;
-  font-size: 14px;
-  color: #666;
-}
-
-.refund-policy h4 {
-  font-size: 16px;
-  color: #333;
-  margin-bottom: 10px;
-}
-
-/* --- 付款方式選擇樣式 --- */
-.payment-group-header {
   font-size: 18px;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 15px;
-  border-left: 4px solid #007bff;
-  padding-left: 10px;
+  color: #d9534f;
+  margin-top: 10px
 }
 
-.payment-option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 15px;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  margin-bottom: 10px;
-  cursor: pointer;
-  transition: all 0.2s;
-  position: relative;
+.summary-item.total-amount .price {
+  font-size: 20px
 }
 
-.payment-option:hover {
-  border-color: #007bff;
-}
-
-.payment-option.selected {
-  border: 2px solid #007bff;
-  background-color: #f0f8ff;
-}
-
-.payment-option input[type="radio"] {
-  display: none;
-}
-
-.payment-method-details {
-  display: flex;
-  align-items: center;
-  flex-grow: 1;
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.payment-method-details i {
-  font-size: 24px;
-  margin-right: 15px;
-  color: #007bff;
-}
-
-.payment-method-details .fa-line {
-  color: #00c300;
-}
-
-.payment-method-details .fa-store {
-  color: #733db1;
-}
-
-.payment-method-details .fa-building-columns {
-  color: #4CAF50;
-}
-
-.check-icon {
-  color: #007bff;
-  font-size: 20px;
-  margin-left: 10px;
-}
-
-
-/* --- 導航按鈕 --- */
 .form-navigation {
   display: flex;
   justify-content: flex-end;
-  /* 靠右對齊 */
   gap: 15px;
   padding-top: 30px;
   border-top: 1px solid #eee;
-  margin-top: 30px;
+  margin-top: 30px
 }
 
 .btn-primary,
 .btn-secondary {
-  padding: 12px 30px;
+  padding: 10px 25px;
   border: none;
   border-radius: 4px;
   cursor: pointer;
   font-size: 16px;
   font-weight: bold;
-  transition: background-color 0.2s;
+  transition: background-color .2s
 }
 
 .btn-primary {
   background-color: #007bff;
-  color: white;
+  color: white
 }
 
-.btn-primary:hover:not(:disabled) {
-  background-color: #0056b3;
+.btn-primary:hover {
+  background-color: #0056b3
 }
 
 .btn-primary:disabled {
   background-color: #a0c9ef;
-  cursor: not-allowed;
+  cursor: not-allowed
 }
 
 .btn-secondary {
   background-color: #f0f0f0;
   color: #666;
+  border: 1px solid #ccc
+}
+
+.btn-secondary:hover {
+  background-color: #e0e0e0
+}
+
+.payment-form h2 {
+  color: #007bff;
+}
+
+.accordion-item {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  margin-bottom: 25px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.accordion-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  background-color: #f8f9fa;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.accordion-header:hover {
+  background-color: #f1f3f5;
+}
+
+.accordion-header h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #333;
+  display: flex;
+  align-items: center;
+}
+
+.accordion-header i {
+  transition: transform 0.3s ease;
+  color: #666;
+}
+
+.accordion-item:not(.is-open) .accordion-header i {
+  transform: rotate(180deg);
+}
+
+.accordion-content {
+  transition: max-height 0.3s ease-in-out;
+  max-height: 0;
+  overflow: hidden;
+  background-color: #fff;
+}
+
+.accordion-item.is-open .accordion-content {
+  max-height: 500px !important;
+}
+
+.detail-content-inner {
+  padding: 20px;
+}
+
+.detail-hr {
+  border: none;
+  border-top: 1px dashed #e0e0e0;
+  margin: 15px 0;
+}
+
+.contact-info {
+  text-align: right;
+  font-size: 13px;
+  color: #888;
+  margin-top: 10px;
+}
+
+.summary-item.detail-header {
+  font-weight: bold;
+  color: #555;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 5px;
+  margin-bottom: 10px;
+}
+
+.alert-warning {
+  padding: 10px;
+  margin-bottom: 15px;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  background-color: #fff3cd;
+  border: 1px solid #ffeeba;
+  color: #856404;
+}
+
+.alert-success {
+  padding: 10px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  background-color: #d4edda;
+  border: 1px solid #c3e6cb;
+  color: #155724;
+}
+
+.payment-section {
+  margin-top: 30px;
+  border-top: 1px solid #eee;
+  padding-top: 15px;
+}
+
+.payment-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.payment-option {
+  cursor: pointer;
   border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 15px;
+  transition: all 0.2s;
+  background-color: #fff;
+  display: flex;
+  align-items: center;
 }
 
-.btn-secondary:hover:not(:disabled) {
-  background-color: #e0e0e0;
+.payment-option:hover {
+  border-color: #007bff;
+  box-shadow: 0 0 5px rgba(0, 123, 255, 0.1);
 }
 
-/* 確保 CreditPaybox 內部樣式與主頁面不衝突 */
-.bg-light {
-  background-color: #f8f9fa !important;
+.payment-option.selected {
+  border: 2px solid #007bff;
+  background-color: #e6f7ff;
 }
 
-.border-warning {
-  border-color: #ffc107 !important;
+.radio-input {
+  display: none;
 }
 
-.fw-bold {
-  font-weight: bold !important;
+.radio-label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.payment-icon {
+  font-size: 22px;
+  margin-right: 15px;
+  width: 30px;
+  text-align: center;
+  color: #007bff;
+}
+
+.option-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.option-name {
+  font-weight: 600;
+  color: #333;
+  font-size: 16px;
+}
+
+.provider-name {
+  font-size: 12px;
+  color: #888;
+}
+
+.credit-card-info-accordion {
+  margin: 5px 0 15px;
+  background-color: #f7f7f7;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.credit-card-content {
+  padding: 15px;
+  font-size: 14px;
+}
+
+.credit-card-content h5 {
+  font-size: 15px;
+  color: #007bff;
+  margin-top: 0;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+.credit-card-content p {
+  margin-bottom: 5px;
+  line-height: 1.6;
+  color: #555;
 }
 </style>
