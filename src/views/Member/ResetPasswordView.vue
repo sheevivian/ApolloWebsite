@@ -36,10 +36,15 @@ const p2 = ref('')
 const msg = ref('')
 
 onMounted(() => {
+  // ✅ 清除舊的登入狀態，避免路由守衛誤判
+  localStorage.removeItem('token')
+  localStorage.removeItem('user')
+
   email.value = route.query.email || ''
   token.value = route.query.token || ''
 })
 
+// ✅ 只定義一次 reset 函數
 const reset = async () => {
   if (p1.value !== p2.value) {
     msg.value = '兩次密碼不一致'
@@ -57,7 +62,7 @@ const reset = async () => {
     })
   })
 
- const data = await res.json()
+  const data = await res.json()
   msg.value = data.message
 
   if (data.success) {
@@ -66,6 +71,10 @@ const reset = async () => {
     localStorage.removeItem('user')
     msg.value = '密碼已重設成功，請重新登入'
     setTimeout(() => router.push('/login'), 1500)
+  } else {
+    // ✅ 如果重設失敗（連結過期/無效），也清除舊 token
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
   }
 }
 </script>
@@ -196,11 +205,4 @@ const reset = async () => {
 .login-link:hover {
   text-decoration: underline;
 }
-
-/* 移除原有的 .reset-page 樣式，避免衝突 */
-/*
-.reset-page {
-
-}
-*/
 </style>
