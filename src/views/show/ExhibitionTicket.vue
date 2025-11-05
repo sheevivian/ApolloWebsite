@@ -13,10 +13,10 @@
 
 
 
-  // 重新寫購票按鈕
+  // // 重新寫購票按鈕
   const router = useRouter();
-  const goToShop = () => {
-    router.push('/shop');
+  const goToBookTic = (exhibiId) => {
+    router.push(`/ticket/${exhibiId}`);
   };
 
   // 日期格式化
@@ -135,7 +135,7 @@
         <div class="px-3">
           <!-- 只有中央票券按鈕才可點 -->
           <div class="btn btnGoToBook fs-4"
-               @click.stop="activeIndex === index && goToShop()">
+               @click.stop="activeIndex === index && goToBookTic(exhibi.ticket.ticketNo)">
             前往訂購
           </div>
         </div>
@@ -148,7 +148,7 @@
 .ticket-page {
    padding-top: 55px;
    padding-bottom: 30px;
-   /* height: 100vh; */
+   height: 100vh;
    overflow-x: hidden;
 }
 
