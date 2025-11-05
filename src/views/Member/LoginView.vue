@@ -1,49 +1,50 @@
 <template>
-  <div class="login-page d-flex justify-content-center align-items-center">
-    <div class="login-card text-center">
-      <h2 class="mb-4">會員登入</h2>
+  <div class="space-login-page"> <div class="stars-bg"></div>
+    <div class="planets-decoration"></div>
 
-      <form class="login-form" @submit.prevent="login">
-        <input type="text" placeholder="帳號或 Email" v-model="account" />
-        <input type="password" placeholder="密碼" v-model="password" />
+    <div class="login-card-container d-flex justify-content-center align-items-center">
+      <div class="login-card text-center">
+        <h2 class="mb-4">會員登入</h2>
 
-        <button type="submit" class="login-btn" :disabled="loading">
-          {{ loading ? '登入中...' : '登入' }}
-        </button>
-      </form>
+        <form class="login-form" @submit.prevent="login">
+          <input type="text" placeholder="帳號或 Email" v-model="account" />
+          <input type="password" placeholder="密碼" v-model="password" />
 
-      <p class="mt-3">
-        還沒有帳號嗎？
-        <RouterLink to="/register" class="register-link">立即註冊</RouterLink>
-      </p>
-      <p class="mt-3">
-        <RouterLink to="/forgot-password" class="forgot-link">忘記密碼？</RouterLink>
-      </p>
+          <button type="submit" class="login-btn" :disabled="loading">
+            {{ loading ? '登入中...' : '登入' }}
+          </button>
+        </form>
 
+        <p class="mt-3">
+          還沒有帳號嗎？
+          <RouterLink to="/register" class="register-link">立即註冊</RouterLink>
+        </p>
+        <p class="mt-3">
+          <RouterLink to="/forgot-password" class="forgot-link">忘記密碼？</RouterLink>
+        </p>
 
-      <div class="divider">或使用社群帳號登入</div>
+        <div class="divider">或使用社群帳號登入</div>
 
-      <div class="social-login">
-        <button class="google-btn" @click="loginWithGoogle">
-          <i class="fab fa-google"></i> Google
-        </button>
-        <button class="line-btn" @click="loginWithLine">
-          <i class="fab fa-line"></i> LINE
-        </button>
-      </div>
+        <div class="social-login">
+          <button class="google-btn" @click="loginWithGoogle">
+            <i class="fab fa-google"></i> Google
+          </button>
+          <button class="line-btn" @click="loginWithLine">
+            <i class="fab fa-line"></i> LINE
+          </button>
+        </div>
 
-      <!-- 🔹 審核用授權說明 -->
-      <div class="privacy-hint mt-4">
-        <small>
-          登入即表示您同意本服務的
-          <a href="https://apollo.tw/privacy" target="_blank">隱私權政策</a>，
-          並授權我們從 LINE 取得您的基本資料（包含名稱與 Email）。
-        </small>
+        <div class="privacy-hint mt-4">
+          <small>
+            登入即表示您同意本服務的
+            <a href="https://apollo.tw/privacy" target="_blank">隱私權政策</a>，
+            並授權我們從 LINE 取得您的基本資料（包含名稱與 Email）。
+          </small>
+        </div>
       </div>
     </div>
   </div>
 </template>
-
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -143,6 +144,73 @@ const loginWithLine = () => {
 </script>
 
 <style scoped>
+/* 🌌 新的太空登入頁面樣式 (來自第二個元件) */
+.space-login-page {
+  min-height: 100vh;
+  height: 100vh;
+  /* --- 星空背景樣式 --- */
+  background: linear-gradient(135deg, #0c0c2e 0%, #1a1a3a 30%, #2d1b69 60%, #000 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+/* ✨ 星空背景動畫 */
+.stars-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 60px 70px, #fff, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 50px 50px, #fff, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 130px 80px, #fff, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 90px 10px, #fff, rgba(0,0,0,0));
+  background-repeat: repeat;
+  background-size: 200px 200px;
+  animation: twinkle 5s infinite;
+  opacity: 0.8;
+  z-index: 1;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+/* 🪐 裝飾行星 */
+.planets-decoration {
+  position: absolute;
+  top: 10%;
+  right: 10%;
+  width: 150px;
+  height: 150px;
+  background: radial-gradient(circle at 30% 30%, #8b5cf6, #6366f1);
+  border-radius: 50%;
+  opacity: 0.15;
+  filter: blur(40px);
+  animation: float 8s ease-in-out infinite;
+  z-index: 1;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-30px); }
+}
+
+/* 重新定義卡片容器定位，確保登入卡片居中且在背景之上 */
+.login-card-container {
+  position: absolute; /* 相對於 .space-login-page 定位 */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2; /* 確保在星空背景之上 */
+}
+
+/* 移除原本的 .login-page 樣式 */
+/*
 .login-page {
   min-height: 100vh;
   padding-top: 70px;
@@ -151,31 +219,33 @@ const loginWithLine = () => {
   justify-content: center;
   align-items: center;
 }
+*/
 
+/* 登入卡片樣式調整 (提升對比度) */
 .login-card {
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 1); /* 調整為不透明的白卡，在深色背景下更顯眼 */
   border-radius: 16px;
   padding: 40px;
   width: 380px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4); /* 增加陰影，更具立體感 */
 }
 
 .login-card h2 {
-  color: #733DB1;
+  color: #2d1b69; /* 保持深紫色主色調 */
   font-weight: bold;
 }
 
 .login-form input {
   width: 100%;
-  padding: 10px 14px;
+  padding: 12px 14px; /* 略微加大輸入框 */
   margin-bottom: 15px;
-  border: 1px solid #ccc;
+  border: 1px solid #ddd;
   border-radius: 8px;
 }
 
 .login-btn {
   width: 100%;
-  padding: 10px;
+  padding: 12px; /* 略微加大按鈕 */
   border: none;
   background: #733DB1;
   color: white;
@@ -193,7 +263,7 @@ const loginWithLine = () => {
   cursor: not-allowed;
 }
 
-.register-link {
+.register-link, .forgot-link {
   color: #733DB1;
   text-decoration: none;
   font-weight: bold;
@@ -204,8 +274,6 @@ const loginWithLine = () => {
 }
 
 .forgot-link {
-  color: #733DB1;
-  text-decoration: underline;
   font-size: 14px;
 }
 
@@ -223,7 +291,6 @@ const loginWithLine = () => {
 }
 
 .google-btn,
-.facebook-btn,
 .line-btn {
   flex: 1;
   border: none;
@@ -244,7 +311,6 @@ const loginWithLine = () => {
 }
 
 .google-btn:hover,
-.facebook-btn:hover,
 .line-btn:hover {
   opacity: 0.8;
 }
