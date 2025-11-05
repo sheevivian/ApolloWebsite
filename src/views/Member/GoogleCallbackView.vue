@@ -51,6 +51,7 @@ const router = useRouter()
 const loginSuccess = ref(false)
 const hasError = ref(false)
 const errorMessage = ref('')
+const isFadingOut = ref(false) // ⭐️ 新增狀態：用於控制成功後的漸變淡出
 
 const goToLogin = () => {
   // 導回您的登入頁面
@@ -69,6 +70,12 @@ const showLoginAnimation = async () => {
 
   // 顯示成功動畫 (1.5 秒)
   await new Promise(resolve => setTimeout(resolve, 1500))
+
+  // 4. ⭐️ 新增：準備導航，讓頁面開始漸變消失
+    isFadingOut.value = true;
+
+    // 5. ⭐️ 讓頁面淡出動畫完成 (例如 500ms) 後再導航
+    await new Promise(resolve => setTimeout(resolve, 500))
 }
 
 onMounted(async () => {
@@ -146,6 +153,11 @@ onMounted(async () => {
   overflow: hidden;
 }
 
+/* ⭐️ 新增：整個頁面的淡出動畫 */
+.page-fade-out {
+    opacity: 0;
+    transition: opacity 0.5s ease; /* 確保與 showLoginAnimation 中的 setTimeout(500) 對應 */
+}
 .stars-layer {
   position: absolute;
   top: 0;
