@@ -207,7 +207,7 @@ export default {
 
       document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
 
-      const navItems = document.querySelectorAll(".nav > ul > li,.member-item");
+      const navItems = document.querySelectorAll(".nav > ul > li");
 
       navItems.forEach((item) => {
         const submenu = item.querySelector("ul");

@@ -1,134 +1,156 @@
 <template>
-  <div>
-    <!-- 固定背景圖區 -->
-    <section class="about-hero">
-      <div class="overlayAbout">
-        <p class="text-center m-0">星際論壇</p>
-      </div>
-    </section>
+  <!-- 固定背景圖區 -->
+  <section class="about-hero">
+    <div class="overlayAbout">
+      <p class="text-center m-0">星際論壇</p>
+    </div>
+  </section>
 
-    <div class="container text-white mt-2 mb-5">
-      <BreadCrumb />
+  <div class="container text-white mt-2 mb-5">
+    <BreadCrumb />
 
-      <!-- 只有登入會員顯示新增貼文按鈕 -->
-      <div class="text-end mb-3" v-if="isLoggedIn">
-        <button class="btn-more btn-position" data-bs-toggle="modal" data-bs-target="#addPostModal">
-          <i class="fa-solid fa-plus"></i> 新增貼文
-        </button>
-      </div>
-
-      <!-- 沒登入顯示提示 -->
-      <div v-else>
-      </div>
-
-      <AddPostModal
-        :userNo="currentUser?.No"
-        @post-added="fetchAllPosts(1)"
-      />
-
-      <div v-if="isLoading" class="loading-message text-center py-5 text-secondary">
-        <p class="h4">內容載入中...</p>
-      </div>
-
-      <div v-else>
-        <div class="posts-list">
-          <div
-            v-for="post in posts.items"
-            :key="post.no"
-            class="post-card"
-          >
-            <img
-              :src="post.images?.[post.carouselIndex || 0]?.url || 'https://m.media-amazon.com/images/I/21-j8L82nlL._AC_UF894,1000_QL80_.jpg'"
-              class="post-img"
-              data-bs-toggle="modal"
-              :data-bs-target="'#postModal'+post.no"
-            />
-
-            <!-- hover 底部展開文字層 -->
-            <div class="card-hover-overlay">
-              <div class="post-user">{{ post.userName }}</div>
-              <div class="post-dateTime">{{ formatDateTime(post.createdAt) }}</div>
-            </div>
-
-            <!-- Carousel 按鈕 -->
-            <button
-              v-if="post.images.length > 1"
-              class="carousel-prev"
-              @click.stop="prev(post)"
-            >‹</button>
-            <button
-              v-if="post.images.length > 1"
-              class="carousel-next"
-              @click.stop="next(post)"
-            >›</button>
-
-            <!-- 愛心 / 收藏 -->
-            <div class="like-overlay">
-              <div class="post-content">{{ post.content }}</div>
-            </div>
-
-            <div class="card-actions fs-4">
-              <div class="left-actions d-flex">
-                <span class="me-2">
-                  <i class="fa-solid fa-heart" style="color: red;"></i>{{ post.likeCount }}
-                </span>
-                <span>
-                  <i class="fa-solid fa-comment-dots" style="color: rgb(70, 200, 240);"></i>{{ post.commentCount }}
-                </span>
-              </div>
-              <div class="right-actions">
-                <i class="fa-solid fa-bookmark" style="color: #ffa500;"></i>{{ post.favoriteCount }}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-
-
-
+    <!-- 只有登入會員顯示新增貼文按鈕 -->
+    <div class="text-end mb-3" v-if="isLoggedIn">
+      <button class="btn-more btn-position" data-bs-toggle="modal" data-bs-target="#addPostModal">
+        <i class="fa-solid fa-plus"></i> 新增貼文
+      </button>
     </div>
 
-    <!-- 🔹 每篇貼文的 Bootstrap Modal -->
-    <div
-      v-for="post in posts.items"
-      :key="'modal-'+post.no"
-      class="modal fade"
-      :id="'postModal'+post.no"
-      tabindex="-1"
-      aria-hidden="true"
-    >
-      <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content bg-dark text-white">
-          <div class="modal-header border-secondary">
-            <h5 class="modal-title">{{ post.title }}</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    <!-- 沒登入顯示提示 -->
+    <div v-else>
+    </div>
+
+    <AddPostModal
+      :userNo="currentUser?.No"
+      @post-added="fetchAllPosts(1)"
+    />
+
+    <div v-if="isLoading" class="loading-message text-center py-5 text-secondary">
+      <p class="h4">內容載入中...</p>
+    </div>
+
+    <div v-else>
+      <div class="posts-list">
+        <div
+          v-for="post in posts.items"
+          :key="post.no"
+          class="post-card"
+        >
+          <img
+            :src="post.images?.[post.carouselIndex || 0]?.url || 'https://m.media-amazon.com/images/I/21-j8L82nlL._AC_UF894,1000_QL80_.jpg'"
+            class="post-img"
+            data-bs-toggle="modal"
+            :data-bs-target="'#postModal'+post.no"
+          />
+
+          <!-- hover 底部展開文字層 -->
+          <div class="card-hover-overlay">
+            <div class="post-user">{{ post.userName }}</div>
+            <div class="post-dateTime">{{ formatDateTime(post.createdAt) }}</div>
           </div>
-          <div class="modal-body">
-            <p>{{ post.content }}</p>
-            <div v-for="img in post.images" :key="img" class="mb-3">
-              <img :src="img.url" class="img-fluid rounded" />
+
+          <!-- Carousel 按鈕 -->
+          <button
+            v-if="post.images.length > 1"
+            class="carousel-prev"
+            @click.stop="prev(post)"
+          >‹</button>
+
+          <button
+            v-if="post.images.length > 1"
+            class="carousel-next"
+            @click.stop="next(post)"
+          >›</button>
+
+          <!-- 愛心 / 收藏 -->
+          <div class="like-overlay">
+            <div class="post-content">{{ post.content }}</div>
+          </div>
+
+          <div class="card-actions fs-4">
+            <div class="left-actions d-flex">
+              <span class="me-2" @click.stop="handleLike(post)">
+                <i :class="post.isLiked ? 'fa-solid fa-heart heart' : 'fa-regular fa-heart'"></i>
+                {{ post.likeCount }}
+              </span>
+              <span>
+                <i class="fa-regular fa-comment-dots"></i>
+                <!-- <i class="fa-solid fa-comment-dots" style="color: rgb(70, 200, 240);"></i> -->
+                {{ post.commentCount }}
+              </span>
+            </div>
+            <div class="right-actions">
+              <span @click.stop="handleFavorite(post)">
+                <i :class="post.isFavorited ? 'fa-solid fa-bookmark favorite' : 'fa-regular fa-bookmark'"></i>
+                {{ post.favoriteCount }}
+              </span>
+
             </div>
           </div>
-          <div class="modal-footer border-secondary">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">關閉</button>
-          </div>
+
+          <!-- 點愛心時的動畫 -->
+          <transition name="heart-burst">
+            <i v-if="post.showBigHeart" class="fa-solid fa-heart big-heart"></i>
+          </transition>
         </div>
       </div>
     </div>
 
+    <!-- 分頁 -->
+    <PaginationPart :currentPage="currentPage" :totalPages="posts.totalPages" @changePage="changePage" />
+  </div>
+
+  <!-- Toast 區塊 -->
+  <div class="toastStyle">
+    <div id="liveToast" class="toast align-items-center text-white toastColor" role="alert" aria-live="assertive" aria-atomic="true" ref="toastRef" style="width: 260px;">
+      <div class="d-flex" >
+        <div class="toast-body">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🔹 每篇貼文的 Bootstrap Modal -->
+  <div
+    v-for="post in posts.items"
+    :key="'modal-'+post.no"
+    class="modal fade"
+    :id="'postModal'+post.no"
+    tabindex="-1"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content bg-dark text-white">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title">{{ post.title }}</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p>{{ post.content }}</p>
+          <div v-for="img in post.images" :key="img" class="mb-3">
+            <img :src="img.url" class="img-fluid rounded" />
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">關閉</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
+/* global bootstrap */
 import { ref, onMounted } from "vue";
 import BreadCrumb from "../components/BreadCrumb.vue";
+import PaginationPart from "../components/PaginationPart.vue";
 import AddPostModal from "../components/Post/AddPost.vue";
 
 const baseFaqsUrl = "https://localhost:7231/api/Posts";
 const currentPage = ref(1);
+const toastRef = ref(null);
 const pageSizeOptions = [5, 10, 15, 20, 25, 30]; // 下拉選單選項
-const pageSize = ref(20); // 預設 10 筆
+const pageSize = ref(12); // 預設 10 筆
 const isLoading = ref(false);
 const posts = ref({
   page: 1,
@@ -145,27 +167,133 @@ const isLoggedIn = ref(false);
 async function fetchAllPosts(page) {
   try {
     isLoading.value = true;
-    const res = await fetch(`${baseFaqsUrl}?page=${page}&pageSize=${pageSize.value}`,
-    {method: "GET", headers: { "Content-Type": "application/json" }});
+
+    let url = `${baseFaqsUrl}?page=${page}&pageSize=${pageSize.value}`;
+
+    // 如果已登入，把 userNo 傳給 API
+    if (currentUser.value?.No) {
+      url += `&userNo=${currentUser.value.No}`;
+    }
+
+    const token = localStorage.getItem('token'); // 取得 Token
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    const res = await fetch(url, { method: "GET", headers });
 
     if (!res.ok) {
-      alert("新增貼文API取得失敗");
+      alert("API取得失敗");
       posts.value.items = [];
       return;
     }
-    const data =await res.json();
-    console.log(data)
-    // 將每篇貼文的圖片依 sortOrder 排序，並初始化 carouselIndex
-    posts.value.items = data.items.map(post => ({
-      ...post,
-      images: post.images.sort((a, b) => a.sortOrder - b.sortOrder),
-      carouselIndex: 0
-    }));
+
+    const data = await res.json();
+
+    // 排序圖片 & 初始化 carouselIndex
+    posts.value = {
+      ...data,
+      items: data.items.map(post => ({
+        ...post,
+        images: post.images.sort((a, b) => a.sortOrder - b.sortOrder),
+        carouselIndex: 0,
+        showBigHeart: false
+      }))
+    };
+
     currentPage.value = data.page;
   } catch (error) {
     console.error(error);
   } finally {
     isLoading.value = false;
+  }
+}
+
+
+async function handleLike(post) {
+  if (!isLoggedIn.value || !currentUser.value?.No) {
+    return alert('請先登入才能按愛心');
+  }
+
+  const token = localStorage.getItem('token');
+  if (!token) return alert('Token 遺失，請重新登入！');
+
+  const requestBody = {
+      UserNo: currentUser.value.No
+  };
+
+  try {
+    const res = await fetch(`${baseFaqsUrl}/${post.no}/like`, {
+      method: 'POST',
+      headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify(requestBody)
+    });
+
+    if (!res.ok) {
+      const errorText = await res.text();
+      console.error('後端錯誤詳細:', errorText);
+      throw new Error('切換愛心失敗，請檢查後端日誌。');
+    }
+
+    const data = await res.json();
+    post.isLiked = data.liked;
+    post.likeCount += data.liked ? 1 : -1;
+
+    if (post.isLiked) {
+      post.showBigHeart = true;
+      setTimeout(() => {
+        post.showBigHeart = false;
+      }, 1000); // 1 秒後消失
+    }
+  } catch (error) {
+    console.error(error);
+    alert(error.message);
+  }
+}
+
+async function handleFavorite(post) {
+  if (!isLoggedIn.value || !currentUser.value?.No) {
+    return alert('請先登入才能收藏貼文');
+  }
+
+  const token = localStorage.getItem('token');
+  if (!token) return alert('Token 遺失，請重新登入！');
+
+  const requestBody = {
+      UserNo: currentUser.value.No
+  };
+
+  try {
+    const res = await fetch(`${baseFaqsUrl}/${post.no}/favorite`, {
+      method: 'POST',
+      headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify(requestBody)
+    });
+
+    if (!res.ok) {
+      const errorText = await res.text();
+      console.error('後端錯誤詳細:', errorText);
+      throw new Error('切換收藏失敗，請檢查後端日誌。');
+    }
+
+    const data = await res.json();
+    post.isFavorited = data.favorited;
+    post.favoriteCount += data.favorited ? 1 : -1;
+
+    post.favoriteClickCount += 1;
+
+    if (data.favorited) {
+      showToast(`已將這篇貼文送入你的星際收藏艙 🚀`);
+    }
+
+  } catch (error) {
+    console.error(error);
+    alert(error.message);
   }
 }
 
@@ -206,6 +334,25 @@ function formatDateTime(dateStr) {
     minute: '2-digit',
     hour12: false  // 關閉 12 小時制 → 使用 24 小時制
   });
+}
+//分頁切換
+function changePage(page) {
+  if (page < 1 || page > posts.value.totalPages) return;
+  fetchAllPosts(page);
+
+  // ✨ 加上這段，分頁時自動滑回最上方
+  window.scrollTo({
+    top: 400,
+    behavior: 'smooth' // 平滑滾動
+  });
+}
+
+function showToast(message) {
+  if (!toastRef.value) return;
+  const toastEl = toastRef.value;
+  toastEl.querySelector('.toast-body').innerText = message;
+  const toast = new bootstrap.Toast(toastEl);
+  toast.show();
 }
 </script>
 
@@ -401,4 +548,59 @@ function formatDateTime(dateStr) {
   background-color: rgba(157, 122, 255, 0.397);
 }
 
+.heart{
+  color: red;
+}
+
+.favorite{
+  color: #ffa500;
+}
+
+.toastStyle{
+  z-index: 11;
+  position: fixed;
+  top: 12%;
+  right: 20px;
+}
+
+.toastColor{
+  background-color: #f1a20fc9;
+  border-radius: 8px;
+}
+
+.big-heart {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.3);
+  color: red;
+  font-size: 100px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* 動畫過渡 */
+.heart-burst-enter-active {
+  animation: heartPop 1s ease-out forwards;
+}
+
+@keyframes heartPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+}
 </style>
