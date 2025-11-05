@@ -14,7 +14,6 @@
     <!-- 成功載入 -->
     <div v-else>
       <h4 class="apod-title">Hubble 觀測影像</h4>
-
       <div v-if="imageUrl" class="image-container">
         <a :href="officialUrl" target="_blank">
           <img :src="imageUrl" alt="Hubble Image" />
@@ -48,7 +47,6 @@
 import { ref, onMounted } from 'vue'
 import { DotLottieVue } from '@lottiefiles/dotlottie-vue'
 
-const title = ref('')
 const imageUrl = ref('')
 const description = ref('')
 const targetName = ref('')
