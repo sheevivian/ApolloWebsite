@@ -39,8 +39,7 @@
           <img
             :src="post.images?.[post.carouselIndex || 0]?.url || 'https://m.media-amazon.com/images/I/21-j8L82nlL._AC_UF894,1000_QL80_.jpg'"
             class="post-img"
-            data-bs-toggle="modal"
-            :data-bs-target="'#postModal'+post.no"
+            @click="openPostDetail(post)"
           />
 
           <!-- hover 底部展開文字層 -->
@@ -111,32 +110,17 @@
   </div>
 
   <!-- 🔹 每篇貼文的 Bootstrap Modal -->
-  <div
-    v-for="post in posts.items"
-    :key="'modal-'+post.no"
-    class="modal fade"
-    :id="'postModal'+post.no"
-    tabindex="-1"
-    aria-hidden="true"
-  >
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content bg-dark text-white">
-        <div class="modal-header border-secondary">
-          <h5 class="modal-title">{{ post.title }}</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body">
-          <p>{{ post.content }}</p>
-          <div v-for="img in post.images" :key="img" class="mb-3">
-            <img :src="img.url" class="img-fluid rounded" />
-          </div>
-        </div>
-        <div class="modal-footer border-secondary">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">關閉</button>
-        </div>
-      </div>
-    </div>
-  </div>
+  <PostDetail
+    :show="isPostDetailVisible"
+    :post="selectedPost"
+    :currentUserNo="currentUser?.No"
+    @close="closePostDetail"
+    @like-post="handleLike"
+    @favorite-post="handleFavorite"
+    @prev-image="prev"
+    @next-image="next"
+    @delete-post="handleDeletePost"
+  />
 </template>
 
 <script setup>
@@ -145,6 +129,7 @@ import { ref, onMounted } from "vue";
 import BreadCrumb from "../components/BreadCrumb.vue";
 import PaginationPart from "../components/PaginationPart.vue";
 import AddPostModal from "../components/Post/AddPost.vue";
+import PostDetail from "@/components/Post/PostDetail.vue";
 
 const baseFaqsUrl = "https://localhost:7231/api/Posts";
 const currentPage = ref(1);
@@ -152,6 +137,8 @@ const toastRef = ref(null);
 const pageSizeOptions = [5, 10, 15, 20, 25, 30]; // 下拉選單選項
 const pageSize = ref(12); // 預設 10 筆
 const isLoading = ref(false);
+const selectedPost = ref(null);
+const isPostDetailVisible = ref(false);
 const posts = ref({
   page: 1,
   pageSize: 20,
@@ -297,6 +284,33 @@ async function handleFavorite(post) {
   }
 }
 
+async function handleDeletePost(postNo) {
+  if (!postNo) return;
+
+  try {
+    const res = await fetch(`https://localhost:7231/api/Posts/${postNo}`, {
+      method: "DELETE",
+    });
+
+    if (!res.ok) throw new Error("刪除失敗");
+
+    const result = await res.json();
+    console.log("✅ 刪除成功:", result);
+
+    // 🔹 從前端移除該筆貼文
+    posts.value.items = posts.value.items.filter(p => p.no !== postNo);
+    // 🔹 關閉 modal
+    isPostDetailVisible.value = false;
+    // 🔹 顯示提示訊息
+    alert(result.message);
+
+  } catch (err) {
+    console.error("❌ 錯誤:", err);
+    alert("刪除貼文失敗，請稍後再試");
+  }
+}
+
+
 onMounted(() => {
   window.scrollTo({ top: 0, behavior: "smooth" });
   const token = localStorage.getItem('token');
@@ -353,6 +367,18 @@ function showToast(message) {
   toastEl.querySelector('.toast-body').innerText = message;
   const toast = new bootstrap.Toast(toastEl);
   toast.show();
+}
+
+// 📌 打開詳細頁組件
+function openPostDetail(post) {
+  selectedPost.value = post;
+  isPostDetailVisible.value = true;
+}
+
+// 📌 關閉詳細頁組件
+function closePostDetail() {
+  isPostDetailVisible.value = false;
+  selectedPost.value = null; // 清空選中的貼文
 }
 </script>
 
@@ -415,7 +441,7 @@ function showToast(message) {
 }
 
 .post-user{
-  color: #AE97C7;
+  color: #d0b9e9;
   padding: 0px 5px;
   font-size: 24px;
   font-weight: 600;
