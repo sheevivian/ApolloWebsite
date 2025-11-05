@@ -352,8 +352,8 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnl
     max-width: 1000px;
     position: relative;
     z-index: 2;
-    max-height: calc(100vh - 80px); /* 限制卡片的最大高度 (100vh 減去上下的留白) */
-    overflow-y: auto; /* 讓卡片內的內容可以單獨滾動 */
+    max-height: none;
+    overflow: visible;
 }
 
 /* 📝 標題樣式 */
@@ -557,21 +557,22 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnl
     transform: translateX(-50%);
     display: flex;
     align-items: center;
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.95), rgba(5, 150, 105, 0.95));
+    background: radial-gradient(circle at 30% 30%, rgba(115, 61, 177, 0.95), rgba(60, 40, 130, 0.95)); /* 💜 紫藍星際漸層 */
     backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 18px;
     padding: 20px 32px;
-    box-shadow: 0 10px 40px rgba(16, 185, 129, 0.4);
+    box-shadow:
+        0 0 20px rgba(115, 61, 177, 0.5),
+        0 0 40px rgba(90, 0, 180, 0.3);
     color: #fff;
     font-weight: 500;
     z-index: 3000;
-    animation: slideInBounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-}
+animation: slideInBounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55), glow-pulse 3s ease-in-out infinite;}
 
-@keyframes slideInBounce {
-    0% { transform: translate(-50%, -100px); opacity: 0; }
-    100% { transform: translate(-50%, 0); opacity: 1; }
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(115, 61, 177, 0.4), 0 0 40px rgba(90, 0, 180, 0.3); }
+  50% { box-shadow: 0 0 30px rgba(140, 90, 255, 0.8), 0 0 60px rgba(115, 61, 177, 0.6); }
 }
 
 .slide-up-enter-active, .slide-up-leave-active {
@@ -583,31 +584,40 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnl
     opacity: 0;
 }
 
+/* 🌟 小圖示的外框 */
 .toast-icon {
-    background: rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.1);
     border-radius: 50%;
-    width: 50px;
-    height: 50px;
+    width: 52px;
+    height: 52px;
     display: flex;
     justify-content: center;
     align-items: center;
     font-size: 24px;
     margin-right: 16px;
-    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 15px rgba(200, 150, 255, 0.4);
 }
 
+.toast-icon i {
+    color: #FFD700; /* 💫 改為星星金色 */
+    text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
+}
+
+/* ✨ 文字內容 */
 .toast-text strong {
     font-size: 18px;
     display: block;
     margin-bottom: 4px;
+    color: #fff;
+    letter-spacing: 0.5px;
 }
 
 .toast-text p {
     margin: 0;
-    opacity: 0.95;
+    opacity: 0.9;
     font-size: 14px;
+    color: #dcdcff;
 }
-
 /* 📱 響應式設計 */
 @media (max-width: 768px) {
     .profile-card {

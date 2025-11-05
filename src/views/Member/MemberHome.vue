@@ -1,7 +1,5 @@
 <template>
   <div :class="['member-layout', { 'mobile-layout': isMobile }]">
-    <!-- 左側 Sidebar -->
-    <MemberSidebar />
 
     <!-- 右側主內容 -->
     <div class="member-content flex-grow-1 p-4">
@@ -71,7 +69,6 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import MemberSidebar from '@/components/MemberSidebar.vue'
 import NasaApod from '@/components/NasaApod.vue'
 
 const user = ref(null)
