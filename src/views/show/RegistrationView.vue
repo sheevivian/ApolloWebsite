@@ -213,21 +213,19 @@ const handleInAppLogin = async () => {
         Address: u.Address || u.address
       };
 
+      // 步驟 1: 將登入資訊寫入 localStorage
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(normalizedUser));
 
+      // 步驟 2: 更新當前頁面資料 (RegistrationView)
       const loggedIn = await setMemberData();
 
       if (loggedIn) {
         isLoginModalVisible.value = false;
         alert(`登入成功！已為您自動填寫資料。`);
 
-        // 🌟 Header 更新: 嘗試通知 Header 狀態更新（如果 Header 依賴 localStorage）
-        if (typeof window !== 'undefined' && window.dispatchEvent) {
-          window.dispatchEvent(new Event('storage'));
-        }
-
-      } else {
+        window.location.reload();
+        } else {
         alert('登入成功，但會員資料載入失敗 (無 memberId)。請聯絡客服。');
         isLoginModalVisible.value = false;
       }
@@ -466,7 +464,7 @@ onMounted(async () => {
           </div>
           <div class="form-navigation"><button class="btn-secondary" @click="router.go(-1)">返回活動詳情</button><button
               class="btn-primary" @click="handleSubmit" :disabled="isDataLoading || !isAgreePolicy || !isLoggedIn">{{
-                isDataLoading ? '提交中...' : '下一步 (確認)' }}</button></div>
+                isDataLoading ? '提交中...' : '下一步 (確認並付款)' }}</button></div>
         </div>
       </div>
     </div>
@@ -476,7 +474,7 @@ onMounted(async () => {
         <form class="login-form" @submit.prevent="handleInAppLogin"><input type="text" placeholder="帳號或 Email"
             v-model="modalAccount" required /><input type="password" placeholder="密碼" v-model="modalPassword"
             required /><button type="submit" class="login-btn" :disabled="isLoginLoading">{{ isLoginLoading ? '登入中...' :
-              '登入' }}</button></form>
+            '登入' }}</button></form>
         <p class="mt-3">還沒有帳號嗎？<RouterLink to="/login" class="register-link">立即註冊</RouterLink>
         </p>
         <div class="divider"><small>登入即表示您同意本服務的隱私權政策。</small></div>
