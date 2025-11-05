@@ -183,9 +183,14 @@ const router = createRouter({
       component: () => import("../views/show/ExhibitionView.vue"),
     },
     {
-      path: "/ticket",
-      name: "ticket",
+      path: "/ticket/quickBook",
+      name: "ticket-quickBook",
       component: () => import("../views/show/ExhibitionTicket.vue"),
+    },
+    {
+      path: "/ticket/:no",
+      name: "ticket-detail",
+      component: () => import("../views/show/ExhibitionBooking.vue"),
     },
     {
       path: "/star",
