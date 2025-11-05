@@ -1,7 +1,9 @@
 <template>
   <div>
     <!-- 🔹 手機上方導覽列 -->
-    <div class="member-mobile-header d-flex d-md-none justify-content-between align-items-center px-3 py-2 text-white">
+    <div
+      class="member-mobile-header d-flex d-md-none justify-content-between align-items-center px-3 py-2 text-white"
+    >
       <RouterLink to="/" class="member-logo text-white text-decoration-none">
         <h3 class="train m-0">APOLLO</h3>
       </RouterLink>
@@ -12,8 +14,10 @@
     </div>
 
     <!-- 🔹 Sidebar（桌機固定、手機滑出） -->
-    <nav class="member-sidebar d-flex flex-column p-3 text-white"
-         :class="{ open: menuOpen }">
+    <nav
+      class="member-sidebar d-flex flex-column p-3 text-white"
+      :class="{ open: menuOpen }"
+    >
       <div class="sidebar-header d-none d-md-block text-center mb-3">
         <RouterLink to="/" class="member-logo text-white text-decoration-none">
           <h3 class="train m-0">APOLLO</h3>
@@ -22,7 +26,17 @@
 
       <!-- 使用者資訊 -->
       <div class="user-info mb-4 p-3 rounded text-center" v-if="user">
-        <i class="fi fi-rr-circle-user mb-2" style="font-size: 48px;"></i>
+        <img
+          v-if="userAvatar"
+          :src="userAvatar"
+          alt="會員頭貼"
+          class="sidebar-avatar mb-2"
+        />
+        <i
+          v-else
+          class="fi fi-rr-circle-user mb-2"
+          style="font-size: 48px;"
+        ></i>
         <p class="mb-0 fw-bold">{{ user.Name || user.Account }}</p>
         <small class="text-white-50">{{ user.Email }}</small>
       </div>
@@ -53,14 +67,18 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
 const router = useRouter()
+
+// 狀態變數
 const user = ref(null)
+const userAvatar = ref(null)
 const menuOpen = ref(false)
 
+// 導覽選單
 const links = [
   { label: '首頁', path: '/member', icon: 'fi fi-rr-home' },
   { label: '編輯資料', path: '/member/profile', icon: 'fi fi-rr-user' },
@@ -70,33 +88,66 @@ const links = [
   { label: '訂單紀錄', path: '/member/orders', icon: 'fi fi-rr-document' },
 ]
 
+// 判斷目前路由是否啟用中
 const isActive = (path) => route.path === path
 
-onMounted(() => {
+// 載入會員資料與頭貼
+const loadUserAvatar = () => {
   const userData = localStorage.getItem('user')
-  if (userData) user.value = JSON.parse(userData)
-})
+  if (userData) {
+    try {
+      const userInfo = JSON.parse(userData)
+      user.value = userInfo
+      if (userInfo.AvatarOption) {
+        userAvatar.value = `/img/avatars/avatar${userInfo.AvatarOption}.png`
+      } else {
+        userAvatar.value = `/img/avatars/avatar1.png`
+      }
+    } catch (e) {
+      console.error('解析會員資料失敗', e)
+    }
+  } else {
+    user.value = null
+    userAvatar.value = null
+  }
+}
 
-// 🔹 切換手機側邊選單
+// 切換手機側邊選單
 const toggleMenu = () => (menuOpen.value = !menuOpen.value)
 const closeMenu = () => (menuOpen.value = false)
 const handleLinkClick = () => {
   if (window.innerWidth <= 768) closeMenu()
 }
 
+// 登出功能
 const logout = () => {
   if (confirm('確定要登出嗎？')) {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     alert('已登出')
-    router.push('/')  // ✅ 改成首頁
+    router.push('/')
     closeMenu()
+    window.dispatchEvent(new Event('user-updated'))
   }
 }
-// 🔹 自動關閉 sidebar 當路由切換
-watch(() => route.fullPath, () => {
-  if (menuOpen.value) closeMenu()
+
+// 監聽事件與路由
+onMounted(() => {
+  loadUserAvatar()
+  window.addEventListener('user-updated', loadUserAvatar)
 })
+
+onBeforeUnmount(() => {
+  window.removeEventListener('user-updated', loadUserAvatar)
+})
+
+// 自動關閉 sidebar 當路由切換
+watch(
+  () => route.fullPath,
+  () => {
+    if (menuOpen.value) closeMenu()
+  }
+)
 </script>
 
 <style scoped>
@@ -109,9 +160,6 @@ watch(() => route.fullPath, () => {
   left: 0;
   z-index: 1000;
   transition: transform 0.4s ease;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  will-change: transform;
   overflow-y: auto;
 }
 
@@ -193,5 +241,19 @@ watch(() => route.fullPath, () => {
   height: 100%;
   background: rgba(0, 0, 0, 0.5);
   z-index: 1050;
+}
+
+.sidebar-avatar {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #fff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.sidebar-avatar:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 12px rgba(255, 200, 0, 0.6);
 }
 </style>
