@@ -33,9 +33,12 @@
 
       <p v-if="errorMsg" class="apod-error">{{ errorMsg }}</p>
 
-      <button class="next-btn mt-2" @click="loadHubbleImage" :disabled="loadingNext">
-        <span v-if="loadingNext">載入中...</span>
-        <span v-else>🔁 換一張星象</span>
+      <!-- 🔁 換一張星象按鈕 -->
+      <button class="next-btn mt-3" @click="loadHubbleImage" :disabled="loadingNext">
+        <span v-if="loadingNext" class="loading-dots">
+          載入中<span>.</span><span>.</span><span>.</span>
+        </span>
+        <span v-else>換一張星象</span>
       </button>
     </div>
   </div>
@@ -44,8 +47,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { DotLottieVue } from '@lottiefiles/dotlottie-vue'
-const title = ref('')
 
+const title = ref('')
 const imageUrl = ref('')
 const description = ref('')
 const targetName = ref('')
@@ -55,107 +58,27 @@ const errorMsg = ref('')
 const lastUpdate = ref('')
 const loading = ref(true)
 const loadingNext = ref(false)
-const CACHE_KEY = 'space_apod_cache'
 
-// 🧠 輔助方法：重試 fetch
-async function fetchWithRetry(url, retries = 3, timeoutMs = 8000) {
-  for (let attempt = 1; attempt <= retries; attempt++) {
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), timeoutMs)
-    try {
-      const res = await fetch(url, { signal: controller.signal })
-      if (!res.ok) throw new Error(`HTTP 錯誤: ${res.status}`)
-      const data = await res.json()
-      clearTimeout(timeout)
-      return data
-    } catch (err) {
-      clearTimeout(timeout)
-      console.warn(`⚠️ 第 ${attempt} 次嘗試失敗：`, err.message)
-      if (attempt === retries) throw err
-      await new Promise(r => setTimeout(r, 1500))
-    }
-  }
-}
-  // 🖼️ 檢查圖片是否有效
-function checkImage(url) {
-  return new Promise(resolve => {
-    const img = new Image()
-    img.onload = () => {
-      if (img.width < 100 || img.height < 100) resolve(false)
-      else resolve(true)
-    }
-    img.onerror = () => resolve(false)
-    img.src = url
-  })
-}
-
-// 🎨 顯示影像資料
-function displayData(data) {
-  title.value = data.title
-  imageUrl.value = data.url
-  description.value = data.description
-  targetName.value = data.target
-  obsTime.value = data.obsTime
-  officialUrl.value = data.official
-  lastUpdate.value = data.date || new Date().toISOString()
-  localStorage.setItem(CACHE_KEY, JSON.stringify(data))
-}
-
-// 💾 快取回復
-function loadFromCache() {
-  const cached = localStorage.getItem(CACHE_KEY)
-  if (!cached) return false
+// 主要功能
+async function loadHubbleImage() {
+  loadingNext.value = true
   try {
-    const data = JSON.parse(cached)
-    Object.assign({ title, imageUrl, description, targetName, obsTime, officialUrl, lastUpdate }, data)
-    errorMsg.value = '顯示上次成功載入的影像（快取模式）🌙'
-    return true
-  } catch {
-    return false
-  }
-}
-
-// 🔁 主功能：載入哈伯影像
-async function loadHubbleImage(attempt = 1) {
-  if (attempt === 1) {
-    loadingNext.value = true
-    if (!loading.value) errorMsg.value = ''
-  }
-
-  try {
-    const hubbleList = await fetchWithRetry('https://localhost:7231/api/Space/Hubble')
-    const listArray = Array.isArray(hubbleList) ? hubbleList : (hubbleList.data || [])
-
-    const filtered = listArray.filter(i => i && i["Dataset"] && i["Start Time"])
-    if (filtered.length === 0) throw new Error('資料中沒有可用的觀測紀錄')
-
-    const random = filtered[Math.floor(Math.random() * filtered.length)]
-    const obsId = random["Dataset"].trim()
-    const target = random["Target Name"] || '未知天體'
-    const obsTimeVal = random["Start Time"] || '未知'
-
+    const res = await fetch('https://localhost:7231/api/Space/Hubble')
+    const data = await res.json()
+    const list = Array.isArray(data) ? data : data.data || []
+    const item = list[Math.floor(Math.random() * list.length)]
+    const obsId = item["Dataset"]
+    const target = item["Target Name"] || '未知'
+    const obsTimeVal = item["Start Time"] || '未知'
     const imgUrl = `https://hla.stsci.edu/cgi-bin/fitscut.cgi?red=${obsId}&size=512&format=jpeg`
-    const isValid = await checkImage(imgUrl)
 
-    if (!isValid && attempt < 5) {
-      console.warn(`❌ 圖片無效，嘗試下一張（第 ${attempt + 1} 次）`)
-      return loadHubbleImage(attempt + 1)
-    }
-
-    displayData({
-      title: 'Hubble 觀測影像',
-      target: target,
-      obsTime: obsTimeVal,
-      description: `這是哈伯望遠鏡在觀測「${target}」時拍攝的真實影像，展現宇宙的壯麗景象。`,
-      date: new Date().toISOString(),
-      url: imgUrl,
-      official: `https://hla.stsci.edu/cgi-bin/display?dataset=${obsId}`
-    })
-  } catch (err) {
-    console.error('Hubble 代理失敗：', err)
-    if (!loadFromCache()) {
-      errorMsg.value = '無法載入星象資料，請稍後再試 🌙'
-    }
+    imageUrl.value = imgUrl
+    targetName.value = target
+    obsTime.value = obsTimeVal
+    description.value = `這是哈伯望遠鏡在觀測「${target}」時拍攝的真實影像。`
+    lastUpdate.value = new Date().toISOString()
+  } catch {
+    errorMsg.value = '無法載入星象資料 🌙'
   } finally {
     loading.value = false
     loadingNext.value = false
@@ -166,32 +89,6 @@ onMounted(() => loadHubbleImage())
 </script>
 
 <style scoped>
-/* 🌙 外層卡片 */
-.daily-apod-card {
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(10px) saturate(180%);
-  border-radius: 20px;
-  box-shadow: 0 8px 18px rgba(115, 61, 177, 0.08);
-  padding: 24px 32px;
-  transition: all 0.3s ease;
-}
-
-/* 標題列 */
-.apod-header {
-  display: flex;
-  align-items: center;
-  color: #733DB1;
-  font-weight: 600;
-  margin-bottom: 16px;
-}
-
-.apod-header h3 {
-  margin: 0;
-  font-size: 20px;
-  letter-spacing: 0.5px;
-}
-
-/* 主要卡片 */
 .apod-card {
   background: #fff;
   border-radius: 16px;
@@ -201,6 +98,7 @@ onMounted(() => loadHubbleImage())
   transition: all 0.3s ease;
 }
 
+/* 載入中 */
 .loading-spinner {
   display: flex;
   flex-direction: column;
@@ -208,16 +106,14 @@ onMounted(() => loadHubbleImage())
   justify-content: center;
   height: 320px;
   color: #733DB1;
-  background: #faf9fc;
-  border-radius: 16px;
 }
-
 .loading-spinner p {
   margin-top: 12px;
   font-size: 15px;
   color: #7a7182;
 }
 
+/* 圖片 */
 .image-container img {
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(115, 61, 177, 0.15);
@@ -228,6 +124,7 @@ onMounted(() => loadHubbleImage())
   transform: scale(1.02);
 }
 
+/* 內容 */
 .apod-info {
   margin-top: 16px;
   color: #6f6a75;
@@ -245,28 +142,42 @@ onMounted(() => loadHubbleImage())
   margin-top: 6px;
 }
 
+/* 按鈕樣式 */
 .next-btn {
-  background-color: #733DB1;
+  background: linear-gradient(90deg, #733DB1, #AE97C7);
   color: white;
   border: none;
-  padding: 8px 16px;
-  border-radius: 25px;
+  padding: 10px 20px;
+  border-radius: 30px;
   cursor: pointer;
   font-weight: 500;
   font-size: 14px;
   transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(115, 61, 177, 0.3);
 }
 .next-btn:hover {
-  background-color: #AE97C7;
+  background: linear-gradient(90deg, #8d53d4, #c3a9e2);
   transform: scale(1.05);
+  box-shadow: 0 6px 15px rgba(115, 61, 177, 0.4);
 }
 .next-btn:disabled {
   background-color: #ccc;
   cursor: not-allowed;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+/* 點點動畫 */
+.loading-dots span {
+  display: inline-block;
+  animation: blink 1.5s infinite;
+}
+.loading-dots span:nth-child(2) {
+  animation-delay: 0.3s;
+}
+.loading-dots span:nth-child(3) {
+  animation-delay: 0.6s;
+}
+@keyframes blink {
+  0%, 80%, 100% { opacity: 0; }
+  40% { opacity: 1; }
 }
 </style>
