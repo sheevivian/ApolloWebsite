@@ -121,6 +121,7 @@
     @next-image="next"
     @delete-post="handleDeletePost"
     @edit-post="handleEditPost"
+    @refresh-comment-count="onRefreshCommentCount"
   />
 
   <EditPostModal
@@ -134,17 +135,19 @@
 
 <script setup>
 /* global bootstrap */
+import * as signalR from "@microsoft/signalr";
 import { ref, onMounted } from "vue";
 import BreadCrumb from "../components/BreadCrumb.vue";
 import PaginationPart from "../components/PaginationPart.vue";
 import AddPostModal from "../components/Post/AddPost.vue";
 import PostDetail from "@/components/Post/PostDetail.vue";
 import EditPostModal from "@/components/Post/EditPost.vue";
+import { initSignalR, getConnection } from "../singalR/singalrPost";
 
+let connection = null;
 const baseFaqsUrl = "https://localhost:7231/api/Posts";
 const currentPage = ref(1);
 const toastRef = ref(null);
-const pageSizeOptions = [5, 10, 15, 20, 25, 30]; // 下拉選單選項
 const pageSize = ref(12); // 預設 10 筆
 const isLoading = ref(false);
 const selectedPost = ref(null);
@@ -235,8 +238,17 @@ async function handleLike(post) {
     }
 
     const data = await res.json();
+    console.log(data)
     post.isLiked = data.liked;
     post.likeCount += data.liked ? 1 : -1;
+
+    if (connection && connection.state === signalR.HubConnectionState.Connected) {
+      try {
+        await connection.invoke("UpdateLike", post.no, post.likeCount);
+      } catch (err) {
+        console.error("SignalR invoke error:", err);
+      }
+    }
 
     if (post.isLiked) {
       post.showBigHeart = true;
@@ -281,8 +293,15 @@ async function handleFavorite(post) {
     const data = await res.json();
     post.isFavorited = data.favorited;
     post.favoriteCount += data.favorited ? 1 : -1;
-
     post.favoriteClickCount += 1;
+
+    if (connection && connection.state === signalR.HubConnectionState.Connected) {
+      try {
+        await connection.invoke("UpdateFavorite", post.no, post.favoriteCount);
+      } catch (err) {
+        console.error("SignalR invoke error:", err);
+      }
+    }
 
     if (data.favorited) {
       showToast(`已將這篇貼文送入你的星際收藏艙 🚀`);
@@ -321,8 +340,11 @@ async function handleDeletePost(postNo) {
 }
 
 
-onMounted(() => {
+onMounted(async () => {
+  // 滾動回頂
   window.scrollTo({ top: 0, behavior: "smooth" });
+
+  // 讀登入資訊
   const token = localStorage.getItem('token');
   const userData = localStorage.getItem('user');
 
@@ -334,7 +356,45 @@ onMounted(() => {
     isLoggedIn.value = false;
   }
 
-  fetchAllPosts(1)
+  // 初始化 SignalR
+  connection = await initSignalR();
+
+  if (connection) {
+    // 訂閱留言新增事件
+    connection.on("ReceiveComment", (postNo, comment) => {
+      const target = posts.value.items.find(p => p.no === postNo);
+      if (target) target.commentCount += 1;
+    });
+
+    // 訂閱留言刪除事件
+    connection.on("ReceiveDeleteComment", (postNo, commentNo) => {
+      const target = posts.value.items.find(p => p.no === postNo);
+      if (target) target.commentCount -= 1;
+    });
+
+    connection.on("ReceivePostLike", (postNo, likeCount) => {
+      const target = posts.value.items.find(p => p.no === postNo);
+      if (target) {
+        target.likeCount = likeCount;
+      }
+      if (selectedPost.value?.no === postNo) {
+        selectedPost.value.likeCount = likeCount;
+      }
+    });
+
+    connection.on("ReceivePostFavorite", (postNo, favoriteCount) => {
+      const target = posts.value.items.find(p => p.no === postNo);
+      if (target) {
+        target.favoriteCount = favoriteCount;
+      }
+      if (selectedPost.value?.no === postNo) {
+        selectedPost.value.favoriteCount = favoriteCount;
+      }
+    });
+  }
+
+  // 最後抓貼文
+  fetchAllPosts(1);
 });
 
 function next(post) {
@@ -397,6 +457,11 @@ function handleEditPost(post) {
   const modalEl = document.getElementById('editPostModal');
   const modal = new bootstrap.Modal(modalEl);
   modal.show();
+}
+
+function onRefreshCommentCount(postNo, newCount) {
+  const target = posts.value.items.find(p => p.no === postNo);
+  if (target) target.commentCount = newCount;
 }
 </script>
 

@@ -117,7 +117,7 @@
 <script setup>
 /* global bootstrap */
 import { DotLottieVue } from '@lottiefiles/dotlottie-vue'
-import { ref, watch, onMounted } from 'vue';
+import { ref, watch, onMounted, computed, nextTick } from 'vue';
 
 const props = defineProps({
   post: { type: Object, required: true },
@@ -130,9 +130,10 @@ const content = ref('');
 const imageFiles = ref([]); // { id?, file?, preview }
 const deleteImageIds = ref([]);
 const dragIndex = ref(null);
-const userNo = ref(props.userNo);
 const currentImageIndex = ref(null);
 const skipConfirmClose = ref(false);
+const originalContent = ref('');
+const originalImageFiles = ref([]);
 
 // 初始化表單
 watch(() => props.post, (newPost) => {
@@ -144,6 +145,8 @@ watch(() => props.post, (newPost) => {
     preview: img.url
   }));
   currentImageIndex.value = imageFiles.value.length > 0 ? 0 : null;
+  originalContent.value = newPost.content || '';
+  originalImageFiles.value = JSON.parse(JSON.stringify(imageFiles.value)); // 深度複製
 }, { immediate: true });
 
 // 監控 imageFiles
@@ -179,24 +182,24 @@ function drop(index) {
 
   // 移除圖片 (此處邏輯已修正，不需要再動)
 function removeImage(index) {
-  const removedImg = imageFiles.value[index];
-  console.log(removedImg)
-  if (removedImg.id) deleteImageIds.value.push(removedImg.id);
-  // 🚨 修正：只有新圖需要釋放 URL，避免對舊圖的 URL 執行 revokeObjectURL
-  if (removedImg.file) {
-     URL.revokeObjectURL(removedImg.preview); // 釋放 URL 資源
-  }
- 
-  imageFiles.value.splice(index, 1);
+  const removedImg = imageFiles.value[index];
+  console.log(removedImg)
+  if (removedImg.id) deleteImageIds.value.push(removedImg.id);
+  // 🚨 修正：只有新圖需要釋放 URL，避免對舊圖的 URL 執行 revokeObjectURL
+  if (removedImg.file) {
+     URL.revokeObjectURL(removedImg.preview); // 釋放 URL 資源
+  }
 
-  // 處理 currentImageIndex
- if (currentImageIndex.value === index) {
-    if (imageFiles.value.length === 0) {
-      currentImageIndex.value = null;
-    } else if (index >= imageFiles.value.length) {
-      currentImageIndex.value = imageFiles.value.length - 1;
-    }
- } else if (currentImageIndex.value > index) {
+  imageFiles.value.splice(index, 1);
+
+  // 處理 currentImageIndex
+ if (currentImageIndex.value === index) {
+    if (imageFiles.value.length === 0) {
+      currentImageIndex.value = null;
+    } else if (index >= imageFiles.value.length) {
+      currentImageIndex.value = imageFiles.value.length - 1;
+    }
+ } else if (currentImageIndex.value > index) {
    // 如果刪除的圖片在當前圖片之前，索引往前移一位
    currentImageIndex.value--;
  }
@@ -206,39 +209,83 @@ function removeImage(index) {
 function nextImage() { if (imageFiles.value.length === 0) return; currentImageIndex.value = (currentImageIndex.value + 1) % imageFiles.value.length; }
 function prevImage() { if (imageFiles.value.length === 0) return; currentImageIndex.value = (currentImageIndex.value - 1 + imageFiles.value.length) % imageFiles.value.length; }
 
+
+const hasChanges = computed(() => {
+
+    // 1. 檢查內容是否變更
+    if (content.value !== originalContent.value) {
+        return true;
+    }
+
+    // 2. 檢查是否有舊圖被刪除
+    if (deleteImageIds.value.length > 0) {
+        return true;
+    }
+
+    // 3. 檢查是否有新圖被上傳
+    const newImageCount = imageFiles.value.filter(img => !img.id).length;
+    if (newImageCount > 0) {
+        return true;
+    }
+
+    // 4. 檢查舊圖的數量和順序是否變更 (這是最複雜的檢查)
+    const currentOldImages = imageFiles.value
+        .filter(img => img.id)
+        .map(img => img.id);
+
+    const originalOldImages = originalImageFiles.value.map(img => img.id);
+
+    // a) 檢查舊圖數量是否一致 (如果刪除列表是空的，但數量不同，表示有問題)
+    if (currentOldImages.length !== originalOldImages.length) {
+        // 理論上這個檢查可以被 deleteImageIds.value.length > 0 涵蓋
+        return true;
+    }
+
+    // b) 檢查舊圖順序是否變更
+    for (let i = 0; i < currentOldImages.length; i++) {
+        // 如果當前順序中的 ID 與原始順序中的 ID 不匹配，表示順序變更
+        if (currentOldImages[i] !== originalOldImages[i]) {
+            return true;
+        }
+    }
+
+    return false;
+});
+
+
 // 🎯 最終修正版 submitEdit 函式 (使用 JSON 傳輸和正確列表格式)
 async function submitEdit() {
-  if (!props.post || !props.userNo) return;
+  if (!props.post || !props.userNo) return;
 
-  if (!content.value.trim() && imageFiles.value.length === 0) {
-    alert("請輸入內文或上傳至少一張圖片！");
-    return;
-  }
+  if (!content.value.trim() && imageFiles.value.length === 0) {
+    alert("請輸入內文或上傳至少一張圖片！");
+    return;
+  }
 
-  isLoading.value = true;
-  const formData = new FormData();
-  formData.append('PostNo', props.post.no);
-  formData.append('Content', content.value || '');
-  formData.append('UserNo', props.userNo);
+  isLoading.value = true;
+  const formData = new FormData();
+  formData.append('PostNo', props.post.no);
+  formData.append('Content', content.value || '');
+  formData.append('UserNo', props.userNo);
 
-  // 1. 🔹 刪除舊圖 (必須使用 [] 格式)
-  deleteImageIds.value.forEach(id => formData.append('DeleteImageIds[]', id)); // 🚨 修正
+  // 1. 🔹 刪除舊圖 (必須使用 [] 格式)
+  deleteImageIds.value.forEach(id => formData.append('DeleteImageIds[]', id)); // 🚨 修正
 
-  const finalImageOrderMap = {}; // 僅用於舊圖的 ID: 順序
-  const newImageFiles = [];
-  const newImageOrderNos = [];
+  const finalImageOrderMap = {}; // 僅用於舊圖的 ID: 順序
+  const newImageFiles = [];
+  const newImageOrderNos = [];
 
- // 2. 遍歷所有圖片，分離新舊圖並記錄最終順序
- imageFiles.value.forEach((img, i) => {
-    if (img.id) {
-      // ✅ 舊圖：將 ID 和最終順序 i 存入 Map
-      finalImageOrderMap[img.id] = i;
-    } else {
-      // ✅ 新圖：記錄檔案和最終順序 i
-      newImageFiles.push(img.file);
-      newImageOrderNos.push(i);
-    }
- });
+ // 2. 遍歷所有圖片，分離新舊圖並記錄最終順序
+ imageFiles.value.forEach((img, i) => {
+    if (img.id) {
+      // ✅ 舊圖：將 ID 和最終順序 i 存入 Map
+      finalImageOrderMap[img.id] = i;
+    } else {
+      // ✅ 新圖：記錄檔案和最終順序 i
+      newImageFiles.push(img.file);
+      newImageOrderNos.push(i);
+    }
+ });
 
     // 🚨 關鍵除錯點 A：檢查前端 Map 是否正確
     console.log('--- FINAL DEBUG MAP (Frontend) ---');
@@ -247,22 +294,22 @@ async function submitEdit() {
     console.log('--- END DEBUG (Frontend) ---');
 
 
-  // 3. 傳送舊圖的最終順序 Map
-  // 🎯 修正：使用 FinalImageOrderMapJson (配合後端手動解析)
-  formData.append('FinalImageOrderMapJson', JSON.stringify(finalImageOrderMap)); // 🚨 修正
+  // 3. 傳送舊圖的最終順序 Map
+  // 🎯 修正：使用 FinalImageOrderMapJson (配合後端手動解析)
+  formData.append('FinalImageOrderMapJson', JSON.stringify(finalImageOrderMap)); // 🚨 修正
 
-  // 4. 傳送新圖的檔案和對應的順序列表
-  newImageFiles.forEach((file) => {
-    formData.append('NewImages', file);
-  });
- 
-  // 🎯 修正：使用 NewImageOrderNos[] 確保後端正確接收列表
-  newImageOrderNos.forEach((order) => {
-    formData.append('NewImageOrderNos[]', order); // 🚨 修正
-  });
+  // 4. 傳送新圖的檔案和對應的順序列表
+  newImageFiles.forEach((file) => {
+    formData.append('NewImages', file);
+  });
 
-  try {
-    const res = await fetch(`https://localhost:7231/api/Posts/${props.post.no}`, {
+  // 🎯 修正：使用 NewImageOrderNos[] 確保後端正確接收列表
+  newImageOrderNos.forEach((order) => {
+    formData.append('NewImageOrderNos[]', order); // 🚨 修正
+  });
+
+  try {
+    const res = await fetch(`https://localhost:7231/api/Posts/${props.post.no}`, {
       method: 'PUT',
       body: formData
     });
@@ -302,11 +349,11 @@ onMounted(() => {
     }
 
     // 若使用者有輸入內容或上傳圖片
-    if (content.value.trim() !== '' || imageFiles.value.length > 0) {
+    if (hasChanges.value) {
       const confirmClose = confirm("要結束觀測任務嗎？你的觀測日誌還沒儲存喔～✨");
       if (!confirmClose) {
-        e.preventDefault(); // 阻止 modal 關閉
-        return;
+       e.preventDefault(); // 阻止 modal 關閉
+       return;
       }
     }
 

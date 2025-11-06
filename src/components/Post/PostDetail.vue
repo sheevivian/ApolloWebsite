@@ -46,7 +46,14 @@
                 </div>
                 <hr v-if="post.content && post.content.trim().length > 0" />
                 <div class="comments-section">
-                  <p class="text-secondary">未來留言區將在此處...</p>
+                  <p>留言區</p>
+                  <CommentSection
+                    v-if="post"
+                    :post-no="post.no"
+                    :current-user-no="currentUserNo"
+                    @comment-added="updateCommentCount"
+                    @comment-deleted="updateCommentCount"
+                  />
                 </div>
               </div>
               <div class="info-actions text-white">
@@ -57,7 +64,7 @@
                   </span>
                   <span>
                     <i class="fa-regular fa-comment-dots"></i>
-                    {{ post.commentCount }}
+                    {{ localPost.commentCount }}
                   </span>
                 </div>
                 <div class="right-actions fs-5">
@@ -77,7 +84,8 @@
 
 <script setup>
 /* global bootstrap */
-import { defineProps, defineEmits, onMounted, watch } from 'vue';
+import { defineProps, defineEmits, onMounted, watch, ref } from 'vue';
+import CommentSection from './CommentSection.vue';
 
 const props = defineProps({
   show: {
@@ -93,6 +101,7 @@ const props = defineProps({
     default: null
   }
 });
+const localPost = ref({ ...props.post });
 
 const emit = defineEmits(['close', 'like-post', 'favorite-post', 'prev-image', 'next-image']);
 
@@ -130,8 +139,19 @@ function confirmDelete() {
   }
 }
 
+function updateCommentCount(postNo, newCount) {
+  if (localPost.value?.no === postNo) {
+    localPost.value.commentCount = newCount;
+    emit('refresh-comment-count', postNo, newCount);
+  }
+}
+
 onMounted(() => {
   initTooltips();
+});
+
+watch(() => props.post, (newPost) => {
+  localPost.value = { ...newPost };
 });
 
 watch(() => props.show, (newVal) => {
