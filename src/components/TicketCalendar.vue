@@ -131,8 +131,9 @@ export default defineComponent({
 
 <style scoped>
 .booking-calendar {
-  background: #AE97C7;
+  background: #FFF7FF;
   border-radius: 15px;
+  border: 1px solid #CCC4CE;
   padding: 1em;
 }
 
@@ -144,18 +145,18 @@ export default defineComponent({
 :deep(.fc-toolbar-title) {
   font-size: 25px !important;
   font-weight: 600;
-  color: #FFFFFF;/* 白色文字 */
+  color: #3E3A42;/* 白色文字 */
 }
 
 /* 🔹 讓整體格線乾淨統一，只保留內部格線 */
 :deep(.fc-theme-standard .fc-scrollgrid) {
-  border: 2px solid rgba(255, 255, 255, 0.5) !important;
+  border: 2px solid #CCC4CE !important;
 }
 
 /* 🔹 控制每個日期格的邊線 */
 :deep(.fc-theme-standard td),
 :deep(.fc-theme-standard th) {
-  border: 2px solid rgba(255, 255, 255, 0.5) !important;
+  border: 2px solid #CCC4CE !important;
 }
 
 /* 🔹 移除重疊線（防止格線變粗） */
@@ -166,7 +167,7 @@ export default defineComponent({
 
 :deep(.fc-col-header-cell-cushion),
 :deep(.fc-daygrid-day-frame .fc-daygrid-day-number) {
-  color: #FFFFFF;
+  color: #625C65;
   text-decoration: none !important;
 }
 
@@ -184,35 +185,35 @@ export default defineComponent({
 
 :deep(.fc-button) {
   background-color: #CEE5F9 !important;
-  border-color: #AE97C7 !important;
-  color: #AE97C7;
+  border-color: #625C65 !important;
+  color: #625C65;
   font-weight: 600;
 }
 
 :deep(.fc-button:hover) {
   background-color: #bcd1e3 !important;
-  border-color: #AE97C7 !important;
-  color: #AE97C7;
+  border-color: #625C65 !important;
+  color: #625C65;
 }
 
 :deep(.fc-button:focus),
 :deep(.fc-button.fc-button-primary:focus) {
   box-shadow: none !important;
-  color: #AE97C7 !important;
+  color: #625C65 !important;
 }
 
 :deep(.fc .fc-button-primary:not(:disabled).fc-button-active, .fc .fc-button-primary:not(:disabled):active) {
   background-color: #ABBECF !important;
-  border-color: #AE97C7 !important;
-  color: #AE97C7 !important;
+  border-color: #625C65 !important;
+  color: #625C65 !important;
 }
 
 :deep(.fc-button:disabled),
 :deep(.fc-button.fc-button-disabled),
 :deep(.fc .fc-button-primary:disabled) {
   background-color: #E8F2FC !important;
-  border-color: #AE97C7 !important;
-  color: #AE97C7 !important;
+  border-color: #625C65 !important;
+  color: #625C65 !important;
   opacity: 0.8;
 }
 

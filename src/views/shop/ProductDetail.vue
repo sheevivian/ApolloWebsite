@@ -3,6 +3,7 @@
   import { useRoute } from "vue-router";
   import ShopCategory from '@/components/ShopCategory.vue';
   import ShopBreadCrumb from '@/components/ShopBreadCrumb.vue';
+  import Swal from 'sweetalert2';
 
   const baseAddress = 'https://localhost:7231';
   const route = useRoute();
@@ -10,19 +11,40 @@
   const loading = ref(true);
   const error = ref("");
 
+  // ================= 登入狀態 =================
+  const currentUser = ref(null);
+  const isLoggedIn = ref(false);
+
   const quantity = ref(1); // 數量
 
   const addToCart = async () => {
-    if (!product.value) return; // 沒有商品資料就不執行
+
+    // 沒有商品資料就不執行
+    if (!product.value) return;
 
     // 確保數量合法
     const qty = Math.min(Math.max(quantity.value, 1), product.value.stock);
 
     // 模擬會員ID，真實可從登入取得
-    const userNo = "11";
+    // var userNo = "11";
+
+    // 沒登入請他登入
+    if (!isLoggedIn.value || !currentUser.value?.No) {
+      return Swal.fire({
+        title: "錯誤",
+        text: "請先登入會員",
+        icon: "error",
+        theme: 'dark'
+      });
+    }
+    const token = localStorage.getItem('token'); // 取得 Token
+      if (!token) return alert('Token 遺失，請重新登入！');
+
+    const headers = { "Content-Type": "application/json" };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
 
     const payload = {
-      userNo,
+      userNo: currentUser.value.No,
       cartCategory: "商品",
       productNo: product.value.productNo,
       quantity: qty,
@@ -50,6 +72,21 @@
   };
 
   onMounted(async () => {
+    // 滾動回頂
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    // 讀登入資訊
+    const token = localStorage.getItem('token');
+    const userData = localStorage.getItem('user');
+
+    if (token && userData) {
+      currentUser.value = JSON.parse(userData);
+      isLoggedIn.value = true;
+    } else {
+      currentUser.value = null;
+      isLoggedIn.value = false;
+    }
+    
     try {
       const id = route.params.id;
       const res = await fetch(`${baseAddress}/api/Products/ProductDetail/${id}`);

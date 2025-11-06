@@ -9,7 +9,7 @@ import { RouterLink } from 'vue-router';
   const topSellingProducts = ref([]);
   const telProducts = ref([]);
   const scorpioProducts = ref([]);
-const scorpioProductsRandom3 = ref([]); // 改成 ref
+  const scorpioProductsRandom3 = ref([]); // 改成 ref
 
   // 取得 API
   const fetchLatestProducts = async () => {

@@ -50,6 +50,7 @@
                 <td>
                   {{ item.product?.name || item.ticket?.name }}
                   <div v-if="item.ticket?.type" style="font-size: 13px; color: #7f26ae;">票種：{{ item.ticket.type }}</div>
+                  <div v-if="item.ticket?.type" style="font-size: 13px; color: #7f26ae;">使用日期：{{ formatDate(item.ticket.ticketDate) }}</div>
                 </td>
                 <td>
                   <div class="qty-control">
@@ -182,9 +183,13 @@ const baseAddress = "https://localhost:7231";
 const steps = ['選擇商品', '準備結帳', '購買完成'];
 const currentStep = 0;
 
-// ===== 購物車資料 =====
+// ()==== 登入狀態 =====
+const currentUser = ref(null);
+const isLoggedIn = ref(false);
+
+// ()===== 購物車資料 =====
 const carts = ref([]);
-const userNo = "11";
+// const userNo = "11";
 
 // ===== 優惠券相關 =====
 const promotions = ref([]);
@@ -197,13 +202,38 @@ const router = useRouter();
 
 // ===== 取得購物車與優惠券 =====
 onMounted(async () => {
+  // ()滾動回頂
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  // ()讀登入資訊
+  const token = localStorage.getItem('token');
+  const userData = localStorage.getItem('user');
+
+  if (token && userData) {
+    currentUser.value = JSON.parse(userData);
+    isLoggedIn.value = true;
+  } else {
+    currentUser.value = null;
+    isLoggedIn.value = false;
+  }
+
   try {
+    // ()取得token
+    const token = localStorage.getItem('token'); // 取得 Token
+      if (!token) return alert('Token 遺失，請重新登入！');
+
+    const headers = { "Content-Type": "application/json" };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+    // ()取得成功後存入userNo
+    const userNo = currentUser.value.No;
+
     const res = await axios.get(`${ baseAddress }/api/Cart/user/${ userNo }/withCategories`);
     carts.value = res.data.map(c => ({
       ...c,
       shipping: "pickup",
       cartItems: c.cartItems.map(item => ({ ...item, selected: false }))
     }));
+    console.log(carts.value);
   } catch (err) {
     console.error("❌ 取得購物車資料失敗:", err);
   }
@@ -294,8 +324,6 @@ const totalSelectedQuantity = computed(() => carts.value.reduce((sum, cat) => su
 const totalSelectedPrice = computed(() => carts.value.reduce((sum, cat) => sum + categorySelectedPrice(cat), 0));
 const totalSelectedShipping = computed(() => carts.value.reduce((sum, cat) => categorySelectedQty(cat) > 0 && cat.shipping === "delivery" ? sum + 60 : sum, 0));
 const finalSelectedTotal = computed(() => totalSelectedPrice.value + totalSelectedShipping.value - discountAmount.value);
-
-
 
 // ===== 選擇優惠券 =====
 const chooseCoupon = async () => {
@@ -470,6 +498,14 @@ async function goCheckout() {
   }
 }
 
+// 日期格式化
+function formatDate(DateStr) {
+  // 保持不變
+  if (!DateStr) return '';
+  const d = new Date(DateStr);
+  const days = ['日','一','二','三','四','五','六'];
+  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${days[d.getDay()]})`;
+}
 
 
 </script>

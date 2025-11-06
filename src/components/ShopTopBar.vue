@@ -363,6 +363,11 @@
 
   }
 
+   .shopTopbar.shopCart {
+    display: none;
+
+  }
+
   .shopTopbar h4 {
     flex-shrink: 0;
     /* 左邊 LOGO 不會被壓縮 */

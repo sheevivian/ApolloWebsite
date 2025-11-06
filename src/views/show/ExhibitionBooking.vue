@@ -1,7 +1,9 @@
 <script setup>
+  /* global $ */
   import { ref, onMounted, computed, watch } from 'vue';
   import { RouterLink, useRoute } from "vue-router";
   import TicketCalendar from '../../components/TicketCalendar.vue';
+  import Swal from 'sweetalert2';
 
   const baseAddress = 'https://localhost:7231';
   const route = useRoute();
@@ -10,12 +12,9 @@
   const ticketStocks = ref([]);
   const ticketStock = ref([]);
 
-  // 日期格式化
-  function formatDateToYMD(dateStr) {
-    const d = new Date(dateStr);
-    const days = ['日','一','二','三','四','五','六'];
-    return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${days[d.getDay()]})`;
-  };
+  // ()==== 登入狀態 =====
+  const currentUser = ref(null);
+  const isLoggedIn = ref(false);
 
   // 日期格式化
   function formatDate(DateStr) {
@@ -56,6 +55,7 @@
     selectedDate.value = date;
     await fetchTicketStock(date);
     // 在這裡打開下一步購票頁面或跳出 modal
+    $('#ticketTypeBox').removeClass('type-disappeared').addClass('type-appeared');
   }
 
   // 取得API-指定日期的庫存
@@ -177,6 +177,19 @@
 
   onMounted(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // ()讀登入資訊
+    const token = localStorage.getItem('token');
+    const userData = localStorage.getItem('user');
+
+    if (token && userData) {
+      currentUser.value = JSON.parse(userData);
+      isLoggedIn.value = true;
+    } else {
+      currentUser.value = null;
+      isLoggedIn.value = false;
+    }
+
     fetchTicketDetail();
     fetchTicketStocks();
   });
@@ -202,9 +215,16 @@
       return;
     }
 
+    // ()取得token
+    const token = localStorage.getItem('token'); // 取得 Token
+      if (!token) return alert('Token 遺失，請重新登入！');
+
+    const headers = { "Content-Type": "application/json" };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
     // 組成符合後端 DTO 的物件
     const payload = {
-      userNo: "11",              // 你可以改成實際登入者ID
+      userNo: currentUser.value.No,              // 你可以改成實際登入者ID
       cartCategory: "票券",
       ticsGroup: selectedTickets,
     };
@@ -310,21 +330,22 @@
             <TicketCalendar :ticketNo="ticketWithPrices.ticket.ticketNo" @select-date="selectDate" />
           </div>
 
-          <div class="mt-4 position-relative" style="background-color: #AE97C7; border-radius: 15px; padding: 16px; padding-bottom: 50px;">
-            <div class="d-flex justify-content-center align-items-center">
-              <div style="color:#FFFFFF; font-size: 25px;">
+          <div  id="ticketTypeBox"
+                class="mt-4 position-relative type-disappeared">
+            <div class="">
+              <!-- <div style="color:#FFFFFF; font-size: 25px;">
                 選擇日期
-              </div>
+              </div> -->
               <div v-if="selectedDate" class="selectedDate">
-                {{ formatDateToYMD(selectedDate) }}
+                {{ formatDate(selectedDate) }}
               </div>
               <div v-else class="selectedDate">
               </div>
             </div>
             <div class="mt-3 d-flex">
-              <div style="color:#FFFFFF; font-size: 25px;">
+              <!-- <div style="color:#FFFFFF; font-size: 25px;">
                 選擇票種
-              </div>
+              </div> -->
               <div class="selectType" v-if="ticketOptions.length > 0">
                 <div v-for="(ticket, index) in ticketOptions" :key="ticket.ticketTypeNo" class="selectTypeOption">
                   <div style="padding-right: 8px; padding-top: 10px; padding-bottom: 10px; width: 120px;">
@@ -372,18 +393,18 @@
                 </div>
               </div> -->
             </div>
-            <div class="mt-1 d-flex justify-content-center align-items-center">
-              <div style="color:#FFFFFF; font-size: 25px;">
-                金額小計
+            <div class="mt-1 d-flex align-items-center">
+              <div style="font-size: 30px; font-weight: bold; width: 128px;">
+                小計
               </div>
               <div class="totalAmount ms-auto">
-                <span style="font-size: 35px;">$</span>
-                <span style="font-size: 50px; margin-left: 10px; margin-right: 20px;">{{ subTotal }}</span>
+                <span style="font-size: 20px;">$</span>
+                <span style="font-size: 40px; margin-left: 10px; margin-right: 20px;">{{ subTotal }}</span>
               </div>
             </div>
-            <div class="btn btn-addToCard" @click="addToCart">
+            <RouterLink to="/shop/cart" class="btn btn-addToCard" @click="addToCart">
               加入購物車
-            </div>
+            </RouterLink>
           </div>
         </div>
       </div>
@@ -422,34 +443,38 @@
   line-height: 1.5em;
 }
 
+.type-disappeared {
+  opacity: 0
+}
+
+.type-appeared {
+  opacity: 1
+}
+
 .selectedDate {
-  color: #733DB1;
-  text-align: center;
-  background-color:#FFFFFF;
-  flex-grow: 1;
+  color: #000000;
   height: 50px;
-  margin-left: 16px;
-  border-radius: 8px;
   font-size: 30px;
   font-weight: bold;
+  border-bottom: #000000 2px dotted;
 }
 
 .selectType {
-  color: #AE97C7;
-  background-color:#FFFFFF;
+  color: #000000;
+  /* background-color:#FFFFFF; */
   flex-grow: 1;
-  margin-left: 16px;
+  /* margin-left: 16px;
   padding: 10px 30px;
-  border-radius: 8px;
+  border-radius: 8px; */
   font-size: 25px;
-  font-weight: bold;
+  /* font-weight: bold; */
+  border-bottom: #000000 2px dotted;
 }
 
 .selectTypeOption {
   display: flex;
   align-items: center;
 }
-
 
 .quanBlock {
       /* background: #ffffff;
@@ -494,7 +519,7 @@
       box-sizing: border-box;
       width: 60px;
       text-align: center;
-      color: #733DB1;
+      color: #000000;
   }
 
   /* 關掉input number的上下按鈕 */
@@ -529,24 +554,19 @@
   }
 
   .totalAmount {
-    color: #FFFFFF;
+    color: #FF5449;
+    font-weight: bold;
     display: flex;
     justify-content: center;
     align-items: center;
   }
 
   .btn-addToCard {
-    position: absolute;
-    bottom: 0;
-    left: 0;
     width: 100%;
+    margin-top: 10px;
     font-size: 25px;
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
-    border-bottom-left-radius: 15px;
-    border-bottom-right-radius: 15px;
+    border-radius: 15px;
     background-color: #FFA500;
-    border-top: 2px solid #FFFFFF;
     color: #FFFFFF;
     font-weight: bold;
   }
@@ -555,10 +575,8 @@
   .btn-addToCard:focus,
   .btn-addToCard:active {
     outline: none;
-    border-top: 2px solid #FFFFFF !important;
     background: #FFB326 !important;
     color: #FFFFFF !important;
-
   }
 
 /* .select-menu {
