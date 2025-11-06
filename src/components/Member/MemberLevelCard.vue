@@ -7,18 +7,20 @@
       <i class="fi fi-rr-diamond me-2"></i>會員等級
     </h5>
 
-    <!-- 載入 / 錯誤 -->
+    <!-- 載入中 -->
     <div v-if="loadingLevel" class="loading-level">⏳ 載入會員資料中...</div>
+
+    <!-- 錯誤訊息 -->
     <div v-else-if="errorLevel" class="error-level">{{ errorLevel }}</div>
 
     <!-- 顯示等級資訊 -->
-    <div v-else-if="memberLevelData" class="level-summary text-center">
+    <div v-else class="level-summary text-center">
       <h4 class="fw-bold mb-2 text-gradient">
         🌟 {{ currentLevel.name }}
       </h4>
 
       <p class="mb-2">
-        累積消費：<strong>{{ memberLevelData.TotalSpending || 0 }} 元</strong>
+        累積消費：<strong>{{ memberLevelData?.totalSpending || memberLevelData?.TotalSpending || 0 }} 元</strong>
       </p>
 
       <p v-if="nextLevel" class="text-muted mb-2">
@@ -55,7 +57,7 @@
         </div>
         <div class="progress-text mt-1">
           <template v-if="nextActivityLevel">
-            已參加 {{ memberLevelData.ActivityCount || 0 }} 場活動，
+            已參加 {{ memberLevelData?.activityCount || memberLevelData?.ActivityCount || 0 }} 場活動，
             還差 {{ nextActivityLevel.remaining }} 場可升為
             <strong>{{ nextActivityLevel.name }}</strong>
           </template>
@@ -86,19 +88,35 @@ const LEVELS = [
   { name: '星耀會員', min: 10000, max: Infinity }
 ]
 
-// 🔹 找出當前等級
+// 🔹 直接使用後端回傳的會員等級
 const currentLevel = computed(() => {
-  if (!props.memberLevelData) return { name: '星塵會員' }
-  const spend = props.memberLevelData.TotalSpending || 0
-  return LEVELS.find((l) => spend >= l.min && spend <= l.max) || LEVELS[0]
+  if (!props.memberLevelData) {
+    return { name: '星塵會員' }
+  }
+
+  // 支援小駝峰和大駝峰
+  const levelName =
+    props.memberLevelData.memberLevel ||
+    props.memberLevelData.MemberLevel ||
+    '星塵會員'
+
+  return { name: levelName }
 })
 
 // 🔹 計算下一個等級
 const nextLevel = computed(() => {
   if (!props.memberLevelData) return null
-  const spend = props.memberLevelData.TotalSpending || 0
-  const currentIdx = LEVELS.findIndex((l) => spend >= l.min && spend <= l.max)
+
+  const spend =
+    props.memberLevelData.totalSpending ||
+    props.memberLevelData.TotalSpending ||
+    0
+
+  const levelName = currentLevel.value.name
+  const currentIdx = LEVELS.findIndex(l => l.name === levelName)
+
   if (currentIdx === -1 || currentIdx === LEVELS.length - 1) return null
+
   const next = LEVELS[currentIdx + 1]
   return { name: next.name, remaining: next.min - spend }
 })
@@ -106,9 +124,18 @@ const nextLevel = computed(() => {
 // 🔹 消費進度條
 const progress = computed(() => {
   if (!props.memberLevelData) return 0
-  const spend = props.memberLevelData.TotalSpending || 0
-  if (spend >= 10000) return 100
-  if (spend >= 5000) return ((spend - 5000) / 5000) * 50 + 50
+
+  const spend =
+    props.memberLevelData.totalSpending ||
+    props.memberLevelData.TotalSpending ||
+    0
+
+  const levelName = currentLevel.value.name
+
+  if (levelName === '星耀會員') return 100
+  if (levelName === '銀河會員') {
+    return ((spend - 5000) / 5000) * 50 + 50
+  }
   return (spend / 5000) * 50
 })
 
@@ -122,7 +149,12 @@ const ACTIVITY_GOALS = [
 // 🔹 活動參與進度
 const activityProgress = computed(() => {
   if (!props.memberLevelData) return 0
-  const act = props.memberLevelData.ActivityCount || 0
+
+  const act =
+    props.memberLevelData.activityCount ||
+    props.memberLevelData.ActivityCount ||
+    0
+
   if (act >= 5) return 100
   if (act >= 3) return ((act - 3) / 2) * 50 + 50
   return (act / 3) * 50
@@ -131,9 +163,15 @@ const activityProgress = computed(() => {
 // 🔹 下一活動等級
 const nextActivityLevel = computed(() => {
   if (!props.memberLevelData) return null
-  const act = props.memberLevelData.ActivityCount || 0
+
+  const act =
+    props.memberLevelData.activityCount ||
+    props.memberLevelData.ActivityCount ||
+    0
+
   const currentIdx = ACTIVITY_GOALS.findIndex((l) => act >= l.min && act <= l.max)
   if (currentIdx === -1 || currentIdx === ACTIVITY_GOALS.length - 1) return null
+
   const next = ACTIVITY_GOALS[currentIdx + 1]
   return { name: next.name, remaining: next.min - act }
 })
@@ -143,6 +181,7 @@ function goToLevelPage() {
   router.push('/member/level')
 }
 </script>
+
 
 <style scoped>
 .level-summary-card {

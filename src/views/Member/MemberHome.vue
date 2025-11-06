@@ -18,12 +18,12 @@
           <!-- 左欄 -->
           <div class="col-lg-5 col-md-6 d-flex flex-column gap-4">
             <MemberProfileCard :user="user" />
-            <MemberLevelCard
-              :loadingLevel="loadingLevel"
-              :errorLevel="errorLevel"
-              :memberLevelData="memberLevelData"
-            />
-          </div>
+          <MemberLevelCard
+            :loadingLevel="loadingLevel"
+            :errorLevel="errorLevel"
+            :memberLevelData="memberLevelData"
+          />
+         </div>
 
           <!-- 右欄 -->
           <div class="col-lg-7 col-md-6">
@@ -82,28 +82,42 @@ async function fetchMemberLevel() {
     if (!userData) return router.push('/login')
     user.value = JSON.parse(userData)
 
+    console.log('🔍 1. 發送請求給:', `${API_BASE}/MemberLevel/user-level/${user.value.No}`)
+
     const res = await fetch(`${API_BASE}/MemberLevel/user-level/${user.value.No}`)
     const result = await res.json()
 
+    console.log('🔍 2. API 回傳:', result)
+    console.log('🔍 3. result.success:', result.success)
+    console.log('🔍 4. result.data:', result.data)
+
     if (!result.success) {
       errorLevel.value = result.message || '查詢失敗'
+      console.log('❌ API 回傳失敗')
       return
     }
+
     memberLevelData.value = result.data
+    console.log('🔍 5. memberLevelData 賦值後:', memberLevelData.value)
 
     const updatedUser = {
       ...user.value,
-      MemberLevel: result.data.MemberLevel,
-      TotalSpending: result.data.TotalSpending
+      MemberLevel: result.data.memberLevel,
+      TotalSpending: result.data.totalSpending,
+      ActivityCount: result.data.activityCount
     }
+
+    console.log('🔍 6. updatedUser:', updatedUser)
+
     localStorage.setItem('user', JSON.stringify(updatedUser))
-    user.value = updatedUser // 同步回畫面
-    
+    user.value = updatedUser
+
   } catch (err) {
     console.error('❌ fetchMemberLevel 錯誤:', err)
     errorLevel.value = '伺服器連線異常'
   } finally {
     loadingLevel.value = false
+    console.log('🔍 7. 最終 loadingLevel:', loadingLevel.value)
   }
 }
 
