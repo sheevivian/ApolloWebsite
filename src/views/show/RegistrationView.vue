@@ -177,7 +177,7 @@ const initializeAttendees = () => {
         name: member.name,
         phone: member.phone,
         email: member.email,
-        relation: '聯絡人本人',
+        relation: '參加人 1',
       });
     } else {
       attendees.value.push({
@@ -348,7 +348,6 @@ const handleSubmit = async () => {
     const result = await apiClient.submitRegistration(payload);
 
     if (result.success && result.registrationNo) {
-      alert('報名成功，即將導向確認與付款頁面。');
       router.push({
         name: 'registration-pay',
         params: { No: result.registrationNo }

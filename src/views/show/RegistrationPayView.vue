@@ -2,27 +2,21 @@
 import BreadCrumb from "../../components/BreadCrumb.vue";
 import { ref, computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import YCreditPayboxWrapper from "../../components/YCreditPayboxWrapper.vue";
 
 const router = useRouter();
 const route = useRoute();
 
-// 1. 確保 registrationNo 被正確初始化 (使用路由參數 :No)
 const registrationNo = ref(route.params.No || null);
 
-// 檢查報名編號是否遺失
 if (!registrationNo.value) {
   console.warn('⚠️ 缺少報名編號 (route.params.No)。無法載入訂單詳情。');
 }
 
-// 沿用 registrationview.vue 的 API 客戶端結構
 const apiClient = {
   getAuthToken: () => localStorage.getItem('token'),
   baseUrl: 'https://localhost:7231',
 
-  /**
-   * 從後端 API 根據 RegistrationNo 獲取報名/訂單詳情。
-   * 修正：根據使用者提供的 JSON 結構進行精確的欄位映射。
-   */
   async fetchRegistrationDetails(regNo) {
     if (!regNo) {
       throw new Error('API 呼叫失敗：報名編號為空。');
@@ -40,70 +34,63 @@ const apiClient = {
 
       if (!response.ok) {
         if (response.status === 404) throw new Error(`報名編號 ${regNo} 不存在。`);
-        const errorResult = await response.json();
+        const errorText = await response.text();
+        let errorResult = {};
+        try {
+          errorResult = JSON.parse(errorText);
+        } catch { }
+
         console.error("報名詳情 API 錯誤詳情:", errorResult);
         throw new Error(errorResult.detail || errorResult.title || `載入訂單資料失敗 (HTTP ${response.status})`);
       }
 
       const result = await response.json();
-
-      // 由於 API 回傳的頂層就是報名資料，我們直接使用 result
       const regData = result;
-
-      // 報名人數 (quantity) 從 participants 陣列的長度取得
       const quantity = regData.participants ? regData.participants.length : 1;
-
-      // 檢查 event 物件是否存在，用於抓取活動詳情
       const eventData = regData.event || {};
 
-      // *** 這是根據 JSON 結構修正後的欄位映射部分 ***
+      const groupedItemsData = [{
+        items: [{
+          product: {
+            name: eventData.title || '活動報名費',
+            price: eventData.fee || 0
+          },
+          quantity: quantity
+        }]
+      }];
+
       return {
         registrationNo: regData.registrationNo,
         eventNo: regData.eventNo,
-
-        // 活動名稱：從 event.title 取得
         title: eventData.title || '活動名稱未提供',
-
-        // 單價：從 event.fee 取得
         unitPrice: eventData.fee || 0,
-
-        // 報名人數：從 participants 陣列長度取得
         quantity: quantity,
-
-        // 總金額：從頂層 totalAmount 或 finalAmount 取得
         totalAmount: regData.totalAmount || regData.finalAmount || 0,
-
-        // 日期：從 event.startDate 取得
         date: eventData.startDate || '日期資訊未提供',
-
-        // 地點：從 event.location 取得
         location: eventData.location || '地點資訊未提供',
-
-        // 圖片：從 event.image 取得
         image: eventData.image || 'https://images.pexels.com/photos/1761279/pexels-photo-1761279.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
-
-        // 聯絡人：從 participants 陣列的第一位取得
         contactName: (regData.participants && regData.participants[0]) ? regData.participants[0].name : '未提供',
+        groupedItems: groupedItemsData
       };
-      // **********************************
-
     } catch (error) {
       console.error("載入報名詳情失敗:", error.message);
       throw new Error(`無法載入訂單資訊: ${error.message}`);
     }
   },
 
+
   /**
-   * 處理付款提交 (此處為示意，需串接金流服務)
+   * 處理付款提交，新增 transactionId 和 paymentDetails 參數
    */
-  async submitPayment(regNo, paymentMethod) {
-    // 這裡需要串接導向金流服務的 API
+  async submitPayment(regNo, paymentMethod, transactionId = null, paymentDetails = null) {
     const url = `${this.baseUrl}/api/Payments/Submit`;
     const token = this.getAuthToken();
-
     const payload = {
       registrationNo: regNo,
       paymentMethod: paymentMethod,
+      // 新增：用於線上支付
+      TransactionId: transactionId,
+      PaymentDetails: paymentDetails,
     };
 
     const response = await fetch(url, {
@@ -115,72 +102,59 @@ const apiClient = {
       body: JSON.stringify(payload)
     });
 
+    if (response.status === 204 || response.status === 205) {
+      return { success: true, message: '支付狀態更新成功，準備跳轉。', action: 'redirect_success' };
+    }
+
     if (!response.ok) {
-      const errorResult = await response.json();
-      throw new Error(errorResult.detail || errorResult.title || '支付提交失敗');
-    }
-
-    const result = await response.json();
-
-    // 假設後端回傳一個導向的 URL (如果是線上金流)
-    if (paymentMethod === 'ecpay_credit' || paymentMethod === 'paypal') {
-      const gatewayUrl = result.redirectUrl;
-      if (gatewayUrl) {
-        // *** 實際導向金流服務商 ***
-        window.location.href = gatewayUrl;
-        return { success: true, message: "導向金流頁面...", action: 'redirect_gateway' };
+      let errorResult = {};
+      try {
+        errorResult = await response.json();
+      } catch (e) {
+        console.error("嘗試解析 API 錯誤回應 JSON 失敗:", e);
       }
+      throw new Error(errorResult.detail || errorResult.title || `支付提交失敗 (HTTP ${response.status})`);
     }
 
-    // 如果是現場繳費 (onsite)
-    if (paymentMethod === 'onsite') {
-      return { success: true, message: "已選擇現場付款。", action: 'redirect_success' };
+    try {
+      const result = await response.json();
+      return { success: true, message: '提交成功並收到回應。', action: 'redirect_success' };
+    } catch (e) {
+      console.error("嘗試解析 API 回應 JSON 失敗 (200 OK but bad body):", e);
+      return { success: true, message: 'API 回應格式警告，但視為成功。', action: 'redirect_success' };
     }
-
-    return result;
   }
 };
 
-// 狀態管理
 const eventDetails = ref({});
 const isDataLoading = ref(true);
 const loadingMessage = ref('載入訂單與活動詳情中...');
 const currentStep = ref(2);
 
-// 支付頁特有狀態
-const selectedPaymentMethod = ref('ecpay_credit');
+const selectedPaymentMethod = ref('onsite');
 const isDetailCollapsed = ref(false);
-const isCreditCardInfoVisible = computed(() => selectedPaymentMethod.value === 'ecpay_credit');
 
-// Computed Properties
 const finalEventTitle = computed(() => eventDetails.value.title ? `${eventDetails.value.title} - 確認與付款` : '活動確認與付款');
 const totalAmount = computed(() => eventDetails.value.totalAmount || 0);
 
-// 支付方式列表
 const paymentMethods = ref([
-  { id: 'ecpay_credit', name: '線上付款 (信用卡 / ATM)', provider: '綠界科技 ECPay', icon: 'fa-solid fa-credit-card', category: '線上付款' },
-  { id: 'paypal', name: 'PayPal', provider: 'PayPal', icon: 'fa-brands fa-paypal', category: '線上付款' },
+  { id: 'online', name: '線上支付 (信用卡 / PayPal)', provider: '綠界科技 ECPay & PayPal', icon: 'fa-solid fa-wallet', category: '線上付款' },
   { id: 'onsite', name: '現場繳費', provider: '活動當天', icon: 'fa-solid fa-money-bill-wave', category: '線下付款' },
 ]);
 
+const isPayboxWrapperVisible = computed(() => selectedPaymentMethod.value === 'online');
 
-// ------------------- 核心功能: 載入數據 -------------------
 const fetchInitialData = async () => {
-  // 檢查 registrationNo 是否存在
   if (!registrationNo.value) {
-    // 此處不應該執行，因為 onMounted 已經處理了此檢查
     return;
   }
 
   isDataLoading.value = true;
   loadingMessage.value = '載入報名與活動資料中...';
   try {
-    // 使用 ref 的值
     const data = await apiClient.fetchRegistrationDetails(registrationNo.value);
-
     if (!data) throw new Error('報名資料載入失敗');
     eventDetails.value = data;
-
   } catch (error) {
     alert(`資料載入失敗: ${error.message}，請聯絡客服。`);
   } finally {
@@ -188,53 +162,85 @@ const fetchInitialData = async () => {
   }
 };
 
-// 處理付款提交
-const handlePaymentSubmit = async () => {
-  if (!selectedPaymentMethod.value) {
-    alert('請選擇一種支付方式！');
-    return;
-  }
-  if (totalAmount.value === 0) {
-    alert('訂單金額為零，無需支付。請直接聯絡客服確認報名結果。');
-    return;
-  }
-
+/**
+ * 處理來自 YCreditPayboxWrapper 的線上支付成功回調
+ */
+const handlePaymentSuccessFromPaypal = async (detail) => {
   isDataLoading.value = true;
-  loadingMessage.value = '處理支付中...';
+  loadingMessage.value = '線上支付成功，正在更新訂單狀態...';
+
+  // 從 PayPal 回傳的 detail 中提取交易 ID (通常是 orderID 或 ID)
+  // 這裡假設 detail 物件中有一個 orderID 屬性
+  const transactionId = detail?.orderID || detail?.id;
+  if (!transactionId) {
+    alert("線上支付成功，但缺少交易編號，請截圖聯絡客服。");
+    isDataLoading.value = false;
+    return;
+  }
 
   try {
-    // 使用 ref 的值
-    const result = await apiClient.submitPayment(registrationNo.value, selectedPaymentMethod.value);
+    // 呼叫 apiClient.submitPayment，傳入 'online' 及其交易資訊
+    const result = await apiClient.submitPayment(
+      registrationNo.value,
+      'online',
+      transactionId,
+      JSON.stringify(detail) // 將完整的 PayPal 細節 JSON 化後傳遞給後端 PaymentDetails
+    );
 
     if (result.action === 'redirect_success') {
-      alert(`訂單 ${registrationNo.value} 提交成功，將前往成功頁面。`);
-
-      setTimeout(() => {
-        router.push({ name: 'registration-success', params: { No: registrationNo.value } });
-      }, 1000);
+      router.push({ name: 'registration-success', params: { no: registrationNo.value } });
     }
-    else if (result.action === 'redirect_gateway') {
-      loadingMessage.value = '已導向金流服務商，請稍候...';
-      // 頁面已跳轉，無需將 isDataLoading.value 設為 false
-      return;
-    }
-
   } catch (error) {
-    console.error("支付提交錯誤:", error.message);
-    alert(`支付發生錯誤: ${error.message}，請聯絡本館客服。`);
+    console.error("線上繳費狀態更新錯誤:", error.message);
+    alert(`線上繳費狀態更新發生錯誤: ${error.message}，請聯絡本館客服。`);
   } finally {
     isDataLoading.value = false;
   }
 };
 
+
+/**
+ * 處理付款提交 (僅處理 'onsite' 選項)
+ */
+const handlePaymentSubmit = async () => {
+  if (totalAmount.value === 0) {
+    alert('訂單金額為零，無需支付。請直接聯絡客服確認報名結果。');
+    return;
+  }
+
+  // 處理線上支付：只提示使用者點擊金流元件按鈕
+  if (selectedPaymentMethod.value === 'online') {
+    alert('請點擊您選擇的線上金流服務商提供的按鈕來完成付款。');
+    return;
+  }
+
+  // 處理現場繳費 (onsite)
+  if (selectedPaymentMethod.value === 'onsite') {
+    isDataLoading.value = true;
+    loadingMessage.value = '處理現場繳費提交中...';
+
+    try {
+      // 現場繳費，不傳遞 transactionId 或 paymentDetails
+      const result = await apiClient.submitPayment(registrationNo.value, selectedPaymentMethod.value);
+
+      if (result.action === 'redirect_success') {
+        // 修正：確保路由參數為小寫 'no'
+        router.push({ name: 'registration-success', params: { no: registrationNo.value } });
+      }
+    } catch (error) {
+      console.error("現場繳費提交錯誤:", error.message);
+      alert(`現場繳費提交發生錯誤: ${error.message}，請聯絡本館客服。`);
+    } finally {
+      isDataLoading.value = false;
+    }
+  }
+};
+
 onMounted(async () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
-
-  // 確保有編號才執行載入
   if (registrationNo.value) {
     await fetchInitialData();
   } else {
-    // 如果連 onMounted 都沒有編號，發出警報並導向
     alert('錯誤：缺少報名編號。將導向首頁。');
     router.push({ name: 'home' });
   }
@@ -274,7 +280,6 @@ onMounted(async () => {
       </div>
 
       <div v-if="registrationNo" class="main-content-layout">
-
         <div class="event-info-sidebar">
           <img :src="eventDetails.image" :alt="eventDetails.title || '活動圖片'" class="event-image" />
           <div class="event-details">
@@ -326,7 +331,7 @@ onMounted(async () => {
                 <div class="summary-item">
                   <span>{{ eventDetails.title || '活動項目' }}</span>
                   <span>{{ eventDetails.quantity || 0 }} x NT$ {{ (eventDetails.unitPrice || 0).toLocaleString()
-                    }}</span>
+                  }}</span>
                 </div>
                 <hr class="detail-hr" />
                 <div class="summary-item total-amount">
@@ -355,14 +360,14 @@ onMounted(async () => {
                 </label>
               </div>
 
-              <div v-if="isCreditCardInfoVisible" class="credit-card-info-accordion">
+              <div v-if="isPayboxWrapperVisible" class="credit-card-info-accordion">
                 <div class="credit-card-content">
-                  <h5>信用卡支付說明 (綠界科技)：</h5>
-                  <p>1. 點擊「確認支付」後，系統將導引至綠界科技的安全金流服務頁面。</p>
-                  <p>2. 您可選擇使用 **Visa, MasterCard, JCB** 信用卡進行一次性或分期付款 (若活動有開放)。</p>
-                  <p>3. 請確保您的網路連線安全，並於時限內完成付款。</p>
+                  <h5>請選擇線上金流服務商：</h5>
+                  <YCreditPayboxWrapper :totalAmount="totalAmount" :groupedItems="eventDetails.groupedItems || []"
+                    :registrationNo="Number(registrationNo)" @payment-success="handlePaymentSuccessFromPaypal" />
                 </div>
               </div>
+
             </div>
           </div>
 
@@ -373,8 +378,10 @@ onMounted(async () => {
               返回上一步 (修改資料)
             </button>
             <button class="btn-primary" @click="handlePaymentSubmit"
-              :disabled="isDataLoading || !selectedPaymentMethod || totalAmount === 0">
-              {{ isDataLoading ? '處理中...' : `確認並支付 NT$ ${totalAmount.toLocaleString()}` }}
+              :disabled="isDataLoading || totalAmount === 0 || (selectedPaymentMethod === 'online' && totalAmount > 0)">
+              <span v-if="selectedPaymentMethod === 'online'">請點擊上方金流按鈕</span>
+              <span v-else-if="selectedPaymentMethod === 'onsite'">{{ isDataLoading ? '處理中...' : `確認並選擇現場繳費` }}</span>
+              <span v-else>{{ isDataLoading ? '處理中...' : `確認並支付 NT$ ${totalAmount.toLocaleString()}` }}</span>
             </button>
           </div>
         </div>
@@ -391,6 +398,7 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+/* 所有 style scoped 保持不變 */
 .registration-page {
   font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
   background-color: transparent
@@ -670,6 +678,7 @@ hr {
   color: #007bff;
 }
 
+/* 訂單明細摺疊區塊樣式 */
 .accordion-item {
   border: 1px solid #e0e0e0;
   border-radius: 8px;
@@ -745,6 +754,7 @@ hr {
   margin-bottom: 10px;
 }
 
+/* 警告和成功訊息 */
 .alert-warning {
   padding: 10px;
   margin-bottom: 15px;
