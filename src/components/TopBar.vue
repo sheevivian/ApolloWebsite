@@ -57,7 +57,10 @@
   <ul>
     <!-- 已登入 -->
     <li class="member-item" v-if="isLoggedIn">
-      <div class="member-link text-white text-decoration-none">
+        <RouterLink
+          to="/member"
+          class="member-link text-white text-decoration-none"
+        >
         <img
           v-if="userAvatar"
           :src="userAvatar"
@@ -65,10 +68,10 @@
           class="member-avatar"
         />
         <i v-else class="fi fi-tr-circle-user fs-3"></i>
-      </div>
-
+      </RouterLink>
       <!-- 下拉選單 -->
       <ul class="member-dropdown">
+        <li><RouterLink to="/member">會員中心</RouterLink></li>
         <li><RouterLink to="/member/profile">個人資料</RouterLink></li>
         <li><RouterLink to="/member/vip">會員等級</RouterLink></li>
         <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
@@ -78,15 +81,18 @@
     </li>
 
     <!-- 未登入 -->
-    <li v-else class="member-item-guest" @click="goToLogin">
-      <div class="guest-icon">
-        <i class="fi fi-tr-circle-user fs-3"></i>
-      </div>
-      <div class="login-tooltip">請先登入會員</div>
-    </li>
+      <li v-else class="member-item-guest" @click="goToLogin">
+        <div
+          class="guest-icon"
+          data-bs-toggle="tooltip"
+          data-bs-placement="bottom"
+          title="請先登入會員"
+        >
+          <i class="fi fi-tr-circle-user fs-3"></i>
+        </div>
+      </li>
   </ul>
 </div>
-
   </header>
 </template>
 
@@ -384,6 +390,13 @@ export default {
   display: block;
 }
 
+.tooltip-inner {
+  background-color: black !important; /* 🔹 黑底 */
+  color: white !important;            /* 🔹 白字 */
+  border-radius: 8px;
+  font-weight: 500;
+  padding: 8px 14px;
+}
 
 /* 下拉選單項目 */
 .member-dropdown li a {
@@ -422,25 +435,6 @@ export default {
   justify-content: center;
   width: 42px;
   height: 42px;
-}
-
-.login-tooltip {
-  position: absolute;
-  top: 55px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: white;
-  color: #733DB1;
-  padding: 8px 16px;
-  border-radius: 8px;
-  white-space: nowrap;
-  font-size: 14px;
-  font-weight: 500;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
-  z-index: 999;
 }
 
 .member-item-guest:hover .login-tooltip {
