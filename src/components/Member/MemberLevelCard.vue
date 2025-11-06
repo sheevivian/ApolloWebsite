@@ -20,12 +20,19 @@
       </h4>
 
       <p class="mb-2">
-        累積消費：<strong>{{ memberLevelData?.totalSpending || memberLevelData?.TotalSpending || 0 }} 元</strong>
+        累積消費：
+        <strong>{{ totalSpending }} 元</strong>
       </p>
 
-      <p v-if="nextLevel" class="text-muted mb-2">
-        距離 <strong>{{ nextLevel.name }}</strong> 還差
-        <span class="text-highlight">{{ nextLevel.remaining }}</span> 元
+      <!-- ✅ 自動判斷達標或顯示剩餘金額 -->
+      <p v-if="nextLevel">
+        <template v-if="nextLevel.remaining > 0">
+          距離 <strong>{{ nextLevel.name }}</strong> 還差
+          <span class="text-highlight">{{ nextLevel.remaining }}</span> 元
+        </template>
+        <template v-else>
+          🎉 消費已達標！
+        </template>
       </p>
       <p v-else class="text-success fw-semibold mb-2">
         🎉 您已是最高等級會員！
@@ -42,7 +49,7 @@
         </div>
         <div class="progress-text mt-1">
           <span v-if="progress < 100">目前：{{ Math.floor(progress) }}%</span>
-          <span v-else>已達最高等級 🎇</span>
+          <span v-else>已達標 🎇</span>
         </div>
       </div>
 
@@ -57,12 +64,17 @@
         </div>
         <div class="progress-text mt-1">
           <template v-if="nextActivityLevel">
-            已參加 {{ memberLevelData?.activityCount || memberLevelData?.ActivityCount || 0 }} 場活動，
-            還差 {{ nextActivityLevel.remaining }} 場可升為
-            <strong>{{ nextActivityLevel.name }}</strong>
+            <template v-if="nextActivityLevel.remaining > 0">
+              已參加 {{ activityCount }} 場活動，
+              還差 {{ nextActivityLevel.remaining }} 場可升為
+              <strong>{{ nextActivityLevel.name }}</strong>
+            </template>
+            <template v-else>
+              🎉 活動參與已達標！
+            </template>
           </template>
           <template v-else>
-            🎉 活動參與已達最高級！
+            🎉 活動參與已達標！
           </template>
         </div>
       </div>
@@ -88,13 +100,10 @@ const LEVELS = [
   { name: '星耀會員', min: 10000, max: Infinity }
 ]
 
-// 🔹 直接使用後端回傳的會員等級
+// 🔹 當前等級
 const currentLevel = computed(() => {
-  if (!props.memberLevelData) {
-    return { name: '星塵會員' }
-  }
+  if (!props.memberLevelData) return { name: '星塵會員' }
 
-  // 支援小駝峰和大駝峰
   const levelName =
     props.memberLevelData.memberLevel ||
     props.memberLevelData.MemberLevel ||
@@ -103,33 +112,33 @@ const currentLevel = computed(() => {
   return { name: levelName }
 })
 
+// 🔹 累積消費
+const totalSpending = computed(() =>
+  props.memberLevelData?.totalSpending ||
+  props.memberLevelData?.TotalSpending ||
+  0
+)
+
 // 🔹 計算下一個等級
 const nextLevel = computed(() => {
   if (!props.memberLevelData) return null
 
-  const spend =
-    props.memberLevelData.totalSpending ||
-    props.memberLevelData.TotalSpending ||
-    0
-
+  const spend = totalSpending.value
   const levelName = currentLevel.value.name
   const currentIdx = LEVELS.findIndex(l => l.name === levelName)
 
   if (currentIdx === -1 || currentIdx === LEVELS.length - 1) return null
 
   const next = LEVELS[currentIdx + 1]
-  return { name: next.name, remaining: next.min - spend }
+  const remaining = Math.max(0, next.min - spend)
+  return { name: next.name, remaining }
 })
 
 // 🔹 消費進度條
 const progress = computed(() => {
   if (!props.memberLevelData) return 0
 
-  const spend =
-    props.memberLevelData.totalSpending ||
-    props.memberLevelData.TotalSpending ||
-    0
-
+  const spend = totalSpending.value
   const levelName = currentLevel.value.name
 
   if (levelName === '星耀會員') return 100
@@ -146,15 +155,16 @@ const ACTIVITY_GOALS = [
   { name: '星耀會員', min: 5, max: Infinity }
 ]
 
-// 🔹 活動參與進度
+// 🔹 目前參加活動數
+const activityCount = computed(() =>
+  props.memberLevelData?.activityCount ||
+  props.memberLevelData?.ActivityCount ||
+  0
+)
+
+// 🔹 活動進度條
 const activityProgress = computed(() => {
-  if (!props.memberLevelData) return 0
-
-  const act =
-    props.memberLevelData.activityCount ||
-    props.memberLevelData.ActivityCount ||
-    0
-
+  const act = activityCount.value
   if (act >= 5) return 100
   if (act >= 3) return ((act - 3) / 2) * 50 + 50
   return (act / 3) * 50
@@ -162,18 +172,15 @@ const activityProgress = computed(() => {
 
 // 🔹 下一活動等級
 const nextActivityLevel = computed(() => {
-  if (!props.memberLevelData) return null
-
-  const act =
-    props.memberLevelData.activityCount ||
-    props.memberLevelData.ActivityCount ||
-    0
-
-  const currentIdx = ACTIVITY_GOALS.findIndex((l) => act >= l.min && act <= l.max)
+  const act = activityCount.value
+  const currentIdx = ACTIVITY_GOALS.findIndex(
+    (l) => act >= l.min && act <= l.max
+  )
   if (currentIdx === -1 || currentIdx === ACTIVITY_GOALS.length - 1) return null
 
   const next = ACTIVITY_GOALS[currentIdx + 1]
-  return { name: next.name, remaining: next.min - act }
+  const remaining = Math.max(0, next.min - act)
+  return { name: next.name, remaining }
 })
 
 // 🔹 前往等級頁
