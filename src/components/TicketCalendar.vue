@@ -36,7 +36,7 @@ export default defineComponent({
           }
             return dayNumber;
           },
-        // 🔹 限制日期範圍
+        // 限制日期範圍
         validRange: () => {
           const now = new Date();
           const start = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -50,7 +50,7 @@ export default defineComponent({
             // alert('此日期票券已售完');
             return;
           }
-          this.$emit('select-date', info.event.startStr);
+          this.$emit('select-date', this.formatDateToISO(info.event.startStr));
         },
         // 每次切換月份或回到今天時呼叫
         datesSet: () => { this.decorateDays(); }
@@ -58,6 +58,18 @@ export default defineComponent({
     };
   },
   methods: {
+    formatDateToISO(dateStr) {
+      const d = new Date(dateStr);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}T00:00:00`;
+    },
+    // formatDateToYMD(dateStr) {
+    //   const d = new Date(dateStr);
+    //   const days = ['日','一','二','三','四','五','六'];
+    //   return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${days[d.getDay()]})`;
+    // },
     async fetchStock() {
       const res = await fetch(`${baseAddress}/api/Tickets/Stocks/${this.ticketNo}`);
       const data = await res.json();
@@ -71,7 +83,7 @@ export default defineComponent({
       }, {});
 
       this.calendarOptions.events = Object.entries(groupedStock).map(([date, totalStock]) => ({
-        title: totalStock > 0 ? '前往訂購' : '售完',
+        title: totalStock > 0 ? '選擇此日' : '售完',
         start: date,
         backgroundColor: totalStock > 0 ? '#ffa500' : '#e74c3c',
         textColor: 'white',
@@ -81,7 +93,6 @@ export default defineComponent({
 
       nextTick(() => { this.decorateDays(); });
     },
-
     decorateDays() {
       document.querySelectorAll('.fc-daygrid-day').forEach(td => {
         const date = td.dataset.date;
@@ -102,10 +113,9 @@ export default defineComponent({
         // alert('此日期票券已售完');
         return;
       }
-      this.$emit('select-date', info.dateStr);
-    }
+      this.$emit('select-date', this.formatDateToISO(info.dateStr));
+    },
   },
-
   mounted() {
     this.fetchStock();
   }
@@ -152,11 +162,6 @@ export default defineComponent({
 :deep(.fc-theme-standard .fc-scrollgrid-section > td),
 :deep(.fc-theme-standard .fc-scrollgrid-section > th) {
   border: none !important;
-}
-
-:deep(.fc-daygrid-day) {
-  padding-left: 3px;
-  padding-right: 3px;
 }
 
 :deep(.fc-col-header-cell-cushion),
@@ -218,6 +223,7 @@ export default defineComponent({
 :deep(.fc-daygrid-day.has-stock) {
   opacity: 1;
   cursor: pointer;
+  margin: 0 3px;
 }
 
 :deep(.fc-daygrid-day.has-stock:hover) {
@@ -229,7 +235,6 @@ export default defineComponent({
   pointer-events: none;
   cursor: default;
 }
-
 
 :deep(.fc-event.title-style) {
   border: 1px solid #FFFFFF;

@@ -56,7 +56,7 @@
     fetchExhibis().then(() => {
       $(".ticket-carousel").slick({
         slidesToShow: 5,
-        arrows: true,
+        arrows: false,
         dots: true,
         focusOnSelect: true,
         centerMode: true,

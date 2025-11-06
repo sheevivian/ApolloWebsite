@@ -53,11 +53,13 @@
         <li><RouterLink to="/aboutus" class="nav-link">關於我們</RouterLink></li>
       </ul>
     </nav>
-    <div class="d-flex flex-row justify-content-center align-items-center  me-3" style="list-style: none;">
-      <li>
+    <div class="d-flex flex-row justify-content-center align-items-center" style="list-style: none;">
+      <li class="me-1">
         <RouterLink to="/shop/cart" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
           data-bs-title="購物車" data-bs-trigger="hover">
-          <i class="fi fi-ts-shopping-cart" style="width: 30px; height: 30px; display:flex; align-items: center;"></i>
+          <div style="display: flex; align-items: center; justify-content: center; width: 42px;  height: 42px;">
+            <i class="fi fi-ts-shopping-cart" style=" display:flex; align-items: center;"></i>
+          </div>
         </RouterLink>
       </li>
     </div>

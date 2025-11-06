@@ -29,7 +29,7 @@
     };
 
     try {
-      const res = await fetch(`${baseAddress}/api/Cart/AddToCart`, {
+      const res = await fetch(`${baseAddress}/api/Cart/AddToProductCart`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -81,7 +81,7 @@
     if (stock === 0) {
       quantity.value = 0;
     } else if (quantity.value === 0) {
-      quantity.value = 1;
+      quantity.value = 0;
     }
   });
 
@@ -250,7 +250,7 @@
                               <div id="flush-collapseDelivery" class="accordion-collapse collapse"
                                   data-bs-parent="#accordionFlushExample">
                                   <div class="accordion-body fs-5">
-                                      超商取貨｜店面取貨｜宅配寄送
+                                      店面取貨｜宅配寄送
                                   </div>
                               </div>
                           </div>
@@ -266,7 +266,7 @@
                               <div id="flush-collapsePay" class="accordion-collapse collapse"
                                   data-bs-parent="#accordionFlushExample">
                                   <div class="accordion-body fs-5">
-                                      信用卡｜LINE Pay
+                                      信用卡｜PayPal
                                   </div>
                               </div>
                           </div>

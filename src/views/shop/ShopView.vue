@@ -75,7 +75,7 @@ const scorpioProductsRandom3 = ref([]); // 改成 ref
   // 網頁載入時自動呼叫 API
   onMounted(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    
+
     fetchLatestProducts();
     fetchTopSellingProducts();
     fetchTelProducts();
@@ -477,7 +477,7 @@ const scorpioProductsRandom3 = ref([]); // 改成 ref
           <RouterLink to="/shop/PROCLO/110012" class="d-flex flex-row gap-3 py-2 ps-2 pe-3 text-decoration-none" style="border: 2px solid #733DB1; border-radius: 20px; box-shadow: 8px 8px 0px 0px rgb(174 151 199 / 0.6);">
             <img src="https://i.ibb.co/sdcwV3pK/110012-1.jpg" alt="" style="width: 150px; height: 150px; object-fit: cover; border-radius: 15px;">
             <div>
-              <span class="text-limit-1" style="font-size: 18px; font-weight: bold; color: #000000;">NASA工讀生T恤</span>
+              <span class="text-limit-1" style="font-size: 20px; font-weight: bold; color: #000000;">NASA工讀生T恤</span>
               <p class="text-limit-3 pt-1 mb-0" style="color: #948F94">
                 🧪理工系穿搭神器：上課報告、實驗室日常都百搭；🚀科學展覽／活動制服：展場參展穿這件超有感；🎁送禮推薦：送給太空迷、理工生、老師都超實用；🏠居家耍廢舒適感：質感布料，單穿也很讚！
               </p>
@@ -495,7 +495,7 @@ const scorpioProductsRandom3 = ref([]); // 改成 ref
           </RouterLink>
           <RouterLink to="/shop/PROKIT/110062" class="d-flex flex-row gap-3 mt-4 py-2 ps-3 pe-2 text-decoration-none" style="border: 2px solid #733DB1; border-radius: 20px; box-shadow: 8px 8px 0px 0px rgb(174 151 199 / 0.6);">
             <div>
-              <span class="text-limit-1" style="font-size: 18px; font-weight: bold; color: #000000;">NASA液態宇宙旋轉杯</span>
+              <span class="text-limit-1" style="font-size: 20px; font-weight: bold; color: #000000;">NASA液態宇宙旋轉杯</span>
               <p class="text-limit-3 pt-1 mb-0" style="color: #948F94">
                 喝水的同時，也能仰望星空？看過《星際效應》或《銀翼殺手2049》嗎？靈感來自宇宙探測器鏡頭下的星雲運動，內層液體採用與「迷幻星球」相同的視覺科技。這是一種懸浮微粒流體，遇到轉動會顯現出「流動的方向與速度」，能真實模擬氣流、洋流或星雲運動。NASA 與教育單位甚至用它做為風洞與流體模擬教具！Rheoscopic Fluid 液體中懸浮的微粒（如金屬片或二氧化鈦）在水中會隨流動呈現方向性，這種技術不只美觀，也實用。NASA、MIT、各大研究機構都使用它來觀察流體動力學的可視化過程。
               </p>
@@ -515,7 +515,7 @@ const scorpioProductsRandom3 = ref([]); // 改成 ref
           <RouterLink to="/shop/PROKIT/106005" class="d-flex flex-row gap-2 mt-4 py-2 ps-2 pe-3 text-decoration-none" style="border: 2px solid #733DB1; border-radius: 20px; box-shadow: 8px 8px 0px 0px rgb(174 151 199 / 0.6);">
             <img src="https://i.ibb.co/f6wRtYR/106005.jpg" alt="" style="width: 150px; height: 150px; object-fit: cover; border-radius: 15px;">
             <div>
-              <span class="text-limit-1" style="font-size: 18px; font-weight: bold; color: #000000;">NASA星雲感溫變色杯</span>
+              <span class="text-limit-1" style="font-size: 20px; font-weight: bold; color: #000000;">NASA星雲感溫變色杯</span>
               <p class="text-limit-3 pt-1 mb-0" style="color: #948F94">
                 別以為它只是外表浮誇的宇宙迷，這個杯子真的會感應溫度！當冷的時候，它像宇宙背景一樣深邃神秘表面只露出NASA LOGO+我們生活的地球及若隱若現的星星點點！但只要你倒入熱水、熱咖啡、熱牛奶、或任何熱到能讓你打起精神的液體——Boom！🌠改變分子排列方式，讓隱藏的星雲圖案浮現。每次倒入熱飲，都是一次穿越星雲的體驗。
               </p>

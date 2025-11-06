@@ -108,7 +108,7 @@
     };
 
     try {
-      const res = await fetch(`${baseAddress}/api/Cart/AddToCart`, {
+      const res = await fetch(`${baseAddress}/api/Cart/AddToProductCart`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
