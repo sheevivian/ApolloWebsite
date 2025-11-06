@@ -332,7 +332,7 @@ hr{
   right: 60px;
   background: none;
   border: none;
-  color: #9bb2fc85;
+  color: #4b73f5f8;
   font-size: 25px;
   cursor: pointer;
   z-index: 10; /* 確保它在最上層 */
@@ -341,7 +341,7 @@ hr{
 
 .edit-btn:hover{
   transform: translateY(-2px);
-  color: #829ef8;
+  color: #9cb2fd;
 }
 
 .trash-btn{
@@ -350,7 +350,7 @@ hr{
   right: 20px;
   background: none;
   border: none;
-  color: #ff6969b6;
+  color: #f74545da;
   font-size: 25px;
   cursor: pointer;
   z-index: 10; /* 確保它在最上層 */
@@ -359,7 +359,7 @@ hr{
 
 .trash-btn:hover{
   transform: translateY(-2px);
-  color: #f52c2c;
+  color: #fd0909;
 }
 
 

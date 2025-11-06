@@ -29,9 +29,9 @@
 
                 <div class="mb-3 d-flex justify-content-between align-items-center">
                   <div class="">
-                    <label for="imageUpload" class="form-label m-0">選擇圖片（可多張）</label>
+                    <label for="imageEdit" class="form-label m-0">選擇圖片（可多張）</label>
                     <input
-                      id="imageUpload"
+                      id="imageEdit"
                       type="file"
                       multiple
                       @change="onFileChange"
@@ -39,7 +39,7 @@
                       accept="image/*"
                     />
                   </div>
-                  <label for="imageUpload" class="btn-upload">
+                  <label for="imageEdit" class="btn-upload">
                     <i class="bi bi-upload me-2"></i> 上傳圖片
                   </label>
                 </div>
@@ -123,6 +123,7 @@ const imageFiles = ref([]); // 每個元素 { file: File, preview: string }
 const dragIndex = ref(null);
 const userNo = ref(props.userNo);
 const currentImageIndex = ref(null); // 追蹤目前預覽的圖片索引
+const skipConfirmClose = ref(false);
 
 // 監聽 props 更新 userNo
 watch(() => props.userNo, (val) => {
@@ -217,6 +218,11 @@ async function submitPost() {
     return;
   }
 
+  if (!content.value.trim() && imageFiles.value.length === 0) {
+    alert("請輸入內文或上傳至少一張圖片！");
+    return;
+  }
+
   try {
     isLoading.value = true;
 
@@ -244,6 +250,7 @@ async function submitPost() {
 
     const modalEl = document.getElementById("addPostModal");
     const modal = bootstrap.Modal.getInstance(modalEl);
+    skipConfirmClose.value = true;
     modal.hide();
 
     // 清空表單
@@ -269,6 +276,22 @@ function resetForm() {
 // 🔹 監聽 modal 關閉
 onMounted(() => {
   const modalEl = document.getElementById("addPostModal");
+
+  modalEl.addEventListener('hide.bs.modal', (e) => {
+    if (skipConfirmClose.value) {
+      skipConfirmClose.value = false; // 用完就重置
+      return; // 直接通過，不顯示 confirm
+    }
+
+    // 若使用者有輸入內容或上傳圖片
+    if (content.value.trim() !== '' || imageFiles.value.length > 0) {
+      const confirmClose = confirm("要結束觀測任務嗎？你的觀測日誌還沒儲存喔～✨");
+      if (!confirmClose) {
+        e.preventDefault(); // 阻止 modal 關閉
+      }
+    }
+  });
+
   modalEl.addEventListener('hidden.bs.modal', () => {
     resetForm();
   });

@@ -393,10 +393,7 @@ function closePostDetail() {
 
 function handleEditPost(post) {
   selectedPost.value = post;
-  // 隱藏 PostDetail
   isPostDetailVisible.value = false;
-
-  // 顯示 EditPostModal
   const modalEl = document.getElementById('editPostModal');
   const modal = new bootstrap.Modal(modalEl);
   modal.show();
