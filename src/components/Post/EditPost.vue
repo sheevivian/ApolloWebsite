@@ -117,7 +117,9 @@
 <script setup>
 /* global bootstrap */
 import { DotLottieVue } from '@lottiefiles/dotlottie-vue'
-import { ref, watch, onMounted, computed, nextTick } from 'vue';
+import { ref, watch, onMounted, computed } from 'vue';
+import Swal from 'sweetalert2';
+import "sweetalert2/dist/sweetalert2.min.css";
 
 const props = defineProps({
   post: { type: Object, required: true },
@@ -180,7 +182,6 @@ function drop(index) {
   dragIndex.value = null;
 }
 
-  // 移除圖片 (此處邏輯已修正，不需要再動)
 function removeImage(index) {
   const removedImg = imageFiles.value[index];
   console.log(removedImg)
@@ -200,7 +201,6 @@ function removeImage(index) {
       currentImageIndex.value = imageFiles.value.length - 1;
     }
  } else if (currentImageIndex.value > index) {
-   // 如果刪除的圖片在當前圖片之前，索引往前移一位
    currentImageIndex.value--;
  }
 }
@@ -258,7 +258,12 @@ async function submitEdit() {
   if (!props.post || !props.userNo) return;
 
   if (!content.value.trim() && imageFiles.value.length === 0) {
-    alert("請輸入內文或上傳至少一張圖片！");
+    Swal.fire({
+      title: "錯誤",
+      text: "請輸入內文或上傳至少一張圖片",
+      icon: "error",
+      theme: 'dark'
+    })
     return;
   }
 
@@ -276,7 +281,7 @@ async function submitEdit() {
   const newImageOrderNos = [];
 
  // 2. 遍歷所有圖片，分離新舊圖並記錄最終順序
- imageFiles.value.forEach((img, i) => {
+  imageFiles.value.forEach((img, i) => {
     if (img.id) {
       // ✅ 舊圖：將 ID 和最終順序 i 存入 Map
       finalImageOrderMap[img.id] = i;
@@ -285,7 +290,7 @@ async function submitEdit() {
       newImageFiles.push(img.file);
       newImageOrderNos.push(i);
     }
- });
+  });
 
     // 🚨 關鍵除錯點 A：檢查前端 Map 是否正確
     console.log('--- FINAL DEBUG MAP (Frontend) ---');
@@ -342,22 +347,54 @@ async function submitEdit() {
 onMounted(() => {
   const modalEl = document.getElementById("editPostModal");
 
-  modalEl.addEventListener('hide.bs.modal', (e) => {
+  modalEl.addEventListener('hide.bs.modal', async (e) => {
     if (skipConfirmClose.value) {
-      skipConfirmClose.value = false; // 用完就重置
-      return; // 直接通過，不顯示 confirm
+      skipConfirmClose.value = false;
+      return;
     }
 
-    // 若使用者有輸入內容或上傳圖片
+    // 🟡 若使用者有輸入內容或上傳圖片 → 顯示 SweetAlert2
     if (hasChanges.value) {
-      const confirmClose = confirm("要結束觀測任務嗎？你的觀測日誌還沒儲存喔～✨");
-      if (!confirmClose) {
-       e.preventDefault(); // 阻止 modal 關閉
-       return;
+      e.preventDefault();
+
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: "btn btn-cancel mx-3",
+          cancelButton: "btn btn-editing mx-3"
+        },
+        buttonsStyling: false
+      });
+
+      const result = await swalWithBootstrapButtons.fire({
+        title: "要結束編輯嗎？",
+        text: "你的觀測日誌還沒儲存喔～",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "結束任務",
+        cancelButtonText: "繼續編輯",
+        reverseButtons: true,
+        background: "#1e1e1e",
+        color: "#fff"
+      });
+
+      if (result.isConfirmed) {
+        skipConfirmClose.value = true;
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        modal.hide();
+
+        // 🔄 重置表單
+        content.value = props.post.content || '';
+        imageFiles.value = (props.post.images || []).map(img => ({
+          id: img.no,
+          preview: img.url
+        }));
+        deleteImageIds.value = [];
+        currentImageIndex.value = imageFiles.value.length > 0 ? 0 : null;
       }
+      return;
     }
 
-    // ✅ 重置表單到 props.post 原始值
+    // ✅ 沒變更就直接關閉（順便重置）
     content.value = props.post.content || '';
     imageFiles.value = (props.post.images || []).map(img => ({
       id: img.no,
@@ -556,5 +593,25 @@ textarea{
   color: #ffffff;
   font-size: 18px;
   letter-spacing: 1px;
+}
+</style>
+
+<style>
+.btn-editing{
+  background-color: rgb(112, 102, 224) !important;
+  color: rgb(255, 255, 255);
+}
+
+.btn-editing:hover{
+  background-color: #534ba3 !important;
+}
+
+.btn-cancel{
+  background-color: rgb(154, 154, 156) !important;
+  color: rgb(255, 255, 255);
+}
+
+.btn-cancel:hover{
+  background-color: #494949 !important;
 }
 </style>

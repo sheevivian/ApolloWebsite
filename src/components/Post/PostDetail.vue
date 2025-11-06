@@ -86,6 +86,8 @@
 /* global bootstrap */
 import { defineProps, defineEmits, onMounted, watch, ref } from 'vue';
 import CommentSection from './CommentSection.vue';
+import Swal from 'sweetalert2';
+import "sweetalert2/dist/sweetalert2.min.css";
 
 const props = defineProps({
   show: {
@@ -133,9 +135,36 @@ function prev(post) {
   emit('prev-image', post);
 }
 
-function confirmDelete() {
-  if (confirm("確定要刪除此貼文嗎？")) {
-    emit('delete-post', props.post.no); // 發送事件給父層
+async function confirmDelete() {
+  const swalWithBootstrapButtons = Swal.mixin({
+    customClass: {
+      confirmButton: "btn btn-alertdelete mx-3",
+      cancelButton: "btn btn-cancel mx-3"
+    },
+    buttonsStyling: false
+  });
+
+  const result = await swalWithBootstrapButtons.fire({
+    title: "確定要刪除此貼文嗎？",
+    text: "刪除後將無法復原喔！",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "刪除貼文",
+    cancelButtonText: "保留貼文",
+    reverseButtons: true,
+    theme: 'dark'
+  });
+
+  if (result.isConfirmed) {
+    emit('delete-post', props.post.no); // ✅ 發送事件給父層
+    await Swal.fire({
+      title: "已刪除！",
+      text: "貼文已成功刪除",
+      icon: "success",
+      timer: 2000,
+      showConfirmButton: false,
+      theme: 'dark'
+    });
   }
 }
 
@@ -381,7 +410,24 @@ hr{
   transform: translateY(-2px);
   color: #fd0909;
 }
+</style>
 
+<style>
+.btn-alertdelete{
+  background-color: #ffa500 !important;
+  color: rgb(255, 255, 255) !important;
+}
 
+.btn-alertdelete:hover{
+  background-color: #d68f09 !important;
+}
 
+.btn-cancel{
+  background-color: rgb(154, 154, 156) !important;
+  color: rgb(255, 255, 255) !important;
+}
+
+.btn-cancel:hover{
+  background-color: #494949 !important;
+}
 </style>

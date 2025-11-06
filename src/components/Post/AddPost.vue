@@ -111,6 +111,7 @@
 /* global bootstrap */
 import { DotLottieVue } from '@lottiefiles/dotlottie-vue'
 import { ref, watch, onMounted } from 'vue';
+import Swal from 'sweetalert2';
 
 const props = defineProps({
   userNo: { type: String, required: true }
@@ -214,12 +215,22 @@ function prevImage() {
 // 提交貼文
 async function submitPost() {
   if (!userNo.value) {
-    alert("請填寫完整使用者資訊！");
+    Swal.fire({
+      title: "警告",
+      text: "請填寫完整使用者資訊",
+      icon: "warning",
+      theme: 'dark'
+    })
     return;
   }
 
   if (!content.value.trim() && imageFiles.value.length === 0) {
-    alert("請輸入內文或上傳至少一張圖片！");
+    Swal.fire({
+      title: "錯誤",
+      text: "請輸入內文或上傳至少一張圖片",
+      icon: "error",
+      theme: 'dark'
+    })
     return;
   }
 
@@ -252,6 +263,13 @@ async function submitPost() {
     const modal = bootstrap.Modal.getInstance(modalEl);
     skipConfirmClose.value = true;
     modal.hide();
+    Swal.fire({
+      title: "新增成功",
+      icon: "success",
+      timer: 2000,
+      showConfirmButton: false,
+      theme: 'dark'
+    })
 
     // 清空表單
     resetForm();
@@ -277,21 +295,50 @@ function resetForm() {
 onMounted(() => {
   const modalEl = document.getElementById("addPostModal");
 
-  modalEl.addEventListener('hide.bs.modal', (e) => {
+  modalEl.addEventListener('hide.bs.modal', async (e) => {
     if (skipConfirmClose.value) {
       skipConfirmClose.value = false; // 用完就重置
-      return; // 直接通過，不顯示 confirm
+      return;
     }
 
     // 若使用者有輸入內容或上傳圖片
     if (content.value.trim() !== '' || imageFiles.value.length > 0) {
-      const confirmClose = confirm("要結束觀測任務嗎？你的觀測日誌還沒儲存喔～✨");
-      if (!confirmClose) {
-        e.preventDefault(); // 阻止 modal 關閉
+      e.preventDefault(); // 🔸 阻止 modal 先關閉
+
+      // SweetAlert2 設定（自訂樣式）
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: "btn btn-cancel mx-3",
+          cancelButton: "btn btn-editing mx-3"
+        },
+        buttonsStyling: false
+      });
+
+      // 顯示提示
+      const result = await swalWithBootstrapButtons.fire({
+        title: "要結束觀測任務嗎？",
+        text: "你的觀測日誌還沒儲存喔～",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "結束任務",
+        cancelButtonText: "繼續新增",
+        reverseButtons: true,
+        background: "#1e1e1e",
+        color: "#fff"
+      });
+
+      if (result.isConfirmed) {
+        // ✅ 防止再次觸發 SweetAlert
+        skipConfirmClose.value = true;
+
+        // 關閉 modal
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        modal.hide();
       }
     }
   });
 
+  // modal 完全關閉後重置表單
   modalEl.addEventListener('hidden.bs.modal', () => {
     resetForm();
   });
@@ -485,5 +532,25 @@ textarea{
   color: #ffffff;
   font-size: 18px;
   letter-spacing: 1px;
+}
+</style>
+
+<style>
+.btn-editing{
+  background-color: rgb(112, 102, 224) !important;
+  color: rgb(255, 255, 255);
+}
+
+.btn-editing:hover{
+  background-color: #534ba3 !important;
+}
+
+.btn-cancel{
+  background-color: rgb(154, 154, 156) !important;
+  color: rgb(255, 255, 255);
+}
+
+.btn-cancel:hover{
+  background-color: #494949 !important;
 }
 </style>

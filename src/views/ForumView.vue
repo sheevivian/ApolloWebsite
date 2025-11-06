@@ -143,6 +143,7 @@ import AddPostModal from "../components/Post/AddPost.vue";
 import PostDetail from "@/components/Post/PostDetail.vue";
 import EditPostModal from "@/components/Post/EditPost.vue";
 import { initSignalR, getConnection } from "../singalR/singalrPost";
+import Swal from 'sweetalert2';
 
 let connection = null;
 const baseFaqsUrl = "https://localhost:7231/api/Posts";
@@ -211,7 +212,12 @@ async function fetchAllPosts(page) {
 
 async function handleLike(post) {
   if (!isLoggedIn.value || !currentUser.value?.No) {
-    return alert('請先登入才能按愛心');
+    return Swal.fire({
+      title: "錯誤",
+      text: "請先登入會員",
+      icon: "error",
+      theme: 'dark'
+    });
   }
 
   const token = localStorage.getItem('token');
@@ -264,7 +270,12 @@ async function handleLike(post) {
 
 async function handleFavorite(post) {
   if (!isLoggedIn.value || !currentUser.value?.No) {
-    return alert('請先登入才能收藏貼文');
+    return Swal.fire({
+      title: "錯誤",
+      text: "請先登入會員",
+      icon: "error",
+      theme: 'dark'
+    });
   }
 
   const token = localStorage.getItem('token');
@@ -330,8 +341,6 @@ async function handleDeletePost(postNo) {
     posts.value.items = posts.value.items.filter(p => p.no !== postNo);
     // 🔹 關閉 modal
     isPostDetailVisible.value = false;
-    // 🔹 顯示提示訊息
-    alert(result.message);
 
   } catch (err) {
     console.error("❌ 錯誤:", err);
