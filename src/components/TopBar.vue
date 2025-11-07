@@ -269,7 +269,7 @@ export default {
 </script>
 
 
-<style>
+<style scoped>
 /* ================= Topbar ================= */
   .topbar {
     position: absolute;

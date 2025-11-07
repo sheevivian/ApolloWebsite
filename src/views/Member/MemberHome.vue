@@ -174,7 +174,7 @@ onBeforeUnmount(() => {
   .member-content {
     flex: 1;
     padding: 2rem;
-    padding-top: 80px;
+    padding-top: 1px;
   }
 }
 
