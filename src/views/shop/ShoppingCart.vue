@@ -549,17 +549,6 @@ function formatDate(DateStr) {
   return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${days[d.getDay()]})`;
 }
 
-
-  console.table(selected.map(i => ({
-  cartItemId: i.cartItemId,
-  productId: i.productId,
-  ticketId: i.ticketId,
-  product_no: i.product?.no,
-  product_id: i.product?.id,
-  ticket_no: i.ticket?.no,
-  ticket_id: i.ticket?.id
-})))
-}
 </script>
 
 

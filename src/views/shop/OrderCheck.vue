@@ -93,6 +93,10 @@ const route = useRoute();
 const orderData = ref({ items: [], delivery: [] });
 const loading = ref(true);
 
+// ()==== 登入狀態 =====
+const currentUser = ref(null);
+const isLoggedIn = ref(false);
+
 // ✅ 日期格式化
 function formatDate(dateStr) {
   if (!dateStr) return "-";
@@ -105,6 +109,22 @@ function formatDate(dateStr) {
 
 
 onMounted(async () => {
+  // ()滾動回頂
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  // ()讀登入資訊
+  const token = localStorage.getItem('token');
+  const userData = localStorage.getItem('user');
+
+  if (token && userData) {
+    currentUser.value = JSON.parse(userData);
+    isLoggedIn.value = true;
+  } else {
+    currentUser.value = null;
+    isLoggedIn.value = false;
+  }
+
+
   // ✅ 先從 query 抓，沒有就用 localStorage 備援
   let orderNo = route.query.orderNo || localStorage.getItem("latestOrderNo");
 
@@ -118,8 +138,16 @@ onMounted(async () => {
     const res = await axios.get(`https://localhost:7231/api/Order/${orderNo}`);
     console.log("✅ 訂單資料：", res.data);
 
+    // ()取得token
+    const token = localStorage.getItem('token'); // 取得 Token
+      if (!token) return alert('Token 遺失，請重新登入！');
+
+    const headers = { "Content-Type": "application/json" };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
     orderData.value = {
       no: res.data.no,
+      userNo: currentUser.value.No, // ()取得成功後存入userNo
       date: res.data.date,
       total: res.data.total,
       allTotal: res.data.allTotal,

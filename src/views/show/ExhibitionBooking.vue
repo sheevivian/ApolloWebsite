@@ -58,6 +58,7 @@
     $('#ticketTypeBox').removeClass('type-disappeared').addClass('type-appeared');
   }
 
+
   // 取得API-指定日期的庫存
   const fetchTicketStock = async (date) => {
     try {
@@ -201,6 +202,16 @@
     if (!selectedDate.value) {
       alert("請先選擇日期！");
       return;
+    }
+
+    // 沒登入請他登入
+    if (!isLoggedIn.value || !currentUser.value?.No) {
+      return Swal.fire({
+        title: "錯誤",
+        text: "請先登入會員",
+        icon: "error",
+        theme: 'dark'
+      });
     }
 
     // 篩出數量 > 0 的票券
