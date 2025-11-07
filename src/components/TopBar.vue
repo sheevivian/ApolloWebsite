@@ -67,7 +67,7 @@
           alt="會員頭貼"
           class="member-avatar"
         />
-        <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center;"></i>
+        <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
       </RouterLink>
       <!-- 下拉選單 -->
       <ul class="member-dropdown">
@@ -88,7 +88,7 @@
           data-bs-placement="bottom"
           title="請先登入會員"
         >
-          <i class="fi fi-tr-circle-user fs-3"></i>
+          <i class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
         </div>
       </li>
   </ul>

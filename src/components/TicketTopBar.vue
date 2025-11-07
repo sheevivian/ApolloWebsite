@@ -58,7 +58,7 @@
         <RouterLink to="/shop/cart" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
           data-bs-title="購物車" data-bs-trigger="hover">
           <div style="display: flex; align-items: center; justify-content: center; width: 42px;  height: 42px;">
-            <i class="fi fi-ts-shopping-cart" style=" display:flex; align-items: center;"></i>
+            <i class="fi fi-ts-shopping-cart" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
           </div>
         </RouterLink>
       </li>
@@ -74,7 +74,7 @@
           alt="會員頭貼"
           class="member-avatar"
         />
-        <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center;"></i>
+        <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
       </RouterLink>
 
       <div class="member-menu">
@@ -92,7 +92,7 @@
     <!-- 未登入：顯示登入圖示 + 提示 -->
     <li v-else class="member-item-guest" @click="goToLogin">
       <div class="guest-icon">
-        <i class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center;"></i>
+        <i class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
       </div>
       <div class="login-tooltip">請先登入會員</div>
     </li>

@@ -258,43 +258,43 @@ const router = createRouter({
       component: () => import("../views/service/ServiceLostinfo.vue"),
     },
 
-      // =========================
+    // =========================
     // 👤 會員中心（使用巢狀 Layout）
     // =========================
     {
-      path: '/member',
-      component: () => import('@/views/Member/MemberLayout.vue'), // ✅ Layout 統一包 Sidebar
+      path: "/member",
+      component: () => import("@/views/Member/MemberLayout.vue"), // ✅ Layout 統一包 Sidebar
       meta: { requiresAuth: true },
       children: [
         {
-          path: '',
-          name: 'member',
-          component: () => import('@/views/Member/MemberHome.vue'),
+          path: "",
+          name: "member",
+          component: () => import("@/views/Member/MemberHome.vue"),
         },
         {
-          path: 'profile',
-          name: 'memberProfile',
-          component: () => import('@/views/Member/MemberProfile.vue'),
+          path: "profile",
+          name: "memberProfile",
+          component: () => import("@/views/Member/MemberProfile.vue"),
         },
         {
-          path: 'level',
-          name: 'memberLevel',
-          component: () => import('@/views/Member/MemberLevel.vue'),
+          path: "level",
+          name: "memberLevel",
+          component: () => import("@/views/Member/MemberLevel.vue"),
         },
         {
-          path: 'orders',
-          name: 'memberOrders',
-          component: () => import('@/views/Member/MemberOrders.vue'),
+          path: "orders",
+          name: "memberOrders",
+          component: () => import("@/views/Member/MemberOrders.vue"),
         },
         {
-          path: 'shows',
-          name: 'memberShows',
-          component: () => import('@/views/Member/MemberShows.vue'),
+          path: "showpass",
+          name: "memberShowPass",
+          component: () => import("@/views/Member/MemberShowPass.vue"),
         },
         {
-          path: 'favorite',
-          name: 'memberFavorite',
-          component: () => import('@/views/Member/MemberFavorite.vue'),
+          path: "favorite",
+          name: "memberFavorite",
+          component: () => import("@/views/Member/MemberFavorite.vue"),
         },
       ],
     },
@@ -303,31 +303,31 @@ const router = createRouter({
     // 🔐 登入 / OAuth / 密碼
     // =========================
     {
-      path: '/login',
-      name: 'login',
-      component: () => import('@/views/Member/LoginRegisterView.vue'),
+      path: "/login",
+      name: "login",
+      component: () => import("@/views/Member/LoginRegisterView.vue"),
     },
     {
-      path: '/auth/google-callback',
-      name: 'GoogleCallback',
-      component: () => import('@/views/Member/GoogleCallbackView.vue'),
+      path: "/auth/google-callback",
+      name: "GoogleCallback",
+      component: () => import("@/views/Member/GoogleCallbackView.vue"),
     },
     {
-      path: '/auth/line-callback',
-      name: 'LineCallback',
-      component: () => import('@/views/Member/LineCallbackView.vue'),
+      path: "/auth/line-callback",
+      name: "LineCallback",
+      component: () => import("@/views/Member/LineCallbackView.vue"),
     },
     {
-      path: '/forgot-password',
-      redirect: '/login',
+      path: "/forgot-password",
+      redirect: "/login",
     },
     {
-      path: '/reset-password',
-      name: 'ResetPassword',
-      component: () => import('@/views/Member/ResetPasswordView.vue'),
+      path: "/reset-password",
+      name: "ResetPassword",
+      component: () => import("@/views/Member/ResetPasswordView.vue"),
     },
   ],
-})
+});
 
 
 // ===========================================
