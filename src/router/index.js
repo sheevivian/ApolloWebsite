@@ -302,6 +302,12 @@ const router = createRouter({
     // =========================
     // 🔐 登入 / OAuth / 密碼
     // =========================
+    // ✅ 註冊流程（不需要登入）
+{
+  path: "/register/profile",
+  name: "registerProfile",
+  component: () => import("@/views/Member/MemberProfile.vue"),
+},
     {
       path: "/login",
       name: "login",
