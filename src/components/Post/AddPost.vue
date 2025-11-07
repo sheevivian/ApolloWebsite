@@ -491,8 +491,8 @@ textarea{
 }
 
 #postContent::placeholder {
-  color: #bbb; /* 改成你想要的顏色 */
-  opacity: 1; /* 預設會半透明，改成1讓顏色完全顯示 */
+  color: #bbb;
+  opacity: 1;
 }
 
 .btn-more {

@@ -114,6 +114,7 @@
     :show="isPostDetailVisible"
     :post="selectedPost"
     :currentUserNo="currentUser?.No"
+    :currentUserName="currentUser?.Name"
     @close="closePostDetail"
     @like-post="handleLike"
     @favorite-post="handleFavorite"
@@ -628,7 +629,7 @@ function onRefreshCommentCount(postNo, newCount) {
   top: 0px;
   left: 0;
   padding: 0px 20px;
-
+  word-break: break-all;
 }
 
 .post-card:hover .like-overlay {
@@ -720,5 +721,17 @@ function onRefreshCommentCount(postNo, newCount) {
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.3);
   }
+}
+
+@media (max-width: 1000px) {
+  .post-card {
+    width: 328px;
+    height: 480px;
+  }
+
+  .posts-list {
+    gap: 15px;
+  }
+
 }
 </style>

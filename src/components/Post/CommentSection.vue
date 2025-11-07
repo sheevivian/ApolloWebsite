@@ -1,19 +1,7 @@
 <template>
   <div class="comment-container">
-    <!-- 🔹 新增留言區 -->
-    <div class="add-comment">
-      <textarea
-        v-model="newComment"
-        placeholder="寫下你的留言..."
-        rows="2"
-      ></textarea>
-      <button class="btn btn-primary btn-sm" @click="submitComment" :disabled="isSubmitting || !newComment.trim()">
-        發送
-      </button>
-    </div>
-
     <!-- 🔹 顯示留言 -->
-    <div v-if="comments.length" class="comment-list">
+    <div v-if="comments.length" class="comment-list" ref="commentListRef">
       <CommentItem
         v-for="comment in comments"
         :key="comment.no"
@@ -24,19 +12,47 @@
       />
     </div>
 
-    <p v-else class="no-comment">還沒有留言，成為第一個留言的人吧 🌟</p>
+    <div v-if="typingUsers.length" class="typing-indicator">
+      <span v-for="(user, index) in typingUsers" :key="user.userNo">
+        {{ user.userName }}{{ index < typingUsers.length - 1 ? '、' : '' }}
+      </span>
+      正在留言...
+    </div>
+
+    <p v-if="!comments.length && !typingUsers.length" class="no-comment">
+      開啟宇宙對話！
+    </p>
+
+
+
+    <!-- 🔹 新增留言區 -->
+    <div class="add-comment ">
+      <textarea
+        v-model="newComment"
+        placeholder="發送你的宇宙訊息..."
+        rows="1"
+        @keydown.enter.prevent="submitComment"
+        @input="notifyTyping"
+      ></textarea>
+      <button class="btn-input" @click="submitComment" :disabled="isSubmitting || !newComment.trim()">
+        發送
+      </button>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from "vue";
+import { ref, nextTick, onMounted, watch } from "vue";
 import axios from "axios";
 import CommentItem from "./CommentItem.vue";
 import { initSignalR, getConnection } from "../../singalR/singalrPost";
+import Swal from 'sweetalert2';
+import "sweetalert2/dist/sweetalert2.min.css";
 
 const props = defineProps({
   postNo: Number,
-  currentUserNo: [String, Number]
+  currentUserNo: [String, Number],
+  currentUserName:String
 });
 
 let connection = null;
@@ -45,6 +61,22 @@ const comments = ref([]);
 const emit = defineEmits(['comment-added']);
 const newComment = ref("");
 const isSubmitting = ref(false);
+const commentListRef = ref(null);
+const typingUsers = ref([]);
+let typingTimeout = null;
+
+function notifyTyping() {
+  if (!connection) return;
+
+  // 廣播正在輸入
+  connection.invoke("Typing", props.postNo, props.currentUserNo, props.currentUserName, true);
+
+  // 每次輸入都 reset 定時器
+  if (typingTimeout) clearTimeout(typingTimeout);
+  typingTimeout = setTimeout(() => {
+    connection.invoke("Typing", props.postNo, props.currentUserNo, props.currentUserName, false);
+  }, 5000); // 停止輸入 1.5 秒後通知停止
+}
 
 async function loadComments() {
   try {
@@ -83,6 +115,14 @@ async function submitComment() {
       await connection.invoke("SendComment", props.postNo, savedComment);
     }
 
+    // 🔹 只針對頂層留言滾動
+    await nextTick(() => {
+      const listElement = commentListRef.value;
+      if (listElement) {
+        listElement.scrollTop = listElement.scrollHeight;
+      }
+    });
+
     emit('comment-added', props.postNo, getTotalComments(comments.value));
 
   } catch (err) {
@@ -93,7 +133,25 @@ async function submitComment() {
 }
 
 async function deleteComment(commentNo) {
-  if (!confirm("確定要刪除這則留言嗎？")) return;
+  const swalWithBootstrapButtons = Swal.mixin({
+    customClass: {
+      confirmButton: "btn btn-alertdelete mx-3",
+      cancelButton: "btn btn-no mx-3"
+    },
+    buttonsStyling: false
+  });
+
+  const result = await swalWithBootstrapButtons.fire({
+    title: "確定要刪除留言嗎？",
+    text: "刪除後將無法復原喔！",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "刪除留言",
+    cancelButtonText: "保留留言",
+    reverseButtons: true,
+    theme: 'dark'
+  });
+  if (!result.isConfirmed) return;
 
   try {
     await axios.delete(`${API_URL}/${commentNo}?userNo=${props.currentUserNo}`);
@@ -186,42 +244,124 @@ onMounted(async () => {
     comments.value = removeCommentFromTree(comments.value, commentNo);
     emit('comment-deleted', props.postNo, getTotalComments(comments.value));
   });
-});
 
+  // 🔹 接收正在輸入訊號
+  connection.on("ReceiveTyping", (postNo, userNo, userName, isTyping) => {
+    if (postNo !== props.postNo) return;
+
+    if (isTyping) {
+      // 加入列表
+      if (!typingUsers.value.find(u => u.userNo === userNo)) {
+        typingUsers.value.push({ userNo, userName });
+      }
+    } else {
+      // 移出列表
+      typingUsers.value = typingUsers.value.filter(u => u.userNo !== userNo);
+    }
+  });
+});
 
 </script>
 
 <style scoped>
 .comment-container {
   color: #fff;
-  padding-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .add-comment {
+  margin-top:auto;
+  background-color: #3d3d3d;
+  padding: 10px 0px 0px 0px;
+  gap: 10px;
   display: flex;
-  flex-direction: column;
-  margin-bottom: 15px;
+  border-top: 1px solid #818080;
 }
 
 .add-comment textarea {
+  flex: 1;
   resize: none;
-  border-radius: 8px;
-  border: none;
-  padding: 8px;
-  margin-bottom: 5px;
+  overflow-y:hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+  border-radius: 6px;
+  padding: 10px 15px;
+  border: 1px solid #666565;
+  background-color: #666565;
+  color: #ffffff;
+  line-height: 1.4;
+}
+
+.add-comment textarea:focus{
+  box-shadow: 0 0 0 .1rem rgba(145, 13, 253, 0.096);
+  border: 1px solid #9b9999;
+  outline: none;
+}
+
+.add-comment textarea::placeholder {
+  color: #ffffff96;
+  opacity: 1;
 }
 
 .add-comment button {
-  align-self: flex-end;
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+
+.btn-input{
+  width: 70px;
+  background-color: transparent;
+  border:#b294ff8e solid 1px;
+  color: #b294ff;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-input:hover {
+  border:#b294ff solid 1px;
+  color: #ffffff;
 }
 
 .comment-list {
-  margin-top: 10px;
+  flex-grow: 1;
+  overflow-y: scroll;
+  scrollbar-width: none;
 }
 
 .no-comment {
   color: #aaa;
   text-align: center;
-  font-style: italic;
+  margin-top: 10px;
+}
+
+.typing-indicator {
+  font-size: 0.9rem;
+  color: #b79dcf;
+  margin-top: 10px;
+}
+
+</style>
+
+<style>
+.btn-alertdelete{
+  background-color: #ffa500 !important;
+  color: rgb(255, 255, 255) !important;
+}
+
+.btn-alertdelete:hover{
+  background-color: #d68f09 !important;
+}
+
+.btn-no{
+  background-color: rgb(154, 154, 156) !important;
+  color: rgb(255, 255, 255) !important;
+}
+
+.btn-no:hover{
+  background-color: #494949 !important;
 }
 </style>
