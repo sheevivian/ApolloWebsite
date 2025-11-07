@@ -36,7 +36,7 @@ const nameMap = {
   guide: '參觀指南',
   about: '認識天文館',
   time: '開館時間',
-  ticket: '門票資訊',
+  tic: '門票資訊',
   transport: '來館交通',
   rules: '參觀須知',
 

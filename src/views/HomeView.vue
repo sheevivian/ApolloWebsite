@@ -196,11 +196,11 @@ onBeforeUnmount(() => {
       <i class="fa-solid fa-clock"></i>
       <span>開館時間</span>
     </button>
-    <button @click="goTo('/guide/ticket')">
+    <button @click="goTo('/guide/tic')">
       <i class="fa-solid fa-ticket"></i>
       <span>門票資訊</span>
     </button>
-    <button @click="goTo('/guide/map')">
+    <button @click="goTo('/guide/tic')">
       <i class="fa-solid fa-map"></i>
       <span>館區地圖</span>
     </button>

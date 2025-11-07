@@ -18,8 +18,8 @@
           <ul>
             <li><RouterLink to="/guide/about">認識天文館</RouterLink></li>
             <li><RouterLink to="/guide/time">開館時間</RouterLink></li>
-            <li><RouterLink to="/guide/ticket">門票資訊</RouterLink></li>
-            <li><RouterLink to="/guide/ticket">館區地圖</RouterLink></li>
+            <li><RouterLink to="/guide/tic">門票資訊</RouterLink></li>
+            <li><RouterLink to="/guide/tic">館區地圖</RouterLink></li>
             <li><RouterLink to="/guide/transport">來館交通</RouterLink></li>
             <li><RouterLink to="/guide/rules">參觀須知</RouterLink></li>
           </ul>
@@ -208,7 +208,7 @@ export default {
 
       document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
 
-      const navItems = document.querySelectorAll(".nav > ul > li",".member-dropdown>li");
+      const navItems = document.querySelectorAll(".nav > ul > li, .member-dropdown > li");
 
       navItems.forEach((item) => {
         const submenu = item.querySelector("ul");
@@ -533,6 +533,10 @@ export default {
   @media (max-width: 1300px) {
     .hamburger {
       display: block;
+    }
+
+    .member{
+      margin: 0px !important;
     }
 
     .nav>ul>li>.nav-link::after {

@@ -18,8 +18,8 @@
           <ul>
             <li><RouterLink to="/guide/about">認識天文館</RouterLink></li>
             <li><RouterLink to="/guide/time">開館時間</RouterLink></li>
-            <li><RouterLink to="/guide/ticket">門票資訊</RouterLink></li>
-            <li><RouterLink to="/guide/ticket">館區地圖</RouterLink></li>
+            <li><RouterLink to="/guide/tic">門票資訊</RouterLink></li>
+            <li><RouterLink to="/guide/tic">館區地圖</RouterLink></li>
             <li><RouterLink to="/guide/transport">來館交通</RouterLink></li>
             <li><RouterLink to="/guide/rules">參觀須知</RouterLink></li>
           </ul>
@@ -47,7 +47,7 @@
           <ul>
             <li><RouterLink to="/service/faq">常見問題</RouterLink></li>
             <li><RouterLink to="/service/lostinfo">失物招領</RouterLink></li>
-            <li><RouterLink to="/service/contact">聯絡我們</RouterLink></li>
+            <!-- <li><RouterLink to="/service/contact">聯絡我們</RouterLink></li> -->
           </ul>
         </li>
         <li><RouterLink to="/aboutus" class="nav-link">關於我們</RouterLink></li>
@@ -257,7 +257,7 @@ import { ref, watch, watchEffect, onMounted, onBeforeUnmount } from 'vue';
 </script>
 
 
-<style>
+<style scoped>
 /* ================= ticketTopbar ================= */
   .ticketTopbar {
     position: absolute;
