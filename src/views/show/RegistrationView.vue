@@ -3,32 +3,27 @@ import BreadCrumb from "../../components/BreadCrumb.vue";
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import Swal from 'sweetalert2';
-import AOS from "aos";
 
 const router = useRouter();
 const route = useRoute();
 const eventNo = route.params.no || '123';
 
-// 🚀 【複製自 registrationpayview】新的日期格式化函數
 const formatEventDate = (startDateStr, endDateStr) => {
   const startDate = startDateStr ? new Date(startDateStr) : null;
   const endDate = endDateStr ? new Date(endDateStr) : null;
 
-  // 增加健壯性檢查 (保留 registrationview 的風格)
   if (!startDate || isNaN(startDate)) {
     return '日期資訊未提供';
   }
-  // 如果只有開始日期，只顯示開始日期的時間
   if (!endDate || isNaN(endDate) || endDate <= startDate) {
     return startDate.toLocaleDateString() + ' ' + startDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
 
-  // 統一使用 payview 的時間格式選項
   const timeOptions = { hour: '2-digit', minute: '2-digit' };
   const startTime = startDate.toLocaleTimeString([], timeOptions);
   const endTime = endDate.toLocaleTimeString([], timeOptions);
 
-  // 檢查是否為同一天 (只比較日期部分)
+  // 檢查是否為同一天
   const isSameDay = startDate.toLocaleDateString() === endDate.toLocaleDateString();
 
   if (isSameDay) {
@@ -60,7 +55,6 @@ const apiClient = {
     if (!user || !token) {
       return null;
     }
-    // 修正：嘗試所有可能的鍵名，確保取得非空值作為字串
     const memberId = user.No || user.no || user.MemberNo || user.memberNo || null;
 
     if (!memberId || String(memberId).trim() === '') {
@@ -69,7 +63,7 @@ const apiClient = {
     }
 
     return {
-      memberId: String(memberId), // 保持為 string 讀取
+      memberId: String(memberId),
       name: user.Name || user.name || '',
       phone: user.Phone || user.phone || '',
       email: user.Email || user.email || ''
@@ -91,14 +85,13 @@ const apiClient = {
         throw new Error('活動資料格式錯誤：未找到活動屬性');
       }
 
-      // 🎯 【修正點】使用新的格式化函數
       const formattedDate = formatEventDate(eventData.startDate, eventData.endDate);
 
       return {
         eventNo: eventData.no,
         title: eventData.title,
         unitPrice: eventData.fee,
-        date: formattedDate, // <--- 使用格式化結果
+        date: formattedDate,
         location: eventData.location,
         image: eventData.image || 'https://images.pexels.com/photos/1761279/pexels-photo-1761279.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
       };
@@ -116,7 +109,6 @@ const apiClient = {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${this.getAuthToken()}`
       },
-      // 傳送包裹了 dto 的 payload
       body: JSON.stringify(data)
     });
 
@@ -164,7 +156,17 @@ const isLoginLoading = ref(false);
 const finalEventTitle = computed(() => eventDetails.value.title ? `${eventDetails.value.title}` : '活動報名');
 const totalAmount = computed(() => quantity.value * (eventDetails.value.unitPrice || 0));
 
-// ------------------- 核心功能: 載入並設定會員資料 -------------------
+
+const isSubmitDisabled = computed(() => {
+
+  return isDataLoading.value || !isAgreePolicy.value || !isLoggedIn.value;
+});
+
+const isDisabledDueToPolicy = computed(() => {
+
+  return !isDataLoading.value && isLoggedIn.value && !isAgreePolicy.value;
+});
+
 const setMemberData = async () => {
   const memberData = await apiClient.fetchUserProfile();
   if (memberData && memberData.memberId) {
@@ -400,7 +402,7 @@ const handleSubmit = async () => {
 };
 
 onMounted(async () => {
-  window.scrollTo({ top: 0, behavior: "auto" });
+  window.scrollTo({ top: 0, behavior: "smooth" });
   await fetchInitialData();
 });
 </script>
@@ -471,9 +473,9 @@ onMounted(async () => {
           <h2>{{ currentStep }}. 報名資料填寫</h2>
           <p>報名資料僅用於本館安排活動，活動票券相關資訊將同步寄至聯絡人及參加人信箱</p>
           <div v-if="!isLoggedIn" class="alert-warning">⚠️ 目前為未登入狀態，請先完成登入。</div>
-          <div v-else class="alert-success">✅ 已登入會員，預設聯絡人資料為此會員。</div>
+          <div v-else class="alert-success">✅ 會員已登入，預設聯絡人資料為此會員。星際旅伴歡迎登艙！</div>
           <div class="form-section">
-            <h4>聯絡人資訊</h4>
+            <h4><i class="fa-brands fa-space-awesome"></i> 聯絡人資訊</h4>
             <div class="form-group"><label>姓名</label><input type="text" v-model="contactPerson.name" placeholder="請輸入姓名"
                 required :readonly="isLoggedIn" /></div>
             <div class="form-group"><label>行動電話</label><input type="tel" v-model="contactPerson.phone"
@@ -493,12 +495,23 @@ onMounted(async () => {
           <div class="form-section">
             <h5><i class="fa-regular fa-face-smile" style="color: #FFD43B;"></i> 如有任何其他需求，請聯絡本館，將有專人為您回覆</h5>
             <div class="checkbox-group required-agree"><input type="checkbox" id="agree-policy" v-model="isAgreePolicy"
-                required /><label for="agree-policy">我已閱讀並同意 阿波羅天文館活動報名暨使用須知及退票規則 條款</label></div>
+                required /><label for="agree-policy">我已閱讀並同意阿波羅天文館活動報名須知及退票規則條款</label></div>
           </div>
-          <div class="form-navigation"><button class="btn-secondary" @click="router.go(-1)"><i
-                class="fa-solid fa-hand-point-left"></i> 返回活動詳情</button><button class="btn-primary"
-              @click="handleSubmit" :disabled="isDataLoading || !isAgreePolicy || !isLoggedIn">{{ isDataLoading ?
-              '正在報名中...' : '下一步' }} <i class="fa-solid fa-meteor" style="color: #ff5449;"></i></button></div>
+          <div class="form-navigation">
+            <button class="btn-secondary" @click="router.go(-1)">
+              <i class="fa-solid fa-hand-point-left"></i> 返回活動詳情
+            </button>
+
+            <div :class="['btn-wrapper', { 'tooltip-active': isDisabledDueToPolicy }]">
+              <button class="btn-primary" @click="handleSubmit" :disabled="isSubmitDisabled">
+                {{ isDataLoading ? '正在報名中...' : '下一步' }}
+                <i class="fa-solid fa-meteor" style="color: #ff5449;"></i>
+              </button>
+              <span v-if="isDisabledDueToPolicy" class="tooltip-text">
+                請勾選同意條款
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -508,7 +521,7 @@ onMounted(async () => {
         <form class="login-form" @submit.prevent="handleInAppLogin"><input type="text" placeholder="帳號或 Email"
             v-model="modalAccount" required /><input type="password" placeholder="密碼" v-model="modalPassword"
             required /><button type="submit" class="login-btn" :disabled="isLoginLoading">{{ isLoginLoading ? '登入中...' :
-            '登入' }}</button></form>
+              '登入' }}</button></form>
         <p class="mt-3">還沒有帳號嗎？<RouterLink to="/register" class="register-link">立即註冊</RouterLink>
         </p>
         <p class="mt-3">
@@ -880,6 +893,52 @@ textarea {
   padding-top: 30px;
   border-top: 1px solid #eee;
 }
+
+/* 🎯 新增的 Tooltip 相關樣式 */
+.btn-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.tooltip-text {
+  visibility: hidden;
+  width: 120px;
+  background-color: #555;
+  color: #fff;
+  text-align: center;
+  border-radius: 6px;
+  padding: 5px 0;
+  position: absolute;
+  z-index: 10;
+  bottom: 125%;
+  /* 放在按鈕上方 */
+  left: 50%;
+  margin-left: -60px;
+  /* 寬度的一半 (120px / 2) */
+  opacity: 0;
+  transition: opacity 0.3s;
+  font-size: 12px;
+}
+
+.tooltip-text::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: #555 transparent transparent transparent;
+}
+
+/* Tooltip 顯示條件 */
+.btn-wrapper.tooltip-active:hover .tooltip-text {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* 🎯 結束 Tooltip 相關樣式 */
+
 
 .btn-primary {
   padding: 10px 14px;

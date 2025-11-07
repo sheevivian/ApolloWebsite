@@ -29,7 +29,6 @@ const formatEventDate = (startDateStr, endDateStr) => {
   }
 };
 
-
 // --- 1. 路由相關設定 ---
 const router = useRouter();
 const route = useRoute();
@@ -65,7 +64,7 @@ const apiClient = {
         if (response.status === 404) throw new Error(`報名編號 ${regNo} 不存在。`);
         const errorText = await response.text();
         let errorResult = {};
-        try { errorResult = JSON.parse(errorText); } catch { }
+        try { errorResult = JSON.parse(errorText); } catch { ; }
 
         console.error("報名詳情 API 錯誤詳情:", errorResult);
         throw new Error(errorResult.detail || errorResult.title || `載入訂單資料失敗 (HTTP ${response.status})`);
@@ -108,9 +107,6 @@ const apiClient = {
     }
   },
 
-  /**
-   * 處理付款提交 (現場繳費或線上支付成功後的回傳)
-   */
   async submitPayment(regNo, paymentMethod, transactionId = null, paymentDetails = null) {
     const url = `${this.baseUrl}/api/Payments/Submit`;
     const token = this.getAuthToken();
@@ -159,7 +155,6 @@ const isDataLoading = ref(true);
 const loadingMessage = ref('載入訂單與活動詳情中...');
 const currentStep = ref(2); // 報名流程步驟
 const selectedPaymentMethod = ref('onsite'); // 預設選擇現場繳費
-const isDetailCollapsed = ref(true); // 訂單明細摺疊狀態，預設展開以顯示更多資訊
 
 const paymentMethods = ref([
   { id: 'online', name: '線上支付 (信用卡 / PayPal)', provider: '綠界科技 ECPay & PayPal', icon: 'fa-solid fa-wallet', category: '線上付款' },
@@ -229,7 +224,6 @@ const handlePaymentSuccessFromPaypal = async (detail) => {
   }
 };
 
-
 /**
  * 處理付款提交 (僅處理 'onsite' 選項)
  */
@@ -268,9 +262,8 @@ const handlePaymentSubmit = async () => {
   }
 };
 
-// --- 6. 生命週期鉤子 ---
 onMounted(async () => {
-  window.scrollTo({ top: 0, behavior: "auto" });
+  window.scrollTo({ top: 0, behavior: "smooth" });
   if (registrationNo.value) {
     await fetchInitialData();
   } else {
@@ -286,7 +279,6 @@ onMounted(async () => {
       <div class="loading-spinner"></div>
       <p>{{ loadingMessage }}</p>
     </div>
-
     <section class="registration-hero">
       <div class="overlayAbout">
         <p class="text-center m-0">活動報名</p>
@@ -295,30 +287,23 @@ onMounted(async () => {
     <div class="container text-white mt-2 mb-5">
       <BreadCrumb :lastTitle="finalEventTitle" />
     </div>
-
     <div class="container registration-main-content">
       <div class="steps-container">
-
         <div :class="['step', { completed: currentStep > 1 }]">
           <div class="step-circle">1</div>
           <div class="step-label">報名資料填寫 <i class="fa-regular fa-pen-to-square"></i></div>
         </div>
-
         <div class="step-line" :class="{ completed: currentStep > 1 }"></div>
-
         <div :class="['step', { active: currentStep === 2 }, { completed: currentStep > 2 }]">
           <div class="step-circle">2</div>
           <div class="step-label">確認與付款 <i class="fa-solid fa-credit-card"></i></div>
         </div>
-
         <div class="step-line" :class="{ completed: currentStep > 2 }"></div>
-
         <div :class="['step', { active: currentStep === 3 }, { completed: currentStep > 3 }]">
           <div class="step-circle">3</div>
           <div class="step-label">報名成功 <i class="fa-solid fa-check"></i></div>
         </div>
       </div>
-
       <div v-if="registrationNo" class="main-content-layout">
         <div class="event-info-sidebar">
           <img :src="eventDetails.image" :alt="eventDetails.title || '活動圖片'" class="event-image" />
@@ -339,7 +324,7 @@ onMounted(async () => {
                 <span>NT$ {{ (eventDetails.unitPrice || 0).toLocaleString() }}</span>
               </div>
               <div class="summary-item total-amount">
-                <span>費用總計</span>
+                <span>總計</span>
                 <span class="price">NT$ {{ totalAmount.toLocaleString() }}</span>
               </div>
             </div>
@@ -355,23 +340,21 @@ onMounted(async () => {
             </div>
           </div>
         </div>
-
         <div class="registration-form payment-form">
           <h2>2. 報名確認與付款</h2>
           <div class="alert-success mb-4">
-            ✅ 訂單 **{{ registrationNo }}** 已成立。請完成付款以確認報名。
+            ✅ 訂單【{{ registrationNo }}】已成立。請完成付款以保障名額即完成報名。
           </div>
-
-          <div :class="['accordion-item', { 'is-open': isDetailCollapsed }]">
-            <div class="accordion-header" @click="isDetailCollapsed = !isDetailCollapsed">
-              <h3>🛒 訂單明細</h3>
-              <i :class="['fas', isDetailCollapsed ? 'fa-chevron-up' : 'fa-chevron-down']"></i>
+          <div class="order-details-display">
+            <div class="detail-header-bar">
+              <h3>報名明細</h3>
+              <p class="contact-info">訂單編號: {{ registrationNo }} | 活動編號：{{ eventDetails.eventNo || '載入中...' }}</p>
             </div>
-            <div class="accordion-content" :style="{ 'max-height': isDetailCollapsed ? '500px' : '0' }">
+            <div class="detail-content">
               <div class="detail-content-inner">
                 <div class="summary-item detail-header">
-                  <span>項目</span>
-                  <span>數量 / 單價</span>
+                  <span>活動名稱</span>
+                  <span>人數 / 單人費用</span>
                 </div>
                 <div class="summary-item">
                   <span>{{ eventDetails.title || '活動項目' }}</span>
@@ -383,13 +366,11 @@ onMounted(async () => {
                   <span>費用總計</span>
                   <span class="price">NT$ {{ totalAmount.toLocaleString() }}</span>
                 </div>
-                <p class="contact-info">訂單編號: {{ registrationNo }} | 聯絡人：{{ eventDetails.contactName || '載入中...' }}</p>
               </div>
             </div>
           </div>
-
           <div class="form-section payment-section">
-            <h4>💳 選擇支付方式</h4>
+            <h4>選擇支付方式</h4>
             <div class="payment-options-list">
               <div v-for="method in paymentMethods" :key="method.id"
                 :class="['payment-option', { 'selected': selectedPaymentMethod === method.id }]"
@@ -404,7 +385,6 @@ onMounted(async () => {
                   </div>
                 </label>
               </div>
-
               <div v-if="isPayboxWrapperVisible" class="credit-card-info-accordion">
                 <div class="credit-card-content">
                   <h5>請選擇線上金流服務商：</h5>
@@ -414,16 +394,15 @@ onMounted(async () => {
               </div>
             </div>
           </div>
-
           <div class="form-navigation">
             <button class="btn-secondary"
               @click="router.push({ name: 'registration', params: { no: eventDetails.eventNo || '123' } })"
               :disabled="isDataLoading">
-              返回上一步 (修改資料)
+              返回上一步修改資料
             </button>
             <button class="btn-primary" @click="handlePaymentSubmit"
               :disabled="isDataLoading || totalAmount === 0 || (selectedPaymentMethod === 'online' && totalAmount > 0)">
-              <span v-if="selectedPaymentMethod === 'online'">請點擊上方金流按鈕</span>
+              <span v-if="selectedPaymentMethod === 'online'">請從上方金流服務商線上付款</span>
               <span v-else-if="selectedPaymentMethod === 'onsite'">{{ isDataLoading ? '處理中...' : `確認並選擇現場繳費` }} <i
                   class="fa-solid fa-meteor" style="color: #ff5449;"></i></span>
               <span v-else>{{ isDataLoading ? '處理中...' : `確認並支付 NT$ ${totalAmount.toLocaleString()}` }}</span>
@@ -437,7 +416,6 @@ onMounted(async () => {
         <button class="btn-primary" @click="router.push({ name: 'home' })">返回首頁</button>
       </div>
     </div>
-
   </div>
 </template>
 
@@ -487,14 +465,14 @@ onMounted(async () => {
   justify-content: center;
   align-items: center;
   z-index: 1001;
-  color: #007bff;
+  color: #733db1;
   font-size: 18px;
   font-weight: bold
 }
 
 .loading-spinner {
   border: 4px solid #f3f3f3;
-  border-top: 4px solid #007bff;
+  border-top: 4px solid #733db1;
   border-radius: 50%;
   width: 30px;
   height: 30px;
@@ -703,7 +681,6 @@ hr {
   transition: all .2s;
   white-space: nowrap;
   transition: background-color .2s;
-  border-radius: 4px;
   cursor: pointer;
   font-weight: bold
 }
@@ -718,7 +695,6 @@ hr {
   transition: all .2s;
   white-space: nowrap;
   transition: background-color .2s;
-  border-radius: 4px;
   cursor: pointer;
   font-weight: bold
 }
@@ -738,54 +714,30 @@ hr {
   background-color: #e0e0e0
 }
 
-.accordion-item {
+.order-details-display {
   border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  /* border-radius: 8px; */
   margin-bottom: 25px;
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .05)
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .05);
+  background-color: #fff;
 }
 
-.accordion-header {
+.detail-header-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 15px 20px;
+  padding: 10px 20px;
   background-color: #f8f9fa;
-  cursor: pointer;
-  transition: background-color .2s
+  border-bottom: 1px solid #e0e0e0;
 }
 
-.accordion-header:hover {
-  background-color: #f1f3f5
-}
-
-.accordion-header h3 {
+.detail-header-bar h3 {
   margin: 0;
   font-size: 18px;
   color: #333;
   display: flex;
   align-items: center
-}
-
-.accordion-header i {
-  transition: transform .3s ease;
-  color: #666
-}
-
-.accordion-item:not(.is-open) .accordion-header i {
-  transform: rotate(180deg)
-}
-
-.accordion-content {
-  transition: max-height .3s ease-in-out;
-  max-height: 0;
-  overflow: hidden;
-  background-color: #fff
-}
-
-.accordion-item.is-open .accordion-content {
-  max-height: 500px !important
 }
 
 .detail-content-inner {
@@ -800,9 +752,9 @@ hr {
 
 .contact-info {
   text-align: right;
-  font-size: 13px;
-  color: #888;
-  margin-top: 10px
+  font-size: 14px;
+  color: #958E98;
+  margin-top: 10px;
 }
 
 .summary-item.detail-header {
@@ -816,7 +768,7 @@ hr {
 .alert-warning {
   padding: 10px;
   margin-bottom: 15px;
-  border-radius: 4px;
+  /* border-radius: 4px; */
   font-size: 14px;
   font-weight: 500;
   background-color: #fff3cd;
@@ -826,16 +778,12 @@ hr {
 
 .alert-success {
   padding: 10px;
-  border-radius: 4px;
+  /* border-radius: 4px; */
   font-size: 14px;
   font-weight: 500;
   background-color: #d4edda;
   border: 1px solid #c3e6cb;
   color: #155724
-}
-
-.payment-form h2 {
-  color: #007bff
 }
 
 .payment-section {
@@ -853,7 +801,7 @@ hr {
 .payment-option {
   cursor: pointer;
   border: 1px solid #ccc;
-  border-radius: 8px;
+  /* border-radius: 8px; */
   padding: 15px;
   transition: all .2s;
   background-color: #fff;
@@ -862,12 +810,12 @@ hr {
 }
 
 .payment-option:hover {
-  border-color: #007bff;
+  border-color: #733db1;
   box-shadow: 0 0 5px rgba(0, 123, 255, .1)
 }
 
 .payment-option.selected {
-  border: 2px solid #007bff;
+  border: 2px solid #733db1;
   background-color: #e6f7ff
 }
 
@@ -888,7 +836,7 @@ hr {
   margin-right: 15px;
   width: 30px;
   text-align: center;
-  color: #007bff
+  color: #733db1;
 }
 
 .option-details {
@@ -911,7 +859,7 @@ hr {
   margin: 5px 0 15px;
   background-color: #f7f7f7;
   border: 1px solid #eee;
-  border-radius: 8px;
+  /* border-radius: 8px; */
   overflow: hidden
 }
 
@@ -922,7 +870,7 @@ hr {
 
 .credit-card-content h5 {
   font-size: 15px;
-  color: #007bff;
+  color: #733db1;
   margin-top: 0;
   margin-bottom: 10px;
   font-weight: bold
