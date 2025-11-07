@@ -41,7 +41,7 @@ const nameMap = {
   'event-filter': '活動篩選結果',
   'event-past': '過往活動回顧',
   registration: '活動報名',
-  'registration-pay':'活動付款',
+  pay:'確認與付款',
 
   //YY
 

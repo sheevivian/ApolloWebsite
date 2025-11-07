@@ -9,6 +9,40 @@ const router = useRouter();
 const route = useRoute();
 const eventNo = route.params.no || '123';
 
+// 🚀 【複製自 registrationpayview】新的日期格式化函數
+const formatEventDate = (startDateStr, endDateStr) => {
+  const startDate = startDateStr ? new Date(startDateStr) : null;
+  const endDate = endDateStr ? new Date(endDateStr) : null;
+
+  // 增加健壯性檢查 (保留 registrationview 的風格)
+  if (!startDate || isNaN(startDate)) {
+    return '日期資訊未提供';
+  }
+  // 如果只有開始日期，只顯示開始日期的時間
+  if (!endDate || isNaN(endDate) || endDate <= startDate) {
+    return startDate.toLocaleDateString() + ' ' + startDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  // 統一使用 payview 的時間格式選項
+  const timeOptions = { hour: '2-digit', minute: '2-digit' };
+  const startTime = startDate.toLocaleTimeString([], timeOptions);
+  const endTime = endDate.toLocaleTimeString([], timeOptions);
+
+  // 檢查是否為同一天 (只比較日期部分)
+  const isSameDay = startDate.toLocaleDateString() === endDate.toLocaleDateString();
+
+  if (isSameDay) {
+    // 同一天：只顯示一次日期 + 時間範圍
+    return `${startDate.toLocaleDateString()} ${startTime} - ${endTime}`;
+  } else {
+    // 跨日：顯示完整的日期時間範圍
+    const startFull = `${startDate.toLocaleDateString()} ${startTime}`;
+    const endFull = `${endDate.toLocaleDateString()} ${endTime}`;
+    return `${startFull} - ${endFull}`;
+  }
+};
+
+
 const apiClient = {
   getAuthToken: () => localStorage.getItem('token'),
   getStoredUser: () => {
@@ -56,17 +90,15 @@ const apiClient = {
         console.error("API 返回的 JSON 結構錯誤:", result);
         throw new Error('活動資料格式錯誤：未找到活動屬性');
       }
-      const startDate = eventData.startDate ? new Date(eventData.startDate) : null;
-      const endDate = eventData.endDate ? new Date(eventData.endDate) : null;
-      let formattedDate = '日期資訊未提供';
-      if (startDate && !isNaN(startDate) && endDate && !isNaN(endDate)) {
-        formattedDate = `${startDate.toLocaleDateString()} ${startDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - ${endDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-      }
+
+      // 🎯 【修正點】使用新的格式化函數
+      const formattedDate = formatEventDate(eventData.startDate, eventData.endDate);
+
       return {
         eventNo: eventData.no,
         title: eventData.title,
         unitPrice: eventData.fee,
-        date: formattedDate,
+        date: formattedDate, // <--- 使用格式化結果
         location: eventData.location,
         image: eventData.image || 'https://images.pexels.com/photos/1761279/pexels-photo-1761279.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
       };
@@ -389,29 +421,23 @@ onMounted(async () => {
     </div>
     <div class="container registration-main-content">
       <div class="steps-container">
-
         <div :class="['step', { active: currentStep === 1 }, { completed: currentStep > 1 }]">
           <div class="step-circle">1</div>
           <div class="step-label">報名資料填寫 <i class="fa-regular fa-pen-to-square"></i></div>
         </div>
-
         <div class="step-line" :class="{ completed: currentStep > 1 }"></div>
-
         <div :class="['step', { active: currentStep === 2 }, { completed: currentStep > 2 }]">
           <div class="step-circle">2</div>
           <div class="step-label">確認與付款 <i class="fa-solid fa-credit-card"></i></div>
         </div>
-
         <div class="step-line" :class="{ completed: currentStep > 2 }"></div>
-
         <div :class="['step', { active: currentStep === 3 }, { completed: currentStep > 3 }]">
           <div class="step-circle">3</div>
           <div class="step-label">報名成功 <i class="fa-solid fa-check"></i></div>
         </div>
       </div>
       <div class="main-content-layout">
-        <div class="event-info-sidebar">
-          <img :src="eventDetails.image" alt="活動圖片" class="event-image" />
+        <div class="event-info-sidebar"><img :src="eventDetails.image" alt="活動圖片" class="event-image" />
           <div class="event-details">
             <h4>{{ eventDetails.title || '載入中...' }}</h4>
             <p class="event-meta"><i class="fa-solid fa-location-dot" style="color: #ff5449;"></i> {{
@@ -426,9 +452,8 @@ onMounted(async () => {
                   v-model.number="quantity" :disabled="isDataLoading">
                   <option v-for="n in eventCountOptions" :key="n" :value="n">{{ n }}</option>
                 </select></div>
-
-              <div class="summary-item total-amount"><span>總計</span><span class="price">NT $
-                  {{ totalAmount.toLocaleString() }}</span></div>
+              <div class="summary-item total-amount"><span>總計</span><span class="price">NT $ {{
+                totalAmount.toLocaleString() }}</span></div>
             </div>
             <hr>
             <div class="refund-policy">
@@ -466,58 +491,35 @@ onMounted(async () => {
                 placeholder="請輸入 Email" required /></div>
           </div>
           <div class="form-section">
-
             <h5><i class="fa-regular fa-face-smile" style="color: #FFD43B;"></i> 如有任何其他需求，請聯絡本館，將有專人為您回覆</h5>
             <div class="checkbox-group required-agree"><input type="checkbox" id="agree-policy" v-model="isAgreePolicy"
-                required /><label for="agree-policy">我已閱讀並同意 阿波羅天文館活動報名暨使用須知及退票規則 條款
-              </label></div>
+                required /><label for="agree-policy">我已閱讀並同意 阿波羅天文館活動報名暨使用須知及退票規則 條款</label></div>
           </div>
           <div class="form-navigation"><button class="btn-secondary" @click="router.go(-1)"><i
                 class="fa-solid fa-hand-point-left"></i> 返回活動詳情</button><button class="btn-primary"
-              @click="handleSubmit" :disabled="isDataLoading || !isAgreePolicy || !isLoggedIn">{{
-                isDataLoading ? '正在報名中...' : '下一步' }} <i class="fa-solid fa-meteor" style="color: #ff5449;"></i></button>
-          </div>
+              @click="handleSubmit" :disabled="isDataLoading || !isAgreePolicy || !isLoggedIn">{{ isDataLoading ?
+              '正在報名中...' : '下一步' }} <i class="fa-solid fa-meteor" style="color: #ff5449;"></i></button></div>
         </div>
       </div>
     </div>
     <div v-if="isLoginModalVisible" class="login-modal-overlay">
-      <div class="login-modal-card">
-        <button class="modal-close-btn" @click="isLoginModalVisible = false">×</button>
+      <div class="login-modal-card"><button class="modal-close-btn" @click="isLoginModalVisible = false">×</button>
         <h2 class="mb-4">會員登入</h2>
-        <form class="login-form" @submit.prevent="handleInAppLogin">
-          <input type="text" placeholder="帳號或 Email" v-model="modalAccount" required />
-          <input type="password" placeholder="密碼" v-model="modalPassword" required />
-          <button type="submit" class="login-btn" :disabled="isLoginLoading">
-            {{ isLoginLoading ? '登入中...' : '登入' }}
-          </button>
-        </form>
-
-        <p class="mt-3">
-          還沒有帳號嗎？
-          <RouterLink to="/register" class="register-link">立即註冊</RouterLink>
+        <form class="login-form" @submit.prevent="handleInAppLogin"><input type="text" placeholder="帳號或 Email"
+            v-model="modalAccount" required /><input type="password" placeholder="密碼" v-model="modalPassword"
+            required /><button type="submit" class="login-btn" :disabled="isLoginLoading">{{ isLoginLoading ? '登入中...' :
+            '登入' }}</button></form>
+        <p class="mt-3">還沒有帳號嗎？<RouterLink to="/register" class="register-link">立即註冊</RouterLink>
         </p>
         <p class="mt-3">
           <RouterLink to="/forgot-password" class="forgot-link">忘記密碼？</RouterLink>
         </p>
-
         <div class="divider">或使用社群帳號登入</div>
-
-        <div class="social-login">
-          <button class="google-btn" @click="router.push('/login')">
-            <i class="fab fa-google"></i> Google
-          </button>
-          <button class="line-btn" @click="router.push('/login')">
-            <i class="fab fa-line"></i> LINE
-          </button>
-        </div>
-
-        <div class="privacy-hint mt-4">
-          <small>
-            登入即表示您同意本服務的
-            <a href="https://apollo.tw/privacy" target="_blank">隱私權政策</a>，
-            並授權我們從 LINE 取得您的基本資料（包含名稱與 Email）。
-          </small>
-        </div>
+        <div class="social-login"><button class="google-btn" @click="router.push('/login')"><i
+              class="fab fa-google"></i> Google</button><button class="line-btn" @click="router.push('/login')"><i
+              class="fab fa-line"></i> LINE</button></div>
+        <div class="privacy-hint mt-4"><small>登入即表示您同意本服務的<a href="https://apollo.tw/privacy"
+              target="_blank">隱私權政策</a>，並授權我們從 LINE 取得您的基本資料（包含名稱與 Email）。</small></div>
       </div>
     </div>
   </div>

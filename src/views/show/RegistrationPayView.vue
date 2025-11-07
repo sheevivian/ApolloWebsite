@@ -4,6 +4,32 @@ import { useRouter, useRoute } from 'vue-router';
 import BreadCrumb from "../../components/BreadCrumb.vue";
 import YCreditPayboxWrapper from "../../components/YCreditPayboxWrapper.vue";
 
+const formatEventDate = (startDateStr, endDateStr) => {
+  const startDate = startDateStr ? new Date(startDateStr) : null;
+  const endDate = endDateStr ? new Date(endDateStr) : null;
+  if (!startDate || isNaN(startDate) || !endDate || isNaN(endDate)) {
+    return '日期資訊未提供';
+  }
+
+  const timeOptions = { hour: '2-digit', minute: '2-digit' };
+  const startTime = startDate.toLocaleTimeString([], timeOptions);
+  const endTime = endDate.toLocaleTimeString([], timeOptions);
+
+  // 檢查是否為同一天 (只比較日期部分)
+  const isSameDay = startDate.toLocaleDateString() === endDate.toLocaleDateString();
+
+  if (isSameDay) {
+    // 同一天：只顯示一次日期 + 時間範圍
+    return `${startDate.toLocaleDateString()} ${startTime} - ${endTime}`;
+  } else {
+    // 跨日：顯示完整的日期時間範圍
+    const startFull = `${startDate.toLocaleDateString()} ${startTime}`;
+    const endFull = `${endDate.toLocaleDateString()} ${endTime}`;
+    return `${startFull} - ${endFull}`;
+  }
+};
+
+
 // --- 1. 路由相關設定 ---
 const router = useRouter();
 const route = useRoute();
@@ -49,6 +75,9 @@ const apiClient = {
       const quantity = regData.participants ? regData.participants.length : 1;
       const eventData = regData.event || {};
 
+      // 應用新的日期格式化函式
+      const formattedDate = formatEventDate(eventData.startDate, eventData.endDate);
+
       // 模擬金流組件所需的 groupedItems 格式
       const groupedItemsData = [{
         items: [{
@@ -67,7 +96,7 @@ const apiClient = {
         unitPrice: eventData.fee || 0,
         quantity: quantity,
         totalAmount: regData.totalAmount || regData.finalAmount || 0,
-        date: eventData.startDate || '日期資訊未提供',
+        date: formattedDate, // 使用格式化後的日期
         location: eventData.location || '地點資訊未提供',
         image: eventData.image || 'https://images.pexels.com/photos/1761279/pexels-photo-1761279.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
         contactName: (regData.participants && regData.participants[0]) ? regData.participants[0].name : '未提供',
@@ -130,7 +159,7 @@ const isDataLoading = ref(true);
 const loadingMessage = ref('載入訂單與活動詳情中...');
 const currentStep = ref(2); // 報名流程步驟
 const selectedPaymentMethod = ref('onsite'); // 預設選擇現場繳費
-const isDetailCollapsed = ref(false); // 訂單明細摺疊狀態
+const isDetailCollapsed = ref(true); // 訂單明細摺疊狀態，預設展開以顯示更多資訊
 
 const paymentMethods = ref([
   { id: 'online', name: '線上支付 (信用卡 / PayPal)', provider: '綠界科技 ECPay & PayPal', icon: 'fa-solid fa-wallet', category: '線上付款' },
@@ -189,7 +218,8 @@ const handlePaymentSuccessFromPaypal = async (detail) => {
     );
 
     if (result.action === 'redirect_success') {
-      router.push({ name: 'memberShows', params: { no: registrationNo.value } });
+      // 這裡跳轉到 memberShows 可能有誤，應該是 registration-success
+      router.push({ name: 'registration-success', params: { no: registrationNo.value } });
     }
   } catch (error) {
     console.error("線上繳費狀態更新錯誤:", error.message);
@@ -205,7 +235,9 @@ const handlePaymentSuccessFromPaypal = async (detail) => {
  */
 const handlePaymentSubmit = async () => {
   if (totalAmount.value === 0) {
-    alert('訂單金額為零，無需支付。請直接聯絡客服確認報名結果。');
+    alert('訂單金額為零，無需支付。將自動確認報名。');
+    // 零元訂單，直接導向成功頁面
+    router.push({ name: 'registration-success', params: { no: registrationNo.value } });
     return;
   }
 
@@ -292,8 +324,9 @@ onMounted(async () => {
           <img :src="eventDetails.image" :alt="eventDetails.title || '活動圖片'" class="event-image" />
           <div class="event-details">
             <h4>{{ eventDetails.title || '載入中...' }}</h4>
-            <p class="event-meta">🗓️ {{ eventDetails.date }}</p>
-            <p class="event-meta">📍 {{ eventDetails.location }}</p>
+            <p class="event-meta"><i class="fa-solid fa-location-dot" style="color: #ff5449;"></i> {{
+              eventDetails.location }}</p>
+            <p class="event-meta"><i class="fa-solid fa-clock" style="color: #958e98;"></i> {{ eventDetails.date }}</p>
             <hr />
             <div class="summary-section">
               <h4>報名資訊</h4>
@@ -312,9 +345,13 @@ onMounted(async () => {
             </div>
             <hr />
             <div class="refund-policy">
-              <h4>📄 購票須知</h4>
-              <p>1. 此活動票券一旦售出，恕不接受退票。</p>
-              <p>2. 詳細活動規定請參閱官方頁面。</p>
+              <h6><i class="fa-solid fa-circle-exclamation"></i> 退款規則</h6>
+              <p>本活動由本館處理退款事宜，依退款規則辦理。如需申請退款請於「購買成功 24 小時後，並於活動票券有效開始日前 3 日」來電或來信，逾期恕不受理。</p>
+            </div>
+            <hr />
+            <div class="refund-policy">
+              <h6><i class="fa-solid fa-circle-exclamation"></i> 報名須知</h6>
+              <p>請注意，你應該先報名完成一筆訂單後再報名下一筆。為保障消費者權益及杜絕非法囤票，同一使用者同時間只能報名一筆訂單，敬請理解與配合。</p>
             </div>
           </div>
         </div>
@@ -375,7 +412,6 @@ onMounted(async () => {
                     :registrationNo="Number(registrationNo)" @payment-success="handlePaymentSuccessFromPaypal" />
                 </div>
               </div>
-
             </div>
           </div>
 
@@ -388,7 +424,8 @@ onMounted(async () => {
             <button class="btn-primary" @click="handlePaymentSubmit"
               :disabled="isDataLoading || totalAmount === 0 || (selectedPaymentMethod === 'online' && totalAmount > 0)">
               <span v-if="selectedPaymentMethod === 'online'">請點擊上方金流按鈕</span>
-              <span v-else-if="selectedPaymentMethod === 'onsite'">{{ isDataLoading ? '處理中...' : `確認並選擇現場繳費` }}</span>
+              <span v-else-if="selectedPaymentMethod === 'onsite'">{{ isDataLoading ? '處理中...' : `確認並選擇現場繳費` }} <i
+                  class="fa-solid fa-meteor" style="color: #ff5449;"></i></span>
               <span v-else>{{ isDataLoading ? '處理中...' : `確認並支付 NT$ ${totalAmount.toLocaleString()}` }}</span>
             </button>
           </div>
@@ -401,12 +438,10 @@ onMounted(async () => {
       </div>
     </div>
 
-    <div v-if="false" class="login-modal-overlay"></div>
   </div>
 </template>
 
 <style scoped>
-/* 樣式部分保持不變 */
 .registration-page {
   font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
   background-color: transparent
@@ -429,7 +464,7 @@ onMounted(async () => {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(107, 107, 107, .082);
+  background: rgba(107, 105, 105, 0.24);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -478,16 +513,14 @@ onMounted(async () => {
 }
 
 .registration-main-content {
-  padding: 0px 20px;
-  padding-bottom:20px;
-  background-color: transparent;
+  padding: 0 20px 20px;
+  background-color: transparent
 }
 
 .steps-container {
   display: flex;
   align-items: center;
   justify-content: center;
-  /* padding: 30px 20px; */
   margin-bottom: 30px;
   border-radius: 8px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, .05)
@@ -498,7 +531,7 @@ onMounted(async () => {
   align-items: center;
   position: relative;
   flex-shrink: 0;
-  padding: 0 10px;
+  padding: 0 10px
 }
 
 .step-circle {
@@ -512,7 +545,7 @@ onMounted(async () => {
   font-weight: bold;
   z-index: 2;
   margin-right: 10px;
-  flex-shrink: 0;
+  flex-shrink: 0
 }
 
 .step.active .step-circle {
@@ -520,7 +553,7 @@ onMounted(async () => {
 }
 
 .step.completed .step-circle {
-  background-color: #ae7ae6
+  background-color: #733db1
 }
 
 .step-label {
@@ -532,40 +565,40 @@ onMounted(async () => {
 .step.active .step-label {
   color: #ffa500
 }
+
 .step.completed .step-label {
-  color: #ae7ae6;
+  color: #733db1
 }
+
 .step.completed .step-label i {
-  color: #ae7ae6 !important;
+  color: #733db1 !important
 }
 
 .step-line {
   flex-grow: 1;
   height: 2px;
   background-color: #ccc;
-  margin: 0 10px;
+  margin: 0 10px
 }
 
 .step-line.completed {
-  background-color: #ae7ae6
+  background-color: #733db1
 }
-
 
 .main-content-layout {
   display: flex;
   gap: 30px;
   margin-top: 30px;
-  flex-direction: row;
+  flex-direction: row
 }
 
 .event-info-sidebar {
   flex: 0 0 350px;
   background-color: white;
   border: 1px solid #e0e0e0;
-  border-radius: 8px;
   overflow: hidden;
   height: auto;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, .05);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .05)
 }
 
 .registration-form {
@@ -573,8 +606,7 @@ onMounted(async () => {
   background-color: white;
   padding: 30px;
   border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, .05);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .05)
 }
 
 .event-image {
@@ -583,15 +615,30 @@ onMounted(async () => {
   object-fit: cover
 }
 
-.event-details,
+.event-details {
+  padding: 15px
+}
+
 .summary-section,
 .refund-policy {
-  padding: 15px
+  padding: 3px
+}
+
+.refund-policy p {
+  font-size: 12px;
+  color: gray
 }
 
 .event-details h4 {
   margin-top: 0;
-  color: #333
+  color: #733db1
+}
+
+.refund-policy h6 {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+  margin-top: 10px
 }
 
 .event-meta {
@@ -601,12 +648,12 @@ onMounted(async () => {
 
 hr {
   border: none;
-  border-top: 1px solid #eee;
+  border-top: 1px solid #733db1;
   margin: 15px 0
 }
 
 .registration-form h2 {
-  border-bottom: 2px solid #e0e0e0;
+  border-bottom: 1px solid #e0e0e0;
   padding-bottom: 15px;
   margin-bottom: 20px
 }
@@ -646,52 +693,57 @@ hr {
   margin-top: 30px
 }
 
-.btn-primary,
-.btn-secondary {
-  padding: 10px 25px;
-  border: none;
+.btn-primary {
+  padding: 10px 14px;
+  background-color: #733db1;
+  border: 2px solid #733db1;
+  color: #fff;
+  font-size: 16px;
+  text-decoration: none;
+  transition: all .2s;
+  white-space: nowrap;
+  transition: background-color .2s;
   border-radius: 4px;
   cursor: pointer;
+  font-weight: bold
+}
+
+.btn-secondary {
+  padding: 10px 14px;
+  background-color: #f0f0f0;
+  border: 1px solid #ccc;
+  color: #666;
   font-size: 16px;
-  font-weight: bold;
-  transition: background-color .2s
+  text-decoration: none;
+  transition: all .2s;
+  white-space: nowrap;
+  transition: background-color .2s;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold
 }
 
-.btn-primary {
-  background-color: #007bff;
-  color: white
-}
-
-.btn-primary:hover {
-  background-color: #0056b3
+.btn-primary:hover:not(:disabled) {
+  background-color: #ffa500;
+  border: 2px solid #ffa500;
+  color: #333
 }
 
 .btn-primary:disabled {
-  background-color: #a0c9ef;
+  background-color: #AE97C7;
   cursor: not-allowed
-}
-
-.btn-secondary {
-  background-color: #f0f0f0;
-  color: #666;
-  border: 1px solid #ccc
 }
 
 .btn-secondary:hover {
   background-color: #e0e0e0
 }
 
-.payment-form h2 {
-  color: #007bff;
-}
-
-/* 訂單明細摺疊區塊樣式 */
 .accordion-item {
   border: 1px solid #e0e0e0;
   border-radius: 8px;
   margin-bottom: 25px;
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .05)
 }
 
 .accordion-header {
@@ -701,11 +753,11 @@ hr {
   padding: 15px 20px;
   background-color: #f8f9fa;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: background-color .2s
 }
 
 .accordion-header:hover {
-  background-color: #f1f3f5;
+  background-color: #f1f3f5
 }
 
 .accordion-header h3 {
@@ -713,44 +765,44 @@ hr {
   font-size: 18px;
   color: #333;
   display: flex;
-  align-items: center;
+  align-items: center
 }
 
 .accordion-header i {
-  transition: transform 0.3s ease;
-  color: #666;
+  transition: transform .3s ease;
+  color: #666
 }
 
 .accordion-item:not(.is-open) .accordion-header i {
-  transform: rotate(180deg);
+  transform: rotate(180deg)
 }
 
 .accordion-content {
-  transition: max-height 0.3s ease-in-out;
+  transition: max-height .3s ease-in-out;
   max-height: 0;
   overflow: hidden;
-  background-color: #fff;
+  background-color: #fff
 }
 
 .accordion-item.is-open .accordion-content {
-  max-height: 500px !important;
+  max-height: 500px !important
 }
 
 .detail-content-inner {
-  padding: 20px;
+  padding: 20px
 }
 
 .detail-hr {
   border: none;
   border-top: 1px dashed #e0e0e0;
-  margin: 15px 0;
+  margin: 15px 0
 }
 
 .contact-info {
   text-align: right;
   font-size: 13px;
   color: #888;
-  margin-top: 10px;
+  margin-top: 10px
 }
 
 .summary-item.detail-header {
@@ -758,19 +810,18 @@ hr {
   color: #555;
   border-bottom: 1px solid #eee;
   padding-bottom: 5px;
-  margin-bottom: 10px;
+  margin-bottom: 10px
 }
 
-/* 警告和成功訊息 */
 .alert-warning {
   padding: 10px;
   margin-bottom: 15px;
   border-radius: 4px;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 500;
   background-color: #fff3cd;
   border: 1px solid #ffeeba;
-  color: #856404;
+  color: #856404
 }
 
 .alert-success {
@@ -780,19 +831,23 @@ hr {
   font-weight: 500;
   background-color: #d4edda;
   border: 1px solid #c3e6cb;
-  color: #155724;
+  color: #155724
+}
+
+.payment-form h2 {
+  color: #007bff
 }
 
 .payment-section {
   margin-top: 30px;
   border-top: 1px solid #eee;
-  padding-top: 15px;
+  padding-top: 15px
 }
 
 .payment-options-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 12px
 }
 
 .payment-option {
@@ -800,24 +855,24 @@ hr {
   border: 1px solid #ccc;
   border-radius: 8px;
   padding: 15px;
-  transition: all 0.2s;
+  transition: all .2s;
   background-color: #fff;
   display: flex;
-  align-items: center;
+  align-items: center
 }
 
 .payment-option:hover {
   border-color: #007bff;
-  box-shadow: 0 0 5px rgba(0, 123, 255, 0.1);
+  box-shadow: 0 0 5px rgba(0, 123, 255, .1)
 }
 
 .payment-option.selected {
   border: 2px solid #007bff;
-  background-color: #e6f7ff;
+  background-color: #e6f7ff
 }
 
 .radio-input {
-  display: none;
+  display: none
 }
 
 .radio-label {
@@ -825,7 +880,7 @@ hr {
   align-items: center;
   cursor: pointer;
   width: 100%;
-  margin-bottom: 0;
+  margin-bottom: 0
 }
 
 .payment-icon {
@@ -833,23 +888,23 @@ hr {
   margin-right: 15px;
   width: 30px;
   text-align: center;
-  color: #007bff;
+  color: #007bff
 }
 
 .option-details {
   display: flex;
-  flex-direction: column;
+  flex-direction: column
 }
 
 .option-name {
   font-weight: 600;
   color: #333;
-  font-size: 16px;
+  font-size: 16px
 }
 
 .provider-name {
   font-size: 12px;
-  color: #888;
+  color: #888
 }
 
 .credit-card-info-accordion {
@@ -857,12 +912,12 @@ hr {
   background-color: #f7f7f7;
   border: 1px solid #eee;
   border-radius: 8px;
-  overflow: hidden;
+  overflow: hidden
 }
 
 .credit-card-content {
   padding: 15px;
-  font-size: 14px;
+  font-size: 14px
 }
 
 .credit-card-content h5 {
@@ -870,12 +925,20 @@ hr {
   color: #007bff;
   margin-top: 0;
   margin-bottom: 10px;
-  font-weight: bold;
+  font-weight: bold
 }
 
 .credit-card-content p {
   margin-bottom: 5px;
   line-height: 1.6;
-  color: #555;
+  color: #555
+}
+
+.mt-2 {
+  margin-top: .5rem !important
+}
+
+.mb-4 {
+  margin-bottom: 1.5rem !important
 }
 </style>
