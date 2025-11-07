@@ -163,13 +163,6 @@ const router = createRouter({
       props: true,
     },
     {
-      // 報名成功頁
-      path: "/show/event/registration/success",
-      name: "registration-success",
-      component: () => import("../views/show/RegistrationSuccessView.vue"),
-      props: true,
-    },
-    {
       path: "/show",
       name: "show",
       // route level code-splitting

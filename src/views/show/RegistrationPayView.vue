@@ -1,9 +1,10 @@
 <script setup>
-import BreadCrumb from "../../components/BreadCrumb.vue";
 import { ref, computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import BreadCrumb from "../../components/BreadCrumb.vue";
 import YCreditPayboxWrapper from "../../components/YCreditPayboxWrapper.vue";
 
+// --- 1. 路由相關設定 ---
 const router = useRouter();
 const route = useRoute();
 
@@ -13,10 +14,14 @@ if (!registrationNo.value) {
   console.warn('⚠️ 缺少報名編號 (route.params.No)。無法載入訂單詳情。');
 }
 
+// --- 2. 外部 API 客戶端定義 (可考慮移到獨立檔案) ---
 const apiClient = {
   getAuthToken: () => localStorage.getItem('token'),
   baseUrl: 'https://localhost:7231',
 
+  /**
+   * 取得報名與活動詳情
+   */
   async fetchRegistrationDetails(regNo) {
     if (!regNo) {
       throw new Error('API 呼叫失敗：報名編號為空。');
@@ -27,28 +32,24 @@ const apiClient = {
 
     try {
       const response = await fetch(url, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
+        headers: { 'Authorization': `Bearer ${token}` }
       });
 
       if (!response.ok) {
         if (response.status === 404) throw new Error(`報名編號 ${regNo} 不存在。`);
         const errorText = await response.text();
         let errorResult = {};
-        try {
-          errorResult = JSON.parse(errorText);
-        } catch { }
+        try { errorResult = JSON.parse(errorText); } catch { }
 
         console.error("報名詳情 API 錯誤詳情:", errorResult);
         throw new Error(errorResult.detail || errorResult.title || `載入訂單資料失敗 (HTTP ${response.status})`);
       }
 
-      const result = await response.json();
-      const regData = result;
+      const regData = await response.json();
       const quantity = regData.participants ? regData.participants.length : 1;
       const eventData = regData.event || {};
 
+      // 模擬金流組件所需的 groupedItems 格式
       const groupedItemsData = [{
         items: [{
           product: {
@@ -78,9 +79,8 @@ const apiClient = {
     }
   },
 
-
   /**
-   * 處理付款提交，新增 transactionId 和 paymentDetails 參數
+   * 處理付款提交 (現場繳費或線上支付成功後的回傳)
    */
   async submitPayment(regNo, paymentMethod, transactionId = null, paymentDetails = null) {
     const url = `${this.baseUrl}/api/Payments/Submit`;
@@ -88,7 +88,6 @@ const apiClient = {
     const payload = {
       registrationNo: regNo,
       paymentMethod: paymentMethod,
-      // 新增：用於線上支付
       TransactionId: transactionId,
       PaymentDetails: paymentDetails,
     };
@@ -108,42 +107,46 @@ const apiClient = {
 
     if (!response.ok) {
       let errorResult = {};
-      try {
-        errorResult = await response.json();
-      } catch (e) {
+      try { errorResult = await response.json(); } catch (e) {
         console.error("嘗試解析 API 錯誤回應 JSON 失敗:", e);
       }
       throw new Error(errorResult.detail || errorResult.title || `支付提交失敗 (HTTP ${response.status})`);
     }
 
     try {
-      const result = await response.json();
+      await response.json(); // 嘗試解析 JSON，但如果後端返回空 (200 OK 沒內容) 則會失敗
       return { success: true, message: '提交成功並收到回應。', action: 'redirect_success' };
     } catch (e) {
-      console.error("嘗試解析 API 回應 JSON 失敗 (200 OK but bad body):", e);
+      // 捕獲 JSON 解析失敗，但 HTTP 狀態碼是 OK 的情況
+      console.warn("API 回應格式警告 (200 OK but bad body):", e);
       return { success: true, message: 'API 回應格式警告，但視為成功。', action: 'redirect_success' };
     }
   }
 };
 
+// --- 3. 狀態管理 ---
 const eventDetails = ref({});
 const isDataLoading = ref(true);
 const loadingMessage = ref('載入訂單與活動詳情中...');
-const currentStep = ref(2);
-
-const selectedPaymentMethod = ref('onsite');
-const isDetailCollapsed = ref(false);
-
-const finalEventTitle = computed(() => eventDetails.value.title ? `${eventDetails.value.title} - 確認與付款` : '活動確認與付款');
-const totalAmount = computed(() => eventDetails.value.totalAmount || 0);
+const currentStep = ref(2); // 報名流程步驟
+const selectedPaymentMethod = ref('onsite'); // 預設選擇現場繳費
+const isDetailCollapsed = ref(false); // 訂單明細摺疊狀態
 
 const paymentMethods = ref([
   { id: 'online', name: '線上支付 (信用卡 / PayPal)', provider: '綠界科技 ECPay & PayPal', icon: 'fa-solid fa-wallet', category: '線上付款' },
   { id: 'onsite', name: '現場繳費', provider: '活動當天', icon: 'fa-solid fa-money-bill-wave', category: '線下付款' },
 ]);
 
+// --- 4. 計算屬性 ---
+const finalEventTitle = computed(() => eventDetails.value.title ? `${eventDetails.value.title}` : '活動確認與付款');
+const totalAmount = computed(() => eventDetails.value.totalAmount || 0);
 const isPayboxWrapperVisible = computed(() => selectedPaymentMethod.value === 'online');
 
+// --- 5. 函數邏輯 ---
+
+/**
+ * 載入訂單初始資料
+ */
 const fetchInitialData = async () => {
   if (!registrationNo.value) {
     return;
@@ -157,6 +160,7 @@ const fetchInitialData = async () => {
     eventDetails.value = data;
   } catch (error) {
     alert(`資料載入失敗: ${error.message}，請聯絡客服。`);
+    router.push({ name: 'home' });
   } finally {
     isDataLoading.value = false;
   }
@@ -169,8 +173,6 @@ const handlePaymentSuccessFromPaypal = async (detail) => {
   isDataLoading.value = true;
   loadingMessage.value = '線上支付成功，正在更新訂單狀態...';
 
-  // 從 PayPal 回傳的 detail 中提取交易 ID (通常是 orderID 或 ID)
-  // 這裡假設 detail 物件中有一個 orderID 屬性
   const transactionId = detail?.orderID || detail?.id;
   if (!transactionId) {
     alert("線上支付成功，但缺少交易編號，請截圖聯絡客服。");
@@ -179,7 +181,6 @@ const handlePaymentSuccessFromPaypal = async (detail) => {
   }
 
   try {
-    // 呼叫 apiClient.submitPayment，傳入 'online' 及其交易資訊
     const result = await apiClient.submitPayment(
       registrationNo.value,
       'online',
@@ -188,7 +189,7 @@ const handlePaymentSuccessFromPaypal = async (detail) => {
     );
 
     if (result.action === 'redirect_success') {
-      router.push({ name: 'registration-success', params: { no: registrationNo.value } });
+      router.push({ name: 'memberShows', params: { no: registrationNo.value } });
     }
   } catch (error) {
     console.error("線上繳費狀態更新錯誤:", error.message);
@@ -208,7 +209,7 @@ const handlePaymentSubmit = async () => {
     return;
   }
 
-  // 處理線上支付：只提示使用者點擊金流元件按鈕
+  // 線上支付：提示使用者點擊金流元件按鈕
   if (selectedPaymentMethod.value === 'online') {
     alert('請點擊您選擇的線上金流服務商提供的按鈕來完成付款。');
     return;
@@ -224,7 +225,6 @@ const handlePaymentSubmit = async () => {
       const result = await apiClient.submitPayment(registrationNo.value, selectedPaymentMethod.value);
 
       if (result.action === 'redirect_success') {
-        // 修正：確保路由參數為小寫 'no'
         router.push({ name: 'registration-success', params: { no: registrationNo.value } });
       }
     } catch (error) {
@@ -236,8 +236,9 @@ const handlePaymentSubmit = async () => {
   }
 };
 
+// --- 6. 生命週期鉤子 ---
 onMounted(async () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: "auto" });
   if (registrationNo.value) {
     await fetchInitialData();
   } else {
@@ -263,19 +264,26 @@ onMounted(async () => {
       <BreadCrumb :lastTitle="finalEventTitle" />
     </div>
 
-    <div class="main-content-container">
+    <div class="container registration-main-content">
       <div class="steps-container">
+
         <div :class="['step', { completed: currentStep > 1 }]">
           <div class="step-circle">1</div>
-          <div class="step-label">報名資料填寫 <i class="fa-regular fa-pen-to-square" style="color: #4CAF50;"></i></div>
+          <div class="step-label">報名資料填寫 <i class="fa-regular fa-pen-to-square"></i></div>
         </div>
+
+        <div class="step-line" :class="{ completed: currentStep > 1 }"></div>
+
         <div :class="['step', { active: currentStep === 2 }, { completed: currentStep > 2 }]">
           <div class="step-circle">2</div>
-          <div class="step-label">確認與付款 <i class="fa-solid fa-cart-shopping" style="color: #FFD43B;"></i></div>
+          <div class="step-label">確認與付款 <i class="fa-solid fa-credit-card"></i></div>
         </div>
+
+        <div class="step-line" :class="{ completed: currentStep > 2 }"></div>
+
         <div :class="['step', { active: currentStep === 3 }, { completed: currentStep > 3 }]">
           <div class="step-circle">3</div>
-          <div class="step-label">報名成功 <i class="fa-solid fa-check" style="color: #3bc93d;"></i></div>
+          <div class="step-label">報名成功 <i class="fa-solid fa-check"></i></div>
         </div>
       </div>
 
@@ -398,7 +406,7 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-/* 所有 style scoped 保持不變 */
+/* 樣式部分保持不變 */
 .registration-page {
   font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
   background-color: transparent
@@ -430,12 +438,6 @@ onMounted(async () => {
   font-weight: 500;
   text-align: center;
   letter-spacing: 20px
-}
-
-.container {
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto
 }
 
 .loading-overlay {
@@ -475,20 +477,18 @@ onMounted(async () => {
   }
 }
 
-.main-content-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 40px 20px;
-  background-color: transparent
+.registration-main-content {
+  padding: 0px 20px;
+  padding-bottom:20px;
+  background-color: transparent;
 }
 
 .steps-container {
   display: flex;
-  justify-content: center;
   align-items: center;
-  padding: 30px 0;
+  justify-content: center;
+  /* padding: 30px 20px; */
   margin-bottom: 30px;
-  background-color: #fff;
   border-radius: 8px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, .05)
 }
@@ -497,19 +497,8 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   position: relative;
-  flex: 1;
-  max-width: 300px
-}
-
-.step:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  top: 14px;
-  left: 100%;
-  height: 2px;
-  width: 100%;
-  background-color: #ccc;
-  z-index: 1
+  flex-shrink: 0;
+  padding: 0 10px;
 }
 
 .step-circle {
@@ -517,32 +506,50 @@ onMounted(async () => {
   height: 30px;
   border-radius: 50%;
   background-color: #ccc;
-  color: white;
   display: flex;
   justify-content: center;
   align-items: center;
   font-weight: bold;
   z-index: 2;
-  margin-right: 10px
+  margin-right: 10px;
+  flex-shrink: 0;
 }
 
 .step.active .step-circle {
-  background-color: #007bff
+  background-color: #ffa500
 }
 
 .step.completed .step-circle {
-  background-color: #4CAF50
+  background-color: #ae7ae6
 }
 
 .step-label {
   font-size: 16px;
-  color: #333;
+  color: #ccc;
   font-weight: 500
 }
 
 .step.active .step-label {
-  color: #007bff
+  color: #ffa500
 }
+.step.completed .step-label {
+  color: #ae7ae6;
+}
+.step.completed .step-label i {
+  color: #ae7ae6 !important;
+}
+
+.step-line {
+  flex-grow: 1;
+  height: 2px;
+  background-color: #ccc;
+  margin: 0 10px;
+}
+
+.step-line.completed {
+  background-color: #ae7ae6
+}
+
 
 .main-content-layout {
   display: flex;

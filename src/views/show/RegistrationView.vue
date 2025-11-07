@@ -2,6 +2,8 @@
 import BreadCrumb from "../../components/BreadCrumb.vue";
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import Swal from 'sweetalert2';
+import AOS from "aos";
 
 const router = useRouter();
 const route = useRoute();
@@ -127,7 +129,7 @@ const modalAccount = ref('');
 const modalPassword = ref('');
 const isLoginLoading = ref(false);
 
-const finalEventTitle = computed(() => eventDetails.value.title ? `${eventDetails.value.title} - 報名` : '活動報名');
+const finalEventTitle = computed(() => eventDetails.value.title ? `${eventDetails.value.title}` : '活動報名');
 const totalAmount = computed(() => quantity.value * (eventDetails.value.unitPrice || 0));
 
 // ------------------- 核心功能: 載入並設定會員資料 -------------------
@@ -222,10 +224,17 @@ const handleInAppLogin = async () => {
 
       if (loggedIn) {
         isLoginModalVisible.value = false;
-        alert(`登入成功！已為您自動填寫資料。`);
+        Swal.fire({
+          position: "top-end",
+          icon: "success",
+          title: "登入成功！",
+          text: "已為您自動帶入會員資料",
+          showConfirmButton: false,
+          timer: 1500
+        });
 
         window.location.reload();
-        } else {
+      } else {
         alert('登入成功，但會員資料載入失敗 (無 memberId)。請聯絡客服。');
         isLoginModalVisible.value = false;
       }
@@ -323,17 +332,11 @@ const handleSubmit = async () => {
         name: att.name,
         phone: att.phone,
         email: att.email,
-        // 其他參加人資訊如果需要，也可以在這裡添加
       };
 
-      // 只有第一個參加者 (index === 0) 傳送他的 GUID 會員編號
       if (index === 0) {
-        // 傳送 string 型別的 UsersNo (GUID)
-        // 因為您確定登入會員就是第一個參加者，這裡直接賦值
         participantPayload.UsersNo = applicantUserGuid;
       }
-      // 其他參加者 (index > 0) 不傳送 UsersNo 屬性，
-      // 讓後端 C# 接收時，該屬性為 null，並能成功存入允許 NULL 的資料庫欄位
 
       return participantPayload;
     })
@@ -356,7 +359,7 @@ const handleSubmit = async () => {
       alert('報名提交失敗，請重新報名。');
     }
   } catch (error) {
-    // 使用 error.message 顯示後端傳回的具體錯誤，或預設錯誤訊息
+    // 顯示後端傳回的具體錯誤，或預設錯誤訊息
     console.error("提交錯誤:", error.message);
     alert(`報名發生錯誤: ${error.message}，請聯絡本館客服。`);
   } finally {
@@ -365,7 +368,7 @@ const handleSubmit = async () => {
 };
 
 onMounted(async () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: "auto" });
   await fetchInitialData();
 });
 </script>
@@ -384,19 +387,26 @@ onMounted(async () => {
     <div class="container text-white mt-2 mb-5">
       <BreadCrumb :lastTitle="finalEventTitle" />
     </div>
-    <div class="main-content-container">
+    <div class="container registration-main-content">
       <div class="steps-container">
+
         <div :class="['step', { active: currentStep === 1 }, { completed: currentStep > 1 }]">
           <div class="step-circle">1</div>
-          <div class="step-label">報名資料填寫 <i class="fa-regular fa-pen-to-square" style="color: #74C0FC;"></i></div>
+          <div class="step-label">報名資料填寫 <i class="fa-regular fa-pen-to-square"></i></div>
         </div>
+
+        <div class="step-line" :class="{ completed: currentStep > 1 }"></div>
+
         <div :class="['step', { active: currentStep === 2 }, { completed: currentStep > 2 }]">
           <div class="step-circle">2</div>
-          <div class="step-label">確認與付款 <i class="fa-solid fa-cart-shopping" style="color: #FFD43B;"></i></div>
+          <div class="step-label">確認與付款 <i class="fa-solid fa-credit-card"></i></div>
         </div>
+
+        <div class="step-line" :class="{ completed: currentStep > 2 }"></div>
+
         <div :class="['step', { active: currentStep === 3 }, { completed: currentStep > 3 }]">
           <div class="step-circle">3</div>
-          <div class="step-label">報名成功 <i class="fa-solid fa-check" style="color: #3bc93d;"></i></div>
+          <div class="step-label">報名成功 <i class="fa-solid fa-check"></i></div>
         </div>
       </div>
       <div class="main-content-layout">
@@ -404,81 +414,110 @@ onMounted(async () => {
           <img :src="eventDetails.image" alt="活動圖片" class="event-image" />
           <div class="event-details">
             <h4>{{ eventDetails.title || '載入中...' }}</h4>
-            <p class="event-meta">{{ eventDetails.date }}</p>
-            <p class="event-meta">{{ eventDetails.location }}</p>
-            <hr />
+            <p class="event-meta"><i class="fa-solid fa-location-dot" style="color: #ff5449;"></i> {{
+              eventDetails.location }}</p>
+            <p class="event-meta"><i class="fa-solid fa-clock" style="color: #958e98;"></i> {{ eventDetails.date }}</p>
+            <hr>
             <div class="summary-section">
               <h4>報名資訊</h4>
-              <div class="summary-item"><label for="quantity-select">人數（最多５名）：</label><select id="quantity-select"
+              <div class="summary-item total"><span>每人費用</span><span>NT $ {{ (eventDetails.unitPrice ||
+                0).toLocaleString() }}</span></div>
+              <div class="summary-item"><label for="quantity-select">報名人數（最多５名）</label><select id="quantity-select"
                   v-model.number="quantity" :disabled="isDataLoading">
                   <option v-for="n in eventCountOptions" :key="n" :value="n">{{ n }}</option>
                 </select></div>
-              <div class="summary-item total"><span>活動費用（名）：</span><span>NT$ {{ (eventDetails.unitPrice ||
-                0).toLocaleString() }}</span></div>
-              <div class="summary-item total-amount"><span>費用總計</span><span class="price">NT$
+
+              <div class="summary-item total-amount"><span>總計</span><span class="price">NT $
                   {{ totalAmount.toLocaleString() }}</span></div>
             </div>
-            <hr />
+            <hr>
             <div class="refund-policy">
-              <h3>📄 購票須知</h3>
-              <p>1. 此活動票券一旦售出，恕不接受退票。</p>
-              <p>2. 詳細活動規定請參閱官方頁面。</p>
+              <h6><i class="fa-solid fa-circle-exclamation"></i> 退款規則</h6>
+              <p>本活動由本館處理退款事宜，依退款規則辦理。如需申請退款請於「購買成功 24 小時後，並於活動票券有效開始日前 3 日」來電或來信，逾期恕不受理。</p>
             </div>
+            <hr>
             <div class="refund-policy">
-              <h4>📄 購票須知</h4>
-              <p>1. 此活動票券一旦售出，恕不接受退票。</p>
-              <p>2. 詳細活動規定請參閱官方頁面。</p>
+              <h6><i class="fa-solid fa-circle-exclamation"></i> 報名須知</h6>
+              <p>請注意，你應該先報名完成一筆訂單後再報名下一筆。為保障消費者權益及杜絕非法囤票，同一使用者同時間只能報名一筆訂單，敬請理解與配合。</p>
             </div>
           </div>
         </div>
         <div class="registration-form">
           <h2>{{ currentStep }}. 報名資料填寫</h2>
+          <p>報名資料僅用於本館安排活動，活動票券相關資訊將同步寄至聯絡人及參加人信箱</p>
           <div v-if="!isLoggedIn" class="alert-warning">⚠️ 目前為未登入狀態，請先完成登入。</div>
-          <div v-else class="alert-success">✅ 會員登入成功。資料已自動填寫。</div>
+          <div v-else class="alert-success">✅ 已登入會員，預設聯絡人資料為此會員。</div>
           <div class="form-section">
             <h4>聯絡人資訊</h4>
-            <div class="form-group"><label>* 姓名</label><input type="text" v-model="contactPerson.name"
-                placeholder="請輸入姓名" required :readonly="isLoggedIn" /></div>
-            <div class="form-group"><label>* 行動電話</label><input type="tel" v-model="contactPerson.phone"
+            <div class="form-group"><label>姓名</label><input type="text" v-model="contactPerson.name" placeholder="請輸入姓名"
+                required :readonly="isLoggedIn" /></div>
+            <div class="form-group"><label>行動電話</label><input type="tel" v-model="contactPerson.phone"
                 placeholder="請輸入手機號碼" required :readonly="isLoggedIn" /></div>
-            <div class="form-group"><label>* 電子郵件</label><input type="email" v-model="contactPerson.email"
+            <div class="form-group"><label>電子郵件</label><input type="email" v-model="contactPerson.email"
                 placeholder="請輸入Email" required :readonly="isLoggedIn" /></div>
           </div>
           <div class="form-section attendee-section" v-for="(attendee, index) in attendees" :key="index">
-            <h4>參加者 {{ index + 1 }} 資訊 ({{ attendee.relation }})</h4>
-            <div class="form-group"><label>* 姓名</label><input type="text" v-model="attendee.name" placeholder="請輸入參加者姓名"
+            <h4><i class="fa-solid fa-user-astronaut"></i> {{ attendee.relation }} 資料</h4>
+            <div class="form-group"><label>*姓名</label><input type="text" v-model="attendee.name" placeholder="請輸入參加人姓名"
                 required /></div>
-            <div class="form-group"><label>* 行動電話</label><input type="tel" v-model="attendee.phone"
-                placeholder="請輸入手機號碼" required /></div>
-            <div class="form-group"><label>* 電子郵件</label><input type="email" v-model="attendee.email"
-                placeholder="請輸入Email" required /></div>
+            <div class="form-group"><label>*行動電話</label><input type="tel" v-model="attendee.phone" placeholder="請輸入手機號碼"
+                required /></div>
+            <div class="form-group"><label>*電子郵件</label><input type="email" v-model="attendee.email"
+                placeholder="請輸入 Email" required /></div>
           </div>
           <div class="form-section">
-            <h5>如有任何其他需求，請聯絡本館，將有專人為您回覆</h5>
-            <p>☎️ 來電 (03)453-3013 #202</p>
-            <p>📧 或寄信至 apollotw2025@gmail.com</p>
+
+            <h5><i class="fa-regular fa-face-smile" style="color: #FFD43B;"></i> 如有任何其他需求，請聯絡本館，將有專人為您回覆</h5>
             <div class="checkbox-group required-agree"><input type="checkbox" id="agree-policy" v-model="isAgreePolicy"
                 required /><label for="agree-policy">我已閱讀並同意 阿波羅天文館活動報名暨使用須知及退票規則 條款
               </label></div>
           </div>
-          <div class="form-navigation"><button class="btn-secondary" @click="router.go(-1)">返回活動詳情</button><button
-              class="btn-primary" @click="handleSubmit" :disabled="isDataLoading || !isAgreePolicy || !isLoggedIn">{{
-                isDataLoading ? '提交中...' : '下一步 (確認並付款)' }}</button></div>
+          <div class="form-navigation"><button class="btn-secondary" @click="router.go(-1)"><i
+                class="fa-solid fa-hand-point-left"></i> 返回活動詳情</button><button class="btn-primary"
+              @click="handleSubmit" :disabled="isDataLoading || !isAgreePolicy || !isLoggedIn">{{
+                isDataLoading ? '正在報名中...' : '下一步' }} <i class="fa-solid fa-meteor" style="color: #ff5449;"></i></button>
+          </div>
         </div>
       </div>
     </div>
     <div v-if="isLoginModalVisible" class="login-modal-overlay">
-      <div class="login-modal-card"><button class="modal-close-btn" @click="isLoginModalVisible = false">×</button>
+      <div class="login-modal-card">
+        <button class="modal-close-btn" @click="isLoginModalVisible = false">×</button>
         <h2 class="mb-4">會員登入</h2>
-        <form class="login-form" @submit.prevent="handleInAppLogin"><input type="text" placeholder="帳號或 Email"
-            v-model="modalAccount" required /><input type="password" placeholder="密碼" v-model="modalPassword"
-            required /><button type="submit" class="login-btn" :disabled="isLoginLoading">{{ isLoginLoading ? '登入中...' :
-            '登入' }}</button></form>
-        <p class="mt-3">還沒有帳號嗎？<RouterLink to="/login" class="register-link">立即註冊</RouterLink>
+        <form class="login-form" @submit.prevent="handleInAppLogin">
+          <input type="text" placeholder="帳號或 Email" v-model="modalAccount" required />
+          <input type="password" placeholder="密碼" v-model="modalPassword" required />
+          <button type="submit" class="login-btn" :disabled="isLoginLoading">
+            {{ isLoginLoading ? '登入中...' : '登入' }}
+          </button>
+        </form>
+
+        <p class="mt-3">
+          還沒有帳號嗎？
+          <RouterLink to="/register" class="register-link">立即註冊</RouterLink>
         </p>
-        <div class="divider"><small>登入即表示您同意本服務的隱私權政策。</small></div>
-        <p class="mt-2 text-muted"><small>如需社群登入，請 <RouterLink to="/login" class="register-link">前往登入頁</RouterLink>
-            。</small></p>
+        <p class="mt-3">
+          <RouterLink to="/forgot-password" class="forgot-link">忘記密碼？</RouterLink>
+        </p>
+
+        <div class="divider">或使用社群帳號登入</div>
+
+        <div class="social-login">
+          <button class="google-btn" @click="router.push('/login')">
+            <i class="fab fa-google"></i> Google
+          </button>
+          <button class="line-btn" @click="router.push('/login')">
+            <i class="fab fa-line"></i> LINE
+          </button>
+        </div>
+
+        <div class="privacy-hint mt-4">
+          <small>
+            登入即表示您同意本服務的
+            <a href="https://apollo.tw/privacy" target="_blank">隱私權政策</a>，
+            並授權我們從 LINE 取得您的基本資料（包含名稱與 Email）。
+          </small>
+        </div>
       </div>
     </div>
   </div>
@@ -508,7 +547,7 @@ onMounted(async () => {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(107, 107, 107, .082);
+  background: rgba(107, 105, 105, 0.24);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -516,13 +555,7 @@ onMounted(async () => {
   font-size: 60px;
   font-weight: 500;
   text-align: center;
-  letter-spacing: 20px
-}
-
-.container {
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto
+  letter-spacing: 20px;
 }
 
 .loading-overlay {
@@ -562,20 +595,17 @@ onMounted(async () => {
   }
 }
 
-.main-content-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 40px 20px;
-  background-color: transparent
+.registration-main-content {
+  padding: 0px 20px;
+  padding-bottom: 20px;
+  background-color: transparent;
 }
 
 .steps-container {
   display: flex;
-  justify-content: center;
   align-items: center;
-  padding: 30px 0;
+  justify-content: center;
   margin-bottom: 30px;
-  background-color: #fff;
   border-radius: 8px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, .05)
 }
@@ -584,19 +614,8 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   position: relative;
-  flex: 1;
-  max-width: 300px
-}
-
-.step:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  top: 14px;
-  left: 100%;
-  height: 2px;
-  width: 100%;
-  background-color: #ccc;
-  z-index: 1
+  flex-shrink: 0;
+  padding: 0 10px;
 }
 
 .step-circle {
@@ -604,31 +623,47 @@ onMounted(async () => {
   height: 30px;
   border-radius: 50%;
   background-color: #ccc;
-  color: white;
   display: flex;
   justify-content: center;
   align-items: center;
   font-weight: bold;
   z-index: 2;
-  margin-right: 10px
+  margin-right: 10px;
+  flex-shrink: 0;
 }
 
 .step.active .step-circle {
-  background-color: #007bff
+  background-color: #ffa500
 }
 
 .step.completed .step-circle {
-  background-color: #4CAF50
+  background-color: #733db1
 }
 
 .step-label {
   font-size: 16px;
-  color: #333;
+  color: #ccc;
   font-weight: 500
 }
 
 .step.active .step-label {
-  color: #007bff
+  color: #ffa500
+}
+
+.step.completed .step-label {
+  color: #733db1;
+}
+
+.step-line {
+  flex-grow: 1;
+  height: 2px;
+  background-color: #ccc;
+  margin: 0 10px;
+}
+
+.step-line.completed {
+  background-color: #733db1;
+  color: #733db1 !important;
 }
 
 .main-content-layout {
@@ -641,7 +676,7 @@ onMounted(async () => {
   flex: 0 0 350px;
   background-color: white;
   border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  /* border-radius: 8px; */
   overflow: hidden;
   height: auto;
   box-shadow: 0 2px 4px rgba(0, 0, 0, .05)
@@ -653,15 +688,36 @@ onMounted(async () => {
   object-fit: cover
 }
 
-.event-details,
+.event-details {
+  padding: 15px
+}
+
 .summary-section,
 .refund-policy {
-  padding: 15px
+  padding: 3px;
+}
+
+.summary-section h4 {
+  border-left: 1px yellow;
+}
+
+.refund-policy p {
+  font-size: 12px;
+  color: gray;
 }
 
 .event-details h3 {
   margin-top: 0;
   color: #333
+}
+
+.event-details h4 {
+  margin-top: 0;
+  color: #733db1
+}
+
+.event-details hr {
+  color: black
 }
 
 .event-meta {
@@ -671,7 +727,7 @@ onMounted(async () => {
 
 hr {
   border: none;
-  border-top: 1px solid #eee;
+  border-top: 1px solid #733db1;
   margin: 15px 0
 }
 
@@ -680,28 +736,33 @@ hr {
   background-color: white;
   padding: 30px;
   border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  /* border-radius: 8px; */
   box-shadow: 0 2px 4px rgba(0, 0, 0, .05)
 }
 
 .registration-form h2 {
-  border-bottom: 2px solid #e0e0e0;
+  border-bottom: 1px solid #e0e0e0;
   padding-bottom: 15px;
-  margin-bottom: 20px
 }
 
 .registration-form h4 {
-  margin-top: 30px;
+  /* margin-top: 30px; */
   margin-bottom: 15px;
   font-size: 20px;
   color: #733db1
+}
+
+.registration-form p {
+  font-size: 12px;
+  color: gray;
+  text-align: right;
 }
 
 .alert-warning,
 .alert-success {
   padding: 10px;
   margin-bottom: 15px;
-  border-radius: 4px;
+
   font-size: 14px;
   font-weight: 500
 }
@@ -719,7 +780,11 @@ hr {
 }
 
 .form-section {
-  margin-bottom: 40px
+  margin-bottom: 30px
+}
+
+.form-section h5 {
+  text-align: center;
 }
 
 .form-group {
@@ -799,9 +864,11 @@ textarea {
 .required-agree {
   margin-top: 20px;
   padding: 15px;
-  background-color: #fffbe9;
-  border: 1px solid #fae69d;
-  border-radius: 4px
+  background-color: whitesmoke;
+}
+
+.required-agree .checked {
+  border: 1px solid #D4EBFF;
 }
 
 .form-navigation {
@@ -810,29 +877,41 @@ textarea {
   gap: 15px;
   padding-top: 30px;
   border-top: 1px solid #eee;
-  margin-top: 30px
 }
 
-.btn-primary,
-.btn-secondary {
-  padding: 10px 25px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
+.btn-primary {
+  padding: 10px 14px;
+  background-color: #733db1;
+  border: 2px solid #733db1;
+  color: #fff;
   font-size: 16px;
-  font-weight: bold;
+  text-decoration: none;
+  transition: all 0.2s;
+  white-space: nowrap;
   transition: background-color .2s
 }
 
-.btn-primary:disabled {
-  background-color: #a0c9ef;
-  cursor: not-allowed
+.btn-secondary {
+  padding: 10px 14px;
+  background-color: #f0f0f0;
+  border: 1px solid #ccc;
+  color: #666;
+  font-size: 16px;
+  text-decoration: none;
+  transition: all 0.2s;
+  white-space: nowrap;
+  transition: background-color .2s
 }
 
-.btn-secondary {
-  background-color: #f0f0f0;
-  color: #666;
-  border: 1px solid #ccc
+.btn-primary:hover:not(:disabled) {
+  background-color: #ffa500;
+  border: 2px solid #ffa500;
+  color: #333;
+}
+
+.btn-primary:disabled {
+  background-color: #AE97C7;
+  cursor: not-allowed
 }
 
 .login-modal-overlay {
@@ -841,21 +920,22 @@ textarea {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, .7);
+  background: rgba(0, 0, 0, .8);
+  /* 使用較深的背景，讓卡片更突出 */
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 2000
+  z-index: 2000;
 }
 
 .login-modal-card {
   position: relative;
-  background: white;
-  border-radius: 12px;
+  background: rgba(255, 255, 255, 1);
+  border-radius: 16px;
   padding: 40px;
   width: 380px;
   text-align: center;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .3)
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
 }
 
 .modal-close-btn {
@@ -874,31 +954,38 @@ textarea {
 }
 
 .login-modal-card h2 {
-  color: #007bff;
-  font-weight: bold
+  color: #733db1;
+  font-weight: bold;
 }
 
 .login-modal-card input {
   width: 100%;
-  padding: 10px 14px;
+  padding: 12px 14px;
+  /* 略微加大輸入框 (LoginView style) */
   margin-bottom: 15px;
-  border: 1px solid #ccc;
-  border-radius: 8px
+  border: 1px solid #ddd;
+  /* 調整邊框顏色 (LoginView style) */
+  border-radius: 8px;
+  /* 增加圓角 (LoginView style) */
 }
 
 .login-btn {
   width: 100%;
-  padding: 10px;
+  padding: 12px;
+  /* 略微加大按鈕 (LoginView style) */
   border: none;
-  background: #007bff;
+  background: #733DB1;
+  /* 按鈕顏色 (LoginView style) */
   color: white;
   border-radius: 8px;
+  /* 增加圓角 (LoginView style) */
   cursor: pointer;
-  transition: background .3s
+  transition: background 0.3s;
 }
 
 .login-btn:hover:not(:disabled) {
-  background: #0056b3
+  background: #5c2f8f;
+  /* Hover 顏色 (LoginView style) */
 }
 
 .login-btn:disabled {
@@ -907,27 +994,77 @@ textarea {
 }
 
 .register-link {
-  color: #007bff;
+  color: #733DB1;
+  /* 連結顏色 (LoginView style) */
   text-decoration: none;
   font-weight: bold
 }
 
+.register-link:hover {
+  text-decoration: underline;
+}
+
+.forgot-link {
+  color: #733DB1;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 14px;
+}
+
 .divider {
-  color: #999;
-  font-size: 13px;
-  margin-top: 15px
+  margin: 20px 0;
+  color: #666;
+  font-size: 14px;
 }
 
-.login-modal-card p {
-  margin: 0
+.social-login {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-.login-modal-card p small {
-  display: block
+.google-btn,
+.line-btn {
+  flex: 1;
+  border: none;
+  border-radius: 8px;
+  padding: 10px;
+  color: white;
+  cursor: pointer;
+  transition: opacity 0.3s;
+  font-size: 14px;
+}
+
+.google-btn {
+  background: #db4437;
+}
+
+.line-btn {
+  background: #06C755;
+}
+
+.google-btn:hover,
+.line-btn:hover {
+  opacity: 0.8;
+}
+
+.privacy-hint {
+  margin-top: 20px;
+  font-size: 12px;
+  color: #666;
+}
+
+.privacy-hint a {
+  color: #733DB1;
+  text-decoration: underline;
 }
 
 .mt-3 {
   margin-top: 1rem !important
+}
+
+.mt-4 {
+  margin-top: 1.5rem !important
 }
 
 .mt-2 {
