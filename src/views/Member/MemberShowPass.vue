@@ -11,24 +11,40 @@
 
         <!-- 資訊卡區塊 -->
         <div class="row g-4">
-          <!-- 個人資料卡 -->
-          <div class="col-md-6">
+          <!-- 我的票匣 -->
+          <div v-if="myTickets && myTickets.length > 0" class="col-md-6">
             <div class="info-card rounded shadow-sm" style="overflow: hidden;">
               <div class="welcome-card p-3 fs-4">
                 <!-- <i class="fi fi-rr-user me-2"></i> -->我的票匣
               </div>
-              <div class="p-4">
-                <RouterLink to="/ticket/2" class="pass-box d-flex text-decoration-none text-black">
+              <div class="pt-5 px-5">
+                <RouterLink v-for="(exihibi, ticketsDto) in myTickets"
+                :key="exihibi.exihibiNo"
+                :to="`/ticket/${ exihibi.exihibiNo }`"
+                class="pass-box d-flex text-decoration-none text-black mb-5">
                   <div class="pass-circle-left"></div>
                   <div class="pass-circle-right"></div>
                   <div class="pass-box-img">
-                    <img src="https://i.ibb.co/B5W36fSb/ticket-island.jpg">
+                    <img :src="exihibi.exihibiImgUrl">
                   </div>
-                  <div class="p-5" style="z-index: 3;">
-                    <div class="rounded-pill bg-danger text-white py-1 px-2" style="width: fit-content;">特別展覽</div>
-                    <div class="fs-3">星銀島大冒險</div>
-                    <div class="fs-4 p-0">2025/11/14(五)</div>
-                    <div class="fs-4 p-0">1F 特展區</div>
+                  <div class="pass-box-info p-5" style="z-index: 3;">
+                    <!-- 分類標籤 -->
+                    <div v-if="exihibi.exihibiCateName" class="rounded-pill fs-6 fw-bold ticket-cateTag"
+                      :class="{
+                        'bg-primary text-white': exihibi.exihibiCateNo === 'TICPER',
+                        'bg-warning text-dark': exihibi.exihibiCateNo === 'TICPLA',
+                        'bg-danger text-white': exihibi.exihibiCateNo === 'TICSPE',
+                        'bg-success text-white': exihibi.exihibiCateNo === 'TICCOA',
+                        'bg-info text-white': exihibi.exihibiCateNo === 'TICTHE',
+                      }">
+                      {{ exihibi.exihibiCateName }}
+                    </div>
+                    <div class="fs-3 text-limit-1">{{ exihibi.exihibiName }}</div>
+                    <div class="fs-4 p-0">{{ formatDateYDMW(exihibi.ticketDate) }}</div>
+                    <div class="fs-4 p-0">{{ exihibi.exihibiLocation }}</div>
+                    <div v-for="ticket in ticketsDto" :key="ticket.ticketNo" class="fs-4 p-0">
+                      {{ ticket.ticketType }}*{{ ticket.quantity }}張
+                    </div>
                   </div>
                 </RouterLink>
               </div>
@@ -54,23 +70,74 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
-import MemberSidebar from '@/components/MemberSidebar.vue'
 
-const user = ref(null)
-const router = useRouter()
+
 const isMobile = ref(window.innerWidth <= 768)
-
 // 🔹 判斷是否為手機裝置
 const handleResize = () => {
   isMobile.value = window.innerWidth <= 768
 }
 
+
+// ================= 登入狀態 =================
+const currentUser = ref(null);
+const isLoggedIn = ref(false);
+
+const baseAddress = 'https://localhost:7231';
+const myTickets = ref([]);
+
+// 取得我的票券資料API
+const fetchMyTickets = async () => {
+  try {
+    const token = localStorage.getItem('token'); // 取得 Token
+      if (!token) return alert('Token 遺失，請重新登入！');
+
+    const headers = { "Content-Type": "application/json" };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    const userNo = currentUser.value.No;
+    console.log(userNo);
+
+    const response = await fetch(`${ baseAddress }/api/Order/GetTicOrdersByUserNo/${ userNo }`);
+    if (!response.ok) throw new Error('API 取得失敗');
+    const data = await response.json();
+    myTickets.value = data; // 將資料存入 ref
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+  // 日期格式化(不含時間)
+  function formatDateYDMW(DateStr) {
+    // 保持不變
+    if (!DateStr) return '';
+    const d = new Date(DateStr);
+    const days = ['日','一','二','三','四','五','六'];
+    return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${days[d.getDay()]})`;
+  }
+
+
 onMounted(() => {
-  window.addEventListener('resize', handleResize)
+  window.addEventListener('resize', handleResize);
+  // 滾動回頂
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  // 讀登入資訊
+  const token = localStorage.getItem('token');
+  const userData = localStorage.getItem('user');
+
+  if (token && userData) {
+    currentUser.value = JSON.parse(userData);
+    isLoggedIn.value = true;
+  } else {
+    currentUser.value = null;
+    isLoggedIn.value = false;
+  }
 
   const topbar = document.querySelector('.topbar');
   if (topbar) topbar.classList.add('member-topbar');
+
+  fetchMyTickets();
 })
 
 onBeforeUnmount(() => {
@@ -117,12 +184,12 @@ onUnmounted(() => {
 .info-card {
   background: #fff;
   border: 1px solid #e0e0e0;
-  transition: transform 0.3s, box-shadow 0.3s;
+  /* transition: transform 0.3s, box-shadow 0.3s; */
 }
-.info-card:hover {
+/* .info-card:hover {
   transform: translateY(-5px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1) !important;
-}
+} */
 
 .pass-box {
   position: relative;
@@ -168,8 +235,13 @@ onUnmounted(() => {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 50%;
+  width: 300px;
   height: 300px;
+  overflow: hidden;
+}
+
+.pass-box-info {
+  width: 400px;
 }
 
 .pass-box-img img {
@@ -203,34 +275,28 @@ onUnmounted(() => {
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.3));
   pointer-events: none; /* 不影響滑鼠 */
   z-index: 1;
+  transition: transform 0.3 ease;
 }
 
-/* 遮罩層 */
-/* 上暈 */
-.pass-box:hover .pass-box-img::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 150px; /* 暈框高度 */
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0));
-  pointer-events: none; /* 不影響滑鼠 */
-  z-index: 1;
+.pass-box:hover .pass-box-img img {
+  transform: scale(1.02);
 }
 
-/* 下暈 */
-.pass-box:hover .pass-box-img::before {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 150px; /* 暈框高度 */
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.3));
-  pointer-events: none; /* 不影響滑鼠 */
-  z-index: 1;
+.ticket-cateTag {
+  width: fit-content;
+  height: 30px;
+  padding: 3px 8px;
+  z-index: 2;
 }
+
+  .text-limit-1 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;   /* 顯示 2 行 */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: calc(1.2em * 2); /* 固定高度為 2 行（依字體行高調整） */
+    line-height: 1.2em;
+  }
 
 /* .pass-box-img .mask {
   position: absolute;
