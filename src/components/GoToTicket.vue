@@ -1,7 +1,7 @@
 <template>
   <!-- 線上購票浮水印 -->
   <RouterLink
-    to="/ticket"
+    to="/ticket/quickBook"
     id="goToTicket"
     style="padding: 20px 15px;">
     <div style="min-height: calc(1em * 2); line-height: 1em;">

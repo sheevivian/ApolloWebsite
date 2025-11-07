@@ -159,6 +159,7 @@ function onInput() {
   debounceTimer = setTimeout(() => {
     currentPage.value = 1;
     // loadPastEvents();
+
   }, 1000);
 }
 

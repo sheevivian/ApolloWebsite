@@ -19,9 +19,11 @@
     "@fullcalendar/interaction": "^6.1.19",
     "@fullcalendar/timegrid": "^6.1.19",
     "@fullcalendar/vue3": "^6.1.19",
+    "@lottiefiles/dotlottie-vue": "^0.10.6",
     "@microsoft/signalr": "^9.0.6",
     "aos": "^2.3.4",
     "axios": "^1.13.0",
+    "bootstrap": "^5.3.8",
     "dayjs": "^1.11.18",
     "dompurify": "^3.3.0",
     "ecpay_aio_nodejs": "^1.2.2",
@@ -31,7 +33,8 @@
     "sweetalert": "^2.1.2",
     "sweetalert2": "^11.26.3",
     "vue": "^3.5.22",
-    "vue-router": "^4.5.1"
+    "vue-router": "^4.5.1",
+    "vuedraggable": "^4.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.33.0",
