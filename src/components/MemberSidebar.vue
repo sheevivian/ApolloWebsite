@@ -65,8 +65,8 @@ const links = [
   { label: '首頁', path: '/member', icon: 'fi fi-rr-home' },
   { label: '編輯資料', path: '/member/profile', icon: 'fi fi-rr-user' },
   { label: '會員等級', path: '/member/level', icon: 'fi fi-rr-badge' },
-  { label: '我的活動 / 票券', path: '/member/tickets', icon: 'fi fi-rr-ticket' },
-  { label: '收藏', path: '/member/favorite', icon: 'fi fi-rr-heart' },
+  { label: '銀河通行證', path: '/member/showPass', icon: 'fi fi-rr-ticket' },
+  { label: '星際收藏艙', path: '/member/favorite', icon: 'fi fi-rr-heart' },
   { label: '訂單紀錄', path: '/member/orders', icon: 'fi fi-rr-document' },
 ]
 

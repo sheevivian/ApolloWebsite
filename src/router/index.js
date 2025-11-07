@@ -297,6 +297,10 @@ const router = createRouter({
       component: () => import("@/views/Member/MemberProfile.vue"),
     },
     {
+      path: "/member/showpass",
+      component: () => import("@/views/Member/MemberShowPass.vue"),
+    },
+    {
       path: "/auth/google-callback",
       name: "GoogleCallback",
       component: () => import("@/views/Member/GoogleCallbackView.vue"),
