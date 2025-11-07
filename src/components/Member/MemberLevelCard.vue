@@ -3,9 +3,14 @@
     class="info-card p-4 rounded shadow-sm flex-fill level-summary-card"
     @click="goToLevelPage"
   >
-    <h5 class="mb-3 d-flex align-items-center">
-      <i class="fi fi-rr-diamond me-2"></i>會員等級
-    </h5>
+    <!-- 標題 -->
+    <div class="d-flex align-items-center justify-content-between mb-2">
+      <h5 class="m-0 d-flex align-items-center">
+        <i class="fi fi-rr-diamond me-2"></i>{{ currentLevel.name }}
+      </h5>
+      <i class="fi fi-rr-angle-small-right text-muted"></i>
+    </div>
+    <hr class="my-2" />
 
     <!-- 載入中 -->
     <div v-if="loadingLevel" class="loading-level">⏳ 載入會員資料中...</div>
@@ -14,17 +19,13 @@
     <div v-else-if="errorLevel" class="error-level">{{ errorLevel }}</div>
 
     <!-- 顯示等級資訊 -->
-    <div v-else class="level-summary text-center">
-      <h4 class="fw-bold mb-2 text-gradient">
-        🌟 {{ currentLevel.name }}
-      </h4>
+    <div v-else class="level-summary text-center mt-3">
 
       <p class="mb-2">
-        累積消費：
-        <strong>{{ totalSpending }} 元</strong>
+        累積消費：<strong>{{ totalSpending }} 元</strong>
       </p>
 
-      <!-- ✅ 自動判斷達標或顯示剩餘金額 -->
+      <!-- 等級達標文字 -->
       <p v-if="nextLevel">
         <template v-if="nextLevel.remaining > 0">
           距離 <strong>{{ nextLevel.name }}</strong> 還差
@@ -39,45 +40,42 @@
       </p>
 
       <!-- 消費進度條 -->
-      <div class="progress-container mt-3">
-        <p class="text-muted small mb-1">💰 消費進度</p>
+      <div class="progress-section mt-3">
+        <p class="progress-label">💰 消費進度</p>
         <div class="progress-bar-outer">
           <div
             class="progress-bar-inner"
             :style="{ width: progress + '%' }"
           ></div>
         </div>
-        <div class="progress-text mt-1">
-          <span v-if="progress < 100">目前：{{ Math.floor(progress) }}%</span>
-          <span v-else>已達標 🎇</span>
-        </div>
+        <p class="progress-text mt-1">
+          {{ Math.min(Math.floor(progress), 100) }}%
+        </p>
       </div>
 
       <!-- 活動參與進度條 -->
-      <div class="progress-container mt-4">
-        <p class="text-muted small mb-1">🎟️ 活動參與</p>
+      <div class="progress-section mt-4">
+        <p class="progress-label">🎟️ 活動參與</p>
         <div class="progress-bar-outer">
           <div
             class="progress-bar-inner secondary"
             :style="{ width: activityProgress + '%' }"
           ></div>
         </div>
-        <div class="progress-text mt-1">
-          <template v-if="nextActivityLevel">
-            <template v-if="nextActivityLevel.remaining > 0">
-              已參加 {{ activityCount }} 場活動，
-              還差 {{ nextActivityLevel.remaining }} 場可升為
-              <strong>{{ nextActivityLevel.name }}</strong>
-            </template>
-            <template v-else>
-              🎉 活動參與已達標！
-            </template>
+        <p class="progress-text mt-1">
+          <template v-if="nextActivityLevel && nextActivityLevel.remaining > 0">
+            已參加 {{ activityCount }} 場活動，
+            還差 {{ nextActivityLevel.remaining }} 場可升為
+            <strong>{{ nextActivityLevel.name }}</strong>
           </template>
           <template v-else>
-            🎉 活動參與已達標！
+           100%
           </template>
-        </div>
+        </p>
       </div>
+
+      <!-- 底部提示 -->
+      <p class="text-muted small mt-4 mb-0">🪐 點擊查看詳情</p>
     </div>
   </div>
 </template>
@@ -93,7 +91,7 @@ const props = defineProps({
   memberLevelData: Object
 })
 
-// 🔹 等級門檻設定
+// 🔹 等級門檻
 const LEVELS = [
   { name: '星塵會員', min: 0, max: 4999 },
   { name: '銀河會員', min: 5000, max: 9999 },
@@ -102,14 +100,11 @@ const LEVELS = [
 
 // 🔹 當前等級
 const currentLevel = computed(() => {
-  if (!props.memberLevelData) return { name: '星塵會員' }
-
-  const levelName =
-    props.memberLevelData.memberLevel ||
-    props.memberLevelData.MemberLevel ||
-    '星塵會員'
-
-  return { name: levelName }
+  const data = props.memberLevelData
+  if (!data) return { name: '星塵會員' }
+  return {
+    name: data.memberLevel || data.MemberLevel || '星塵會員'
+  }
 })
 
 // 🔹 累積消費
@@ -119,55 +114,44 @@ const totalSpending = computed(() =>
   0
 )
 
-// 🔹 計算下一個等級
+// 🔹 下一個等級
 const nextLevel = computed(() => {
-  if (!props.memberLevelData) return null
-
   const spend = totalSpending.value
-  const levelName = currentLevel.value.name
-  const currentIdx = LEVELS.findIndex(l => l.name === levelName)
-
+  const currentIdx = LEVELS.findIndex(
+    (l) => spend >= l.min && spend <= l.max
+  )
   if (currentIdx === -1 || currentIdx === LEVELS.length - 1) return null
 
   const next = LEVELS[currentIdx + 1]
-  const remaining = Math.max(0, next.min - spend)
-  return { name: next.name, remaining }
+  return { name: next.name, remaining: Math.max(0, next.min - spend) }
 })
 
-// 🔹 消費進度條
+// 🔹 消費進度條（平滑版）
 const progress = computed(() => {
-  if (!props.memberLevelData) return 0
-
   const spend = totalSpending.value
-  const levelName = currentLevel.value.name
-
-  if (levelName === '星耀會員') return 100
-  if (levelName === '銀河會員') {
-    return ((spend - 5000) / 5000) * 50 + 50
-  }
-  return (spend / 5000) * 50
+  if (spend >= 10000) return 100
+  return Math.min((spend / 10000) * 100, 100)
 })
 
-// 🔹 活動參與門檻
+// 🔹 活動門檻
 const ACTIVITY_GOALS = [
   { name: '星塵會員', min: 0, max: 2 },
   { name: '銀河會員', min: 3, max: 4 },
   { name: '星耀會員', min: 5, max: Infinity }
 ]
 
-// 🔹 目前參加活動數
+// 🔹 目前活動數
 const activityCount = computed(() =>
   props.memberLevelData?.activityCount ||
   props.memberLevelData?.ActivityCount ||
   0
 )
 
-// 🔹 活動進度條
+// 🔹 活動進度條（修正版）
 const activityProgress = computed(() => {
   const act = activityCount.value
   if (act >= 5) return 100
-  if (act >= 3) return ((act - 3) / 2) * 50 + 50
-  return (act / 3) * 50
+  return Math.min((act / 5) * 100, 100)
 })
 
 // 🔹 下一活動等級
@@ -179,21 +163,19 @@ const nextActivityLevel = computed(() => {
   if (currentIdx === -1 || currentIdx === ACTIVITY_GOALS.length - 1) return null
 
   const next = ACTIVITY_GOALS[currentIdx + 1]
-  const remaining = Math.max(0, next.min - act)
-  return { name: next.name, remaining }
+  return { name: next.name, remaining: Math.max(0, next.min - act) }
 })
 
-// 🔹 前往等級頁
+// 🔹 點擊詳情
 function goToLevelPage() {
   router.push('/member/level')
 }
 </script>
 
-
 <style scoped>
 .level-summary-card {
   cursor: pointer;
-  background: linear-gradient(135deg, #f9f8ff, #ffffff);
+  background: linear-gradient(135deg, #faf9ff, #ffffff);
   border: 1px solid #e3e0ee;
   transition: all 0.3s ease;
 }
@@ -212,55 +194,40 @@ function goToLevelPage() {
   font-weight: 600;
 }
 
-/* 進度條 */
-.progress-container {
-  width: 100%;
-  max-width: 260px;
-  margin: 0 auto;
+/* ================= Progress Bar ================= */
+.progress-section {
+  text-align: center;
+}
+.progress-label {
+  font-size: 14px;
+  color: #6c757d;
+  margin-bottom: 4px;
 }
 .progress-bar-outer {
-  background: #e6dff3;
+  background: #eee6f8;
   border-radius: 50px;
   height: 10px;
   overflow: hidden;
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.1);
 }
 .progress-bar-inner {
   height: 100%;
-  background: linear-gradient(90deg, #733db1, #ae97c7, #d4ebff, #733db1);
-  background-size: 300% 100%;
+  background: linear-gradient(90deg, #733db1, #ae97c7, #d4ebff);
   border-radius: 50px;
   transition: width 0.8s ease;
-  box-shadow: 0 0 10px rgba(115, 61, 177, 0.6);
-  animation: galaxyFlow 4s linear infinite;
-}
-.progress-bar-inner:hover {
-  filter: brightness(1.2);
-  box-shadow: 0 0 14px rgba(174, 151, 199, 0.8);
+  box-shadow: 0 0 8px rgba(115, 61, 177, 0.4);
 }
 .progress-bar-inner.secondary {
   background: linear-gradient(90deg, #AE97C7, #D4EBFF);
-  animation: galaxyFlow 4s linear infinite;
-  box-shadow: 0 0 10px rgba(174, 151, 199, 0.5);
-}
-.progress-bar-inner.secondary:hover {
-  box-shadow: 0 0 14px rgba(212, 235, 255, 0.7);
+  box-shadow: 0 0 8px rgba(174, 151, 199, 0.4);
 }
 .progress-text {
   font-size: 13px;
   color: #555;
+  margin-top: 3px;
 }
 
-@keyframes galaxyFlow {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: 300% 50%;
-  }
-}
-
-/* 載入與錯誤提示 */
+/* ================= Loading & Error ================= */
 .loading-level,
 .error-level {
   text-align: center;
