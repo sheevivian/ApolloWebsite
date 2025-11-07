@@ -1,9 +1,7 @@
 <template>
   <div>
-    <!-- 🔹 手機上方導覽列 -->
-    <div
-      class="member-mobile-header d-flex d-md-none justify-content-between align-items-center px-3 py-2 text-white"
-    >
+    <!-- 🔹 手機上方導覽列 (只在小螢幕顯示) -->
+    <div class="member-mobile-header d-lg-none">
       <RouterLink to="/" class="member-logo text-white text-decoration-none">
         <h3 class="train m-0">APOLLO</h3>
       </RouterLink>
@@ -13,12 +11,13 @@
       </button>
     </div>
 
-    <!-- 🔹 Sidebar（桌機固定、手機滑出） -->
+    <!-- 🔹 Sidebar -->
     <nav
-      class="member-sidebar d-flex flex-column p-3 text-white"
-      :class="{ open: menuOpen }"
+      class="member-sidebar"
+      :class="{ 'sidebar-open': menuOpen }"
     >
-      <div class="sidebar-header d-none d-md-block text-center mb-3">
+      <!-- Logo (只在桌機版顯示) -->
+      <div class="sidebar-header d-none d-lg-block text-center mb-3">
         <RouterLink to="/" class="member-logo text-white text-decoration-none">
           <h3 class="train m-0">APOLLO</h3>
         </RouterLink>
@@ -61,8 +60,12 @@
       </ul>
     </nav>
 
-    <!-- 🔹 背景遮罩 -->
-    <div v-if="menuOpen" class="overlay" @click="closeMenu"></div>
+    <!-- 🔹 背景遮罩 (只在手機版 + menu 開啟時顯示) -->
+    <div
+      v-if="menuOpen"
+      class="sidebar-overlay d-lg-none"
+      @click="closeMenu"
+    ></div>
   </div>
 </template>
 
@@ -116,7 +119,7 @@ const loadUserAvatar = () => {
 const toggleMenu = () => (menuOpen.value = !menuOpen.value)
 const closeMenu = () => (menuOpen.value = false)
 const handleLinkClick = () => {
-  if (window.innerWidth <= 768) closeMenu()
+  if (window.innerWidth < 992) closeMenu()
 }
 
 // 登出功能
@@ -151,42 +154,90 @@ watch(
 </script>
 
 <style scoped>
-.member-sidebar {
-  background-color: #733DB1;
-  width: 240px;
-  min-height: 100vh;
-  position: sticky;
-  top: 0;
-  left: 0;
-  z-index: 1000;
-  transition: transform 0.4s ease;
-  overflow-y: auto;
+/* ====================================
+   🖥️ 桌機版 Sidebar (≥ 992px)
+==================================== */
+@media (min-width: 992px) {
+  .member-sidebar {
+    position: sticky;
+    top: 0;
+    left: 0;
+    width: 240px;
+    min-height: 100vh;
+    background-color: #733DB1;
+    color: white;
+    padding: 1rem;
+    z-index: 1000;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .member-mobile-header {
+    display: none;
+  }
+
+  .sidebar-overlay {
+    display: none !important;
+  }
 }
 
-/* 手機版滑出 */
-@media (max-width: 768px) {
+/* ====================================
+   📱 手機版 Sidebar (< 992px)
+==================================== */
+@media (max-width: 991px) {
   .member-sidebar {
     position: fixed;
     top: 0;
     left: 0;
-    transform: translateX(-100%);
-    width: 70%;
+    width: 75%;
+    max-width: 280px;
     height: 100vh;
-    z-index: 1100;
+    background-color: #733DB1;
+    color: white;
+    padding: 1rem;
+    z-index: 1300;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
   }
-  .member-sidebar.open {
+
+  .member-sidebar.sidebar-open {
     transform: translateX(0);
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.5);
+  }
+
+  .member-mobile-header {
+    position: sticky;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background-color: #733DB1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 1rem;
+    z-index: 1200;
+  }
+
+  .sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 1250;
+    backdrop-filter: blur(3px);
   }
 }
 
-.member-mobile-header {
-  background-color: #733DB1;
-  height: 55px;
-  position: sticky;
-  top: 0;
-  z-index: 1200;
-}
-
+/* ====================================
+   通用樣式
+==================================== */
 .hamburger-btn {
   background: transparent;
   border: none;
@@ -195,6 +246,7 @@ watch(
   cursor: pointer;
   transition: transform 0.2s;
 }
+
 .hamburger-btn:hover {
   transform: scale(1.1);
 }
@@ -203,8 +255,9 @@ watch(
   font-family: "Train One", sans-serif;
   font-size: 28px;
   color: white;
-  transition: transform 0.3s ease, color 0.3s ease;
+  transition: all 0.3s ease;
 }
+
 .member-logo:hover {
   transform: scale(1.05);
   color: #ffcc00;
@@ -212,35 +265,7 @@ watch(
 
 .user-info {
   background: rgba(255, 255, 255, 0.1);
-}
-
-.nav-link {
-  color: white;
-  border-radius: 8px;
-  padding: 10px 15px;
-  margin-bottom: 5px;
-  transition: 0.3s;
-}
-.nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.15);
-}
-.nav-link.active {
-  background-color: white;
-  color: #733DB1;
-  font-weight: 600;
-}
-.nav-link.text-danger:hover {
-  background-color: rgba(220, 53, 69, 0.2);
-}
-
-.overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 1050;
+  border-radius: 12px;
 }
 
 .sidebar-avatar {
@@ -250,10 +275,38 @@ watch(
   object-fit: cover;
   border: 3px solid #fff;
   box-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition: all 0.3s ease;
 }
+
 .sidebar-avatar:hover {
   transform: scale(1.05);
   box-shadow: 0 0 12px rgba(255, 200, 0, 0.6);
+}
+
+.nav-link {
+  color: white;
+  border-radius: 8px;
+  padding: 10px 15px;
+  margin-bottom: 5px;
+  transition: all 0.3s;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+}
+
+.nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+  color: white;
+}
+
+.nav-link.active {
+  background-color: white;
+  color: #733DB1;
+  font-weight: 600;
+}
+
+.nav-link.text-danger:hover {
+  background-color: rgba(220, 53, 69, 0.2);
+  color: #dc3545;
 }
 </style>

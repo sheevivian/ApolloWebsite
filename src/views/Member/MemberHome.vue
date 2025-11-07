@@ -1,7 +1,8 @@
 <template>
-  <div :class="['member-layout', { 'mobile-layout': isMobile }]">
-    <div class="member-content flex-grow-1 p-4">
-      <div class="container-fluid">
+  <div class="member-layout">
+    <MemberSidebar />
+    <div class="member-content flex-grow-1">
+      <div class="container-fluid p-4">
         <!-- 歡迎卡 -->
         <div v-if="user" class="welcome-card p-4 mb-4 rounded shadow-sm">
           <h4>
@@ -18,12 +19,12 @@
           <!-- 左欄 -->
           <div class="col-lg-5 col-md-6 d-flex flex-column gap-4">
             <MemberProfileCard :user="user" />
-          <MemberLevelCard
-            :loadingLevel="loadingLevel"
-            :errorLevel="errorLevel"
-            :memberLevelData="memberLevelData"
-          />
-         </div>
+            <MemberLevelCard
+              :loadingLevel="loadingLevel"
+              :errorLevel="errorLevel"
+              :memberLevelData="memberLevelData"
+            />
+          </div>
 
           <!-- 右欄 -->
           <div class="col-lg-7 col-md-6">
@@ -65,7 +66,6 @@ import AstronomyCards from '@/components/Member/AstronomyCards.vue'
 /* ============= 基礎變數 ============= */
 const user = ref(null)
 const router = useRouter()
-const isMobile = ref(window.innerWidth <= 768)
 
 /* ============= API Base ============= */
 const API_BASE = 'https://localhost:7231/api'
@@ -82,23 +82,15 @@ async function fetchMemberLevel() {
     if (!userData) return router.push('/login')
     user.value = JSON.parse(userData)
 
-    console.log('🔍 1. 發送請求給:', `${API_BASE}/MemberLevel/user-level/${user.value.No}`)
-
     const res = await fetch(`${API_BASE}/MemberLevel/user-level/${user.value.No}`)
     const result = await res.json()
 
-    console.log('🔍 2. API 回傳:', result)
-    console.log('🔍 3. result.success:', result.success)
-    console.log('🔍 4. result.data:', result.data)
-
     if (!result.success) {
       errorLevel.value = result.message || '查詢失敗'
-      console.log('❌ API 回傳失敗')
       return
     }
 
     memberLevelData.value = result.data
-    console.log('🔍 5. memberLevelData 賦值後:', memberLevelData.value)
 
     const updatedUser = {
       ...user.value,
@@ -106,8 +98,6 @@ async function fetchMemberLevel() {
       TotalSpending: result.data.totalSpending,
       ActivityCount: result.data.activityCount
     }
-
-    console.log('🔍 6. updatedUser:', updatedUser)
 
     localStorage.setItem('user', JSON.stringify(updatedUser))
     user.value = updatedUser
@@ -117,7 +107,6 @@ async function fetchMemberLevel() {
     errorLevel.value = '伺服器連線異常'
   } finally {
     loadingLevel.value = false
-    console.log('🔍 7. 最終 loadingLevel:', loadingLevel.value)
   }
 }
 
@@ -158,42 +147,49 @@ async function refreshAstronomy() {
   ])
 }
 
-/* ============= 響應式控制 ============= */
-const handleResize = () => (isMobile.value = window.innerWidth <= 768)
-
 /* ============= 生命週期 ============= */
 onMounted(async () => {
-  // ✅ 不刪掉 user，只重新抓最新會員等級資料
   await fetchMemberLevel()
   await refreshAstronomy()
-
-  window.addEventListener('resize', handleResize)
   document.querySelector('.topbar')?.classList.add('member-topbar')
 })
 
 onBeforeUnmount(() => {
   document.querySelector('.topbar')?.classList.remove('member-topbar')
 })
-onUnmounted(() => {
-  window.removeEventListener('resize', handleResize)
-})
 </script>
 
 <style scoped>
 /* ===============================
-   Layout
+   Layout 基礎架構
 ================================*/
-.member-layout {
-  display: flex;
-  background: #f8f9fa;
-  min-height: 100vh;
+/* 🖥️ 桌機版 Layout */
+@media (min-width: 992px) {
+  .member-layout {
+    display: flex;
+    background: #f8f9fa;
+    min-height: 100vh;
+  }
+
+  .member-content {
+    flex: 1;
+    padding: 2rem;
+    padding-top: 80px;
+  }
 }
-.member-layout.mobile-layout {
-  display: block;
-}
-.member-content {
-  min-height: 100vh;
-  padding-top: 80px;
+
+/* 📱 手機版 Layout */
+@media (max-width: 991px) {
+  .member-layout {
+    background: #f8f9fa;
+    min-height: 100vh;
+  }
+
+  .member-content {
+    width: 100%;
+    padding: 1rem;
+    padding-top: 75px;
+  }
 }
 
 /* ===============================
