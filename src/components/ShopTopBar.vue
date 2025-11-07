@@ -45,17 +45,18 @@
     </nav>
 
 
-    <div class="d-flex flex-row justify-content-center align-items-center me-3 gap-2" style="list-style: none;">
-      <li>
-        <RouterLink to="/"  class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
+    <div class="d-flex flex-row justify-content-center align-items-center" style="list-style: none;">
+      <li class="me-1">
+        <RouterLink to="/"  class="text-white text-decoration-none fs-3"
+          data-bs-toggle="tooltip" data-bs-placement="bottom"
           data-bs-title="官方網站" data-bs-trigger="hover">
-          <i class="fi fi-tr-globe" style="width: 30px;height: 30px; display:flex; align-items: center;"></i>
+            <i class="fi fi-tr-globe" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
         </RouterLink>
       </li>
-      <li>
+      <li class="me-1">
         <RouterLink to="/shop/cart" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
           data-bs-title="購物車" data-bs-trigger="hover">
-          <i class="fi fi-ts-shopping-cart" style="width: 30px; height: 30px; display:flex; align-items: center;"></i>
+            <i class="fi fi-ts-shopping-cart" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
         </RouterLink>
       </li>
     </div>
@@ -70,7 +71,7 @@
               alt="會員頭貼"
               class="member-avatar"
             />
-            <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center;"></i>
+            <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
           </RouterLink>
 
           <div class="member-menu">
@@ -88,7 +89,7 @@
         <!-- 未登入：顯示登入圖示 + 提示 -->
         <li v-else class="member-item-guest" @click="goToLogin">
           <div class="guest-icon">
-            <i class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center;"></i>
+            <i class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
           </div>
           <div class="login-tooltip">請先登入會員</div>
         </li>
@@ -358,6 +359,11 @@
 
   }
 
+   .shopTopbar.shopCart {
+    display: none;
+
+  }
+
   .shopTopbar h4 {
     flex-shrink: 0;
     /* 左邊 LOGO 不會被壓縮 */
@@ -610,4 +616,5 @@
         color: #FFFFFF;
         background-color: #AE97C7;
     }
+
 </style>

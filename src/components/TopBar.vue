@@ -53,42 +53,46 @@
         <li><RouterLink to="/aboutus" class="nav-link">關於我們</RouterLink></li>
       </ul>
     </nav>
-  <div class="member me-5">
+<div class="member me-5">
   <ul>
-    <!-- 已登入：顯示頭貼 + 下拉選單 -->
+    <!-- 已登入 -->
     <li class="member-item" v-if="isLoggedIn">
-      <RouterLink to="/member" class="member-link text-white text-decoration-none">
+        <RouterLink
+          to="/member"
+          class="member-link text-white text-decoration-none"
+        >
         <img
           v-if="userAvatar"
           :src="userAvatar"
           alt="會員頭貼"
           class="member-avatar"
         />
-        <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center;"></i>
+        <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
       </RouterLink>
-
-      <div class="member-menu">
-        <ul class="member-dropdown">
-          <li><RouterLink to="/member/user">個人資料</RouterLink></li>
-          <li><RouterLink to="/member/vip">會員等級</RouterLink></li>
-          <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
-          <li><RouterLink to="/member/like">收藏</RouterLink></li>
-          <li><a href="#" @click.prevent="logout">登出</a></li>
-        </ul>
-      </div>
+      <!-- 下拉選單 -->
+      <ul class="member-dropdown">
+        <li><RouterLink to="/member">會員中心</RouterLink></li>
+        <li><RouterLink to="/member/profile">個人資料</RouterLink></li>
+        <li><RouterLink to="/member/vip">會員等級</RouterLink></li>
+        <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
+        <li><RouterLink to="/member/like">收藏</RouterLink></li>
+        <li><a href="#" @click.prevent="logout">登出</a></li>
+      </ul>
     </li>
 
-    <!-- 未登入：顯示登入圖示 + 提示 -->
-    <li v-else class="member-item-guest" @click="goToLogin">
-      <div class="guest-icon">
-        <i class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center;"></i>
-      </div>
-      <div class="login-tooltip">請先登入會員</div>
-    </li>
-
+    <!-- 未登入 -->
+      <li v-else class="member-item-guest" @click="goToLogin">
+        <div
+          class="guest-icon"
+          data-bs-toggle="tooltip"
+          data-bs-placement="bottom"
+          title="請先登入會員"
+        >
+          <i class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
+        </div>
+      </li>
   </ul>
 </div>
-
   </header>
 </template>
 
@@ -141,21 +145,18 @@ export default {
     }
 
     const goToLogin = () => {
-      const isLoggedIn = localStorage.getItem('token')
-      if (isLoggedIn) {
-        router.push('/member')
-      } else {
-        router.push('/login')
-      }
+    if (isLoggedIn.value) {
+    router.push('/member')
+    } else {
+    router.push('/login')
     }
-
+    }
     const logout = () => {
-      localStorage.removeItem('token')
-      localStorage.removeItem('user')
-      userAvatar.value = null
-      alert('已登出')
-    }
-
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      userAvatar.value = null;
+      alert('已登出');
+    };
     // ================= 響應式漢堡選單 =================
     const isMobile = ref(window.innerWidth < 1300);
     const menuOpen = ref(false);
@@ -207,7 +208,7 @@ export default {
 
       document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
 
-      const navItems = document.querySelectorAll(".nav > ul > li");
+      const navItems = document.querySelectorAll(".nav > ul > li",".member-dropdown>li");
 
       navItems.forEach((item) => {
         const submenu = item.querySelector("ul");
@@ -268,7 +269,7 @@ export default {
 </script>
 
 
-<style>
+<style scoped>
 /* ================= Topbar ================= */
   .topbar {
     position: absolute;
@@ -326,24 +327,24 @@ export default {
 
 
 /* ================= 會員頭貼樣式 ================= */
+/* 頭貼樣式 */
 .member-avatar {
   width: 35px;
   height: 35px;
   border-radius: 50%;
   object-fit: cover;
   transition: all 0.3s ease;
-  cursor: pointer;
 }
 
 .member-avatar:hover {
   transform: scale(1.1);
-  border: 1px solid #ffa500;
-  box-shadow: 0 0 10px rgba(255, 165, 0, 0.5);
+  border-color: #ffb84d;
+  box-shadow: 0 0 10px rgba(255, 184, 77, 0.6);
 }
-
 /* ================= 會員中心下拉選單 ================= */
 .member {
   position: relative;
+  flex-shrink: 0;
 }
 
 .member ul {
@@ -354,6 +355,7 @@ export default {
 
 .member-item {
   position: relative;
+  cursor: pointer;
 }
 
 .member-link {
@@ -362,41 +364,54 @@ export default {
 
 .member-dropdown {
   position: absolute;
-  top: 50px;
+  top: 55px;
   left: 50%;
   transform: translateX(-50%);
-  background: white;
-  border-radius: 15px;
+  background: #fff;
+  border-radius: 12px;
   padding: 10px 0;
   list-style: none;
-  min-width: 130px;
+  min-width: 150px;
   display: none;
   text-align: center;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+  z-index: 999;
 }
 
-/* hover 到頭貼時顯示下拉選單 */
+/* hover 展開效果 */
 .member-item:hover .member-dropdown {
   display: block;
+  animation: fadeSlideIn 0.3s ease forwards;
 }
-
 /* 保持下拉選單顯示當滑鼠在選單上 */
 .member-dropdown:hover {
   display: block;
 }
 
+.tooltip-inner {
+  background-color: black !important; /* 🔹 黑底 */
+  color: white !important;            /* 🔹 白字 */
+  border-radius: 8px;
+  font-weight: 500;
+  padding: 8px 14px;
+}
+
+/* 下拉選單項目 */
 .member-dropdown li a {
-  display: inline-block;
-  color: black;
-  border-bottom: 1px solid rgba(184, 180, 180, 0.904);
-  width: 80%;
+  display: block;
+  color: #333;
   text-decoration: none;
-  padding: 8px 0;
+  padding: 10px 0;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+.member-dropdown {
+  background: #fff; /* 固定白底 */
 }
 
 .member-dropdown li a:hover {
-  color: #733DB1;
+  background-color: transparent; /* 不變底色 */
+  color: #733DB1; /* 字體變紫 */
 }
 
 .member-dropdown li:last-child a {
@@ -419,25 +434,6 @@ export default {
   justify-content: center;
   width: 42px;
   height: 42px;
-}
-
-.login-tooltip {
-  position: absolute;
-  top: 50px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: white;
-  color: #733DB1;
-  padding: 8px 16px;
-  border-radius: 8px;
-  white-space: nowrap;
-  font-size: 14px;
-  font-weight: 500;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
-  z-index: 1000;
 }
 
 .member-item-guest:hover .login-tooltip {
@@ -620,4 +616,16 @@ export default {
       padding: 5px 0;
     }
   }
+
+  /* 動畫 */
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
 </style>
