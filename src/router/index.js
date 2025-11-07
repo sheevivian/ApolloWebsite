@@ -249,6 +249,11 @@ const router = createRouter({
       component: () => import("../views/shop/PayDone.vue"),
     },
     {
+      path: "/shop/ordercheck",
+      name: "shopOrderCheck",
+      component: () => import("../views/shop/OrderCheck.vue"),
+    },
+    {
       path: "/service/faq",
       name: "servicefaq",
       // route level code-splitting
