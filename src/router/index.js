@@ -192,25 +192,18 @@ const router = createRouter({
       props: true,
     },
     {
-      // 報名頁（純填資料）
+      // 報名資料頁
       path: "/show/event/registration/:no",
       name: "registration",
       component: () => import("../views/show/RegistrationView.vue"),
       props: true,
     },
     {
-      // 報名成功頁
-      path: "/registration/:no/success",
-      name: "registration-success",
-      component: () => import("../views/show/RegistrationSuccessView.vue"),
+      // 報名付款頁
+      path: "/show/event/registration/pay/:No",
+      name: "registration-pay",
+      component: () => import("../views/show/RegistrationPayView.vue"),
       props: true,
-    },
-
-    {
-      // 我的活動
-      path: "/me/events",
-      name: "my-events",
-      component: () => import("../views/show/MyEventsView.vue"),
     },
     {
       path: "/show",
@@ -326,6 +319,13 @@ const router = createRouter({
       name: "ResetPassword",
       component: () => import("@/views/Member/ResetPasswordView.vue"),
     },
+    //yy加我的票券活動
+    {
+      path: "/member/tickets",
+      name: "MyShows",
+      component: () => import("@/views/show/MyShowsView.vue"),
+    },
+
   ],
 });
 
