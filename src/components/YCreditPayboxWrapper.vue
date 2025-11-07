@@ -1,18 +1,17 @@
 <template>
-   <div class="paybox-wrapper">
-     <button :class="['ecpay-btn']" :disabled="disabled" @click="payEcpaySafe" aria-label="以綠界付款 (ECPay)"
-      type="button">
+  <div class="paybox-wrapper">
+    <button :class="['ecpay-btn']" :disabled="disabled" @click="payEcpaySafe" aria-label="以綠界付款 (ECPay)" type="button">
       <div class="radio-label" style="pointer-events: none;">
-         <i class="fa-solid fa-credit-card payment-icon"></i>
+        <i class="fa-solid fa-credit-card payment-icon"></i>
         <div class="option-details">
           <span class="option-name">信用卡 - VISA/MasterCard/JCB</span>
-           <small class="provider-name">點選後即跳轉至綠界金流頁面</small>
-           </div>
-         </div>
-      </button>
+          <small class="provider-name">點選後即跳轉至綠界金流頁面</small>
+        </div>
+      </div>
+    </button>
 
     <div id="paypal-button-container" class="paypal-container"></div>
-    </div>
+  </div>
 </template>
 
 <script setup>
@@ -84,7 +83,7 @@ function initPayPal() {
             Swal.fire({
               icon: "success",
               title: "報名成功！",
-              text: "您的訂單狀態已更新為已付款，報名成功信件已寄至您的信箱。",
+              text: "您的報名狀態已更新為已付款，入場憑證信件已寄送。",
               footer: `交易編號: ${orderId}`
             }).then(() => {
               router.push("/memberShows");
@@ -135,7 +134,6 @@ const payEcpaySafe = async () => {
 
     const total = props.totalAmount;
 
-    // 🎯 確保 ECPay 的 URL 也使用了完整的路徑
     const ECPAY_CHECKOUT_URL = `${API_BASE_URL}/api/ECPay/CheckoutParamsSafe`;
 
     const { data } = await axios.post(ECPAY_CHECKOUT_URL, {
@@ -172,7 +170,6 @@ const payEcpaySafe = async () => {
 </script>
 
 <style scoped>
-/* 樣式碼保持不變 */
 .paybox-wrapper {
   margin-top: 5px;
   display: flex;

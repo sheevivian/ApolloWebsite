@@ -158,7 +158,7 @@ const selectedPaymentMethod = ref('onsite'); // 預設選擇現場繳費
 
 const paymentMethods = ref([
   { id: 'online', name: '線上支付 (信用卡 / PayPal)', provider: '綠界科技 ECPay & PayPal', icon: 'fa-solid fa-wallet', category: '線上付款' },
-  { id: 'onsite', name: '現場繳費', provider: '活動當天', icon: 'fa-solid fa-money-bill-wave', category: '線下付款' },
+  { id: 'onsite', name: '現場繳費', provider: '活動當天繳費', icon: 'fa-solid fa-money-bill-wave', category: '線下付款' },
 ]);
 
 // --- 4. 計算屬性 ---
@@ -371,6 +371,7 @@ onMounted(async () => {
           </div>
           <div class="form-section payment-section">
             <h4>選擇支付方式</h4>
+            <p>立即線上支付完成報名，即可於報到時領取星空驚喜好禮！</p>
             <div class="payment-options-list">
               <div v-for="method in paymentMethods" :key="method.id"
                 :class="['payment-option', { 'selected': selectedPaymentMethod === method.id }]"
@@ -637,8 +638,8 @@ hr {
 }
 
 .registration-form h4 {
-  margin-top: 30px;
-  margin-bottom: 15px;
+  /* margin-top: 30px;
+  margin-bottom: 15px; */
   font-size: 20px;
   color: #733db1
 }
@@ -791,6 +792,12 @@ hr {
   border-top: 1px solid #eee;
   padding-top: 15px
 }
+.payment-section p{
+  font-size: 14px;
+  color: gray;
+  text-align: right;
+}
+
 
 .payment-options-list {
   display: flex;
