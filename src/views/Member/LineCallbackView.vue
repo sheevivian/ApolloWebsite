@@ -99,26 +99,34 @@ onMounted(async () => {
     const data = await res.json()
     console.log('📦 LINE 登入回傳資料：', data)
 
-    if (res.ok && data.success) {
-      const u = data.user
-      const normalizedUser = {
-        No: u.No || u.no,
-        Account: u.Account || u.account,
-        Email: u.Email || u.email,
-        Name: u.Name || u.name,
-        Phone: u.Phone || u.phone || '',
-        Provider: u.Provider || u.provider,
-        Address: u.Address || u.address || ''
-      }
+if (res.ok && data.success) {
+  const u = data.user
+  const normalizedUser = {
+    No: u.No || u.no,
+    Account: u.Account || u.account,
+    Email: u.Email || u.email,
+    Name: u.Name || u.name,
+    Phone: u.Phone || u.phone || '',
+    Provider: u.Provider || u.provider,
+    Address: u.Address || u.address || '',
+    AvatarOption: u.AvatarOption || 1,
+    Status: u.Status ?? 0 // ✅ 新增
+  }
 
-      localStorage.setItem('token', data.token)
-      localStorage.setItem('user', JSON.stringify(normalizedUser))
+  localStorage.setItem('token', data.token)
+  localStorage.setItem('user', JSON.stringify(normalizedUser))
 
-      console.log('✅ 儲存至 localStorage 的 user：', normalizedUser)
+  // ✅ 檢查是否半註冊
+  if (normalizedUser.Status === 0) {
+    router.replace('/member/profile')
+    return
+  }
 
-      await showLoginAnimation()
-      router.replace('/member')
-    } else {
+  await showLoginAnimation()
+  router.replace('/member')
+
+
+} else {
       hasError.value = true
       errorMessage.value = data.message || '伺服器錯誤'
       setTimeout(goToLogin, 3000)
