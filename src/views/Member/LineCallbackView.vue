@@ -73,6 +73,7 @@ onMounted(async () => {
   const savedState = localStorage.getItem('line_oauth_state')
 
   // 安全驗證
+  console.log(state);
   if (!state || state !== savedState) {
     hasError.value = true
     errorMessage.value = '安全驗證失敗，請重新登入'
