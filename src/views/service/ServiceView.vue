@@ -17,8 +17,8 @@
             <hr>
             <li><RouterLink to="/service/lost">失物招領</RouterLink></li>
             <hr>
-            <li><RouterLink to="/service/contact">聯絡我們</RouterLink></li>
-            <hr>
+            <!-- <li><RouterLink to="/service/contact">聯絡我們</RouterLink></li>
+            <hr> -->
           </ul>
         </div>
 
