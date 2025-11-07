@@ -82,14 +82,60 @@ export default defineComponent({
         return acc;
       }, {});
 
-      this.calendarOptions.events = Object.entries(groupedStock).map(([date, totalStock]) => ({
-        title: totalStock > 0 ? '選擇此日' : '售完',
-        start: date,
-        backgroundColor: totalStock > 0 ? '#ffa500' : '#e74c3c',
-        textColor: 'white',
-        classNames: totalStock > 0 ? ['has-stock','title-style'] : ['no-stock','title-style'],
-        extendedProps: { totalStock }
-      }));
+    // 建立一個日期範圍（例如要顯示 2025-11-01 到 2025-12-31）
+    function getDateRange(start, end) {
+      const arr = [];
+      const current = new Date(start);
+      const last = new Date(end);
+      while (current <= last) {
+        arr.push(current.toISOString().split("T")[0]);
+        current.setDate(current.getDate() + 1);
+      }
+      return arr;
+    }
+
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const end = new Date(now.getFullYear(), now.getMonth() + 3, 0);
+
+    const allDates = getDateRange(start, end);
+
+    this.calendarOptions.events = allDates.map(date => {
+      const totalStock = groupedStock[date];
+      let title = '';
+      let backgroundColor = '';
+      let textColor = '';
+      let classNames = [];
+
+      if (totalStock === undefined) {
+          // 沒有資料
+          title = '尚未開放';
+          textColor = '#625C65';
+          backgroundColor = 'transparent';
+          classNames = ['title-style'];
+        } else if (totalStock > 0) {
+          // 有庫存
+          title = '選擇此日';
+          textColor = '#FFFFFF';
+          backgroundColor = '#FFA500';
+          classNames = ['has-stock', 'title-style'];
+        } else {
+          // 庫存為 0
+          title = '熱銷一空';
+          textColor = '#FFFFFF';
+          backgroundColor = '#FF5449';
+          classNames = ['no-stock', 'title-style'];
+        }
+
+        return {
+          title,
+          start: date,
+          backgroundColor,
+          textColor,
+          classNames,
+          extendedProps: { totalStock }
+        };
+      });
 
       nextTick(() => { this.decorateDays(); });
     },
@@ -174,12 +220,11 @@ export default defineComponent({
 /* 美化當前日期 */
 :deep(.fc-day-today) {
   background-color: #CEE5F9 !important;
-  color: #AE97C7 !important;
 }
 
 /* 美化當前日期 */
 :deep(.fc-day-today .fc-daygrid-day-number) {
-  color: #AE97C7 !important;
+  color: #625C65 !important;
   font-weight: 600;
 }
 
@@ -238,7 +283,7 @@ export default defineComponent({
 }
 
 :deep(.fc-event.title-style) {
-  border: 1px solid #FFFFFF;
+  border: none;
   border-radius: 50px;  /* 或 100px 看你喜歡的圓角 */
   text-align: center;
 }

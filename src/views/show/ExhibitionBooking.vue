@@ -97,6 +97,7 @@
         minQty
       };
     });
+    console.log(options);
     return options;
   });
 
@@ -206,6 +207,7 @@
     const selectedTickets = ticketOptions.value
       .map((ticket, index) => ({
         ticketNo: ticket.ticketTypeNo, // 對應後端 TicketNo
+        ticketDate: selectedDate.value,
         quantity: quantities.value[index],
       }))
       .filter(item => item.quantity > 0);
