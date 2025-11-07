@@ -282,9 +282,11 @@ async function goToPay() {
   const orderItemsForStore = checkoutStore.selectedItems.map(item => {
     const ProductNo = item.productId ?? item.ProductNo ?? item.product?.no ?? null;
     const TicketNo = item.ticketId ?? item.TicketNo ?? item.ticket?.no ?? null;
+    const TicketDate = item.ticket?.ticketDate ?? null;
     return {
       ProductNo,
       TicketNo,
+      TicketDate,
       Name: item.product?.name || item.ticket?.name || "",
       Category: item.product?.category || item.ticket?.category || "",
       UnitPrice: parseFloat((item.product?.price ?? item.ticket?.price ?? 0).toFixed(2)),
@@ -319,6 +321,7 @@ async function goToPay() {
     Items: cleaned.map(i => ({
       ProductNo: i.ProductNo,
       TicketNo: i.TicketNo,
+      TicketDate: i.TicketDate,
       Name: i.Name,
       UnitPrice: i.UnitPrice,
       Quantity: i.Quantity,
