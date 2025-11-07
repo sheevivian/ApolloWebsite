@@ -20,11 +20,8 @@
         <!-- Logo (只在桌機版顯示) -->
         <div
           class="sidebar-header d-none d-lg-block text-center mb-3"
-          data-bs-toggle="tooltip"
-          data-bs-placement="bottom"
-          title="點擊回到首頁"
         >
-          <RouterLink to="/" class="member-logo text-white text-decoration-none">
+          <RouterLink to="/" class="member-logo text-white text-decoration-none" data-bs-toggle="tooltip" data-bs-placement="bottom" title="請先登入會員">
             <h3 class="train m-0">APOLLO</h3>
           </RouterLink>
         </div>
@@ -79,12 +76,13 @@
 </template>
 
 <script setup>
+/* global bootstrap */
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Tooltip } from 'bootstrap'
 
 const route = useRoute()
 const router = useRouter()
+const tooltips = []
 
 // 狀態變數
 const user = ref(null)
@@ -149,12 +147,15 @@ onMounted(() => {
   loadUserAvatar()
   window.addEventListener('user-updated', loadUserAvatar)
 
-  // ✅ 初始化 Bootstrap Tooltip
-  const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
-  tooltipTriggerList.forEach(el => new Tooltip(el))
+  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+    const tooltip = new bootstrap.Tooltip(el)
+    tooltips.push(tooltip)
+  })
 })
 onBeforeUnmount(() => {
   window.removeEventListener('user-updated', loadUserAvatar)
+  tooltips.forEach(t => t.dispose()) // 銷毀所有 tooltip
+  tooltips.length = 0
 })
 
 // 自動關閉 sidebar 當路由切換

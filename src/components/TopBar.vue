@@ -364,18 +364,17 @@ export default {
 
 .member-dropdown {
   position: absolute;
-  top: 55px;
+  top: 50px; /* 🔹與 nav 下拉相同高度 */
   left: 50%;
   transform: translateX(-50%);
-  background: #fff;
-  border-radius: 12px;
+  background: white;
+  border-radius: 15px;
   padding: 10px 0;
   list-style: none;
-  min-width: 150px;
+  min-width: 170px;
   display: none;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
   text-align: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  overflow: hidden;
   z-index: 999;
 }
 
@@ -384,6 +383,7 @@ export default {
   display: block;
   animation: fadeSlideIn 0.3s ease forwards;
 }
+
 /* 保持下拉選單顯示當滑鼠在選單上 */
 .member-dropdown:hover {
   display: block;
@@ -399,18 +399,20 @@ export default {
 
 /* 下拉選單項目 */
 .member-dropdown li a {
-  display: block;
-  color: #333;
+  display: inline-block;       /* 讓底線可控 */
+  color: black;
+  border-bottom: 1px solid rgba(184, 180, 180, 0.904);
+  width: 80%;                  /* 控制底線長度 */
+  padding: 8px 0;
   text-decoration: none;
-  padding: 10px 0;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: color 0.3s ease;
 }
+
 .member-dropdown {
   background: #fff; /* 固定白底 */
 }
 
 .member-dropdown li a:hover {
-  background-color: transparent; /* 不變底色 */
   color: #733DB1; /* 字體變紫 */
 }
 
