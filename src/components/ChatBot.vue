@@ -1,15 +1,19 @@
 <template>
-  <div class="chatbot-container" :class="{ open: isOpen }">
+  <div class="chatbot-container" :class="{ open: isOpen }" ref="chatbotContainer">
     <!-- 🔹 聊天按鈕 -->
-    <button class="chatbot-toggle" @click="toggleChat">
-      💬
+    <button class="chatbot-toggle" @click="toggleChat" v-if="!isOpen">
+      <i class="fa-solid fa-comment-dots" style="color: #ffffff;"></i>
     </button>
 
     <!-- 🔹 聊天視窗 -->
     <div class="chatbot-window" v-if="isOpen">
       <div class="chatbot-header">
-        客服小幫手
-        <button class="close-btn" @click="toggleChat">✖</button>
+        <div>
+          <i class="fa-solid fa-user-astronaut fs-5" style="color: #D4EBFF;"></i>
+          航行小幫手
+        </div>
+
+        <button class="close-btn" @click="toggleChat"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
       <div class="chatbot-messages" ref="chatBox">
@@ -24,20 +28,20 @@
           @keyup.enter="sendMessage"
           placeholder="輸入您的問題..."
         />
-        <button @click="sendMessage">送出</button>
+        <button @click="sendMessage" style="width: 70px;"><i class="fa-brands fa-space-awesome fs-5" style="color: #ffa500;"></i></button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, nextTick } from 'vue'
+import { ref, nextTick, onMounted, onUnmounted } from 'vue'
 import axios from 'axios'
 
 const isOpen = ref(false)
 const userInput = ref('')
 const messages = ref([
-  { from: 'bot', text: '您好～我是客服小幫手，請問需要什麼協助呢？' }
+  { from: 'bot', text: '您好～我是航行小幫手，請問需要什麼協助呢？' }
 ])
 const chatBox = ref(null)
 
@@ -62,35 +66,54 @@ const sendMessage = async () => {
 
   // 呼叫後端 API
   try {
-    const res = await axios.post('https://localhost:7133/api/chat/message', {
-      content: text
+    const res = await axios.post('https://localhost:7231/api/chat', {
+      keyword: text
     })
 
-    // 顯示機器人回覆
-    messages.value.push({ from: 'bot', text: res.data.reply })
+    setTimeout(() => {
+      messages.value.push({ from: 'bot', text: res.data.reply })
+    }, 1000)
+
   } catch (err) {
+    console.log(err)
     messages.value.push({ from: 'bot', text: '伺服器錯誤，請稍後再試。' })
   }
 
   nextTick(scrollToBottom)
 }
+
+const chatbotContainer = ref(null)
+
+const handleClickOutside = (event) => {
+  if (isOpen.value && chatbotContainer.value) {
+    if (!chatbotContainer.value.contains(event.target)) {
+      isOpen.value = false
+    }
+  }
+}
+
+onMounted(() => {
+    document.addEventListener('mousedown', handleClickOutside)
+})
+
+onUnmounted(() => {
+    document.removeEventListener('mousedown', handleClickOutside)
+})
 </script>
 
 <style scoped>
-/* 🔹 整體外層 */
 .chatbot-container {
   position: fixed;
-  bottom: 20px;
-  left: 20px;
+  bottom: 30px;
+  left: 30px;
   z-index: 9999;
 }
 
-/* 🔹 圓形開啟按鈕 */
 .chatbot-toggle {
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: #007bff;
+  background: #733DB1;
   color: white;
   border: none;
   cursor: pointer;
@@ -98,13 +121,16 @@ const sendMessage = async () => {
   font-size: 24px;
   transition: all 0.3s;
 }
-.chatbot-toggle:hover { background: #0056b3; }
+
+.chatbot-toggle:hover {
+  background: #9450e0;
+}
 
 /* 🔹 聊天視窗 */
 .chatbot-window {
-  width: 300px;
-  height: 400px;
-  background: #fff;
+  width: 400px;
+  height: 500px;
+  background: transparent;
   border-radius: 10px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.3);
   display: flex;
@@ -114,9 +140,12 @@ const sendMessage = async () => {
 
 /* 🔹 標題區 */
 .chatbot-header {
-  background: #007bff;
+  background: #733DB1;
   color: white;
-  padding: 10px;
+  padding: 10px 12px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 2px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -127,7 +156,8 @@ const sendMessage = async () => {
   flex: 1;
   padding: 10px;
   overflow-y: auto;
-  background: #f5f5f5;
+  scrollbar-width:none;
+  background: #fdfdfd;
 }
 
 /* 🔹 泡泡樣式 */
@@ -136,15 +166,16 @@ const sendMessage = async () => {
 .msg.bot { justify-content: flex-start; }
 
 .bubble {
-  max-width: 70%;
+  max-width: 75%;
   padding: 8px 12px;
   border-radius: 12px;
   line-height: 1.4;
   white-space: pre-wrap;
+  text-align: justify;
 }
 
 .msg.user .bubble {
-  background: #007bff;
+  background: #733DB1;
   color: white;
   border-bottom-right-radius: 0;
 }
@@ -159,18 +190,30 @@ const sendMessage = async () => {
   display: flex;
   border-top: 1px solid #ddd;
 }
+
 .chatbot-input input {
   flex: 1;
   border: none;
-  padding: 8px;
+  padding: 10px;
   outline: none;
 }
 .chatbot-input button {
-  background: #007bff;
+  background: #733DB1;
   color: white;
   border: none;
   padding: 0 16px;
   cursor: pointer;
 }
-.chatbot-input button:hover { background: #0056b3; }
+.chatbot-input button:hover { background: #9450e0; }
+
+.close-btn{
+  font-size: 20px;
+  background-color: transparent;
+  border: none;
+  color: #ebebebd3
+}
+
+.close-btn:hover{
+  color: #FFFFFF;
+}
 </style>

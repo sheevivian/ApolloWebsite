@@ -75,7 +75,7 @@ function notifyTyping() {
   if (typingTimeout) clearTimeout(typingTimeout);
   typingTimeout = setTimeout(() => {
     connection.invoke("Typing", props.postNo, props.currentUserNo, props.currentUserName, false);
-  }, 5000); // 停止輸入 1.5 秒後通知停止
+  }, 1000); // 停止輸入 1.5 秒後通知停止
 }
 
 async function loadComments() {

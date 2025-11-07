@@ -47,7 +47,7 @@
           <ul>
             <li><RouterLink to="/service/faq">常見問題</RouterLink></li>
             <li><RouterLink to="/service/lostinfo">失物招領</RouterLink></li>
-            <li><RouterLink to="/service/contact">聯絡我們</RouterLink></li>
+            <!-- <li><RouterLink to="/service/contact">聯絡我們</RouterLink></li> -->
           </ul>
         </li>
         <li><RouterLink to="/aboutus" class="nav-link">關於我們</RouterLink></li>
