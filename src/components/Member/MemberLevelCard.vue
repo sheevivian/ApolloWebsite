@@ -18,6 +18,7 @@
 
     <!-- 顯示內容 -->
     <div v-else class="level-summary text-center mt-3">
+
       <!-- 消費進度條 -->
       <div class="progress-section mt-3">
         <p class="progress-label">💰 消費進度</p>
@@ -27,20 +28,19 @@
           </div>
         </div>
 
-        <!-- 👇 消費資訊移到下方 -->
         <p class="progress-text mt-2">
           已累積消費 <strong>{{ totalSpending }}</strong> 元，
-          <template v-if="nextLevel && nextLevel.remaining > 0">
-            還差 <span class="text-highlight">{{ nextLevel.remaining }}</span> 元可升為
+          <template v-if="nextLevel && nextLevel.remainingSpend > 0">
+            還差 <span class="text-highlight">{{ nextLevel.remainingSpend }}</span> 元可升為
             <strong>{{ nextLevel.name }}</strong>！
           </template>
           <template v-else>
-            🎉 您已達最高等級！
+            🎉 消費達標！
           </template>
         </p>
       </div>
 
-      <!-- 活動參與 -->
+      <!-- 活動進度條 -->
       <div class="progress-section mt-4">
         <p class="progress-label">🎟️ 活動參與</p>
         <div class="progress-bar-outer">
@@ -53,18 +53,22 @@
         </div>
 
         <p class="progress-text mt-2">
-          <template v-if="nextActivityLevel && nextActivityLevel.remaining > 0">
-            已參加 {{ activityCount }} 場活動，
-            還差 {{ nextActivityLevel.remaining }} 場可升為
-            <strong>{{ nextActivityLevel.name }}</strong>！
+          已參加 {{ activityCount }} 場活動，
+          <template v-if="nextLevel && nextLevel.remainingActivity > 0">
+            還差 {{ nextLevel.remainingActivity }} 場可升為
+            <strong>{{ nextLevel.name }}</strong>！
           </template>
           <template v-else>
-            🎉 活動參與已達標！
+            🎉 活動達標！
           </template>
         </p>
       </div>
 
-      <!-- 提示文字 -->
+<p class="text-muted small mt-2">
+  ※ 會員等級將於每年 12 月 31 日結算，並於 1 月 1 日自動升級。
+</p>
+
+      <!-- 底部提示 -->
       <p class="text-muted small mt-4 mb-0">🪐 點擊查看詳情</p>
     </div>
   </div>
@@ -82,17 +86,12 @@ const props = defineProps({
 })
 
 // ======================
-// 等級設定
+// 🔸 新會員制度邏輯
 // ======================
 const LEVELS = [
-  { name: '星塵會員', min: 0, max: 4999 },
-  { name: '銀河會員', min: 5000, max: 9999 },
-  { name: '星耀會員', min: 10000, max: Infinity }
-]
-const ACTIVITY_GOALS = [
-  { name: '星塵會員', min: 0, max: 2 },
-  { name: '銀河會員', min: 3, max: 4 },
-  { name: '星耀會員', min: 5, max: Infinity }
+  { name: '星塵會員', minSpend: 0, minActivity: 0 },
+  { name: '銀河會員', minSpend: 200, minActivity: 1 },
+  { name: '黑洞會員', minSpend: 5000, minActivity: 5 }
 ]
 
 // ======================
@@ -105,58 +104,77 @@ const activityCount = computed(() =>
   props.memberLevelData?.activityCount || props.memberLevelData?.ActivityCount || 0
 )
 
+// ✅ 根據「兩個條件」決定目前等級
 const currentLevel = computed(() => {
   const spend = totalSpending.value
-  return LEVELS.find((l) => spend >= l.min && spend <= l.max) || LEVELS[0]
+  const act = activityCount.value
+  let matched = LEVELS[0]
+
+  for (const lvl of LEVELS) {
+    if (spend >= lvl.minSpend && act >= lvl.minActivity) {
+      matched = lvl
+    }
+  }
+  return matched
 })
+
+// ✅ 下一等級（同時考量消費與活動門檻）
 const nextLevel = computed(() => {
-  const idx = LEVELS.findIndex((l) => l.name === currentLevel.value.name)
+  const idx = LEVELS.findIndex(l => l.name === currentLevel.value.name)
   if (idx === -1 || idx === LEVELS.length - 1) return null
   const next = LEVELS[idx + 1]
-  const remaining = Math.max(0, next.min - totalSpending.value)
-  return { ...next, remaining }
-})
-const nextActivityLevel = computed(() => {
-  const idx = ACTIVITY_GOALS.findIndex(
-    (l) => activityCount.value >= l.min && activityCount.value <= l.max
-  )
-  if (idx === -1 || idx === ACTIVITY_GOALS.length - 1) return null
-  const next = ACTIVITY_GOALS[idx + 1]
-  const remaining = Math.max(0, next.min - activityCount.value)
-  return { ...next, remaining }
+
+  return {
+    name: next.name,
+    minSpend: next.minSpend,
+    minActivity: next.minActivity,
+    remainingSpend: Math.max(0, next.minSpend - totalSpending.value),
+    remainingActivity: Math.max(0, next.minActivity - activityCount.value)
+  }
 })
 
 // ======================
-// 動畫控制
+// 進度條動畫控制
 // ======================
 const animatedProgress = ref(0)
 const animatedActivity = ref(0)
 const shineActive = ref(false)
 
-const progress = computed(() => Math.min((totalSpending.value / 10000) * 100, 100))
-const activityProgress = computed(() => Math.min((activityCount.value / 5) * 100, 100))
+// 🪐 動態計算進度百分比
+const progress = computed(() => {
+  if (!nextLevel.value) return 100 // 已是最高等級
+  if (nextLevel.value.minSpend === 0) return 0
+  return Math.min((totalSpending.value / nextLevel.value.minSpend) * 100, 100)
+})
 
+const activityProgress = computed(() => {
+  if (!nextLevel.value) return 100
+  if (nextLevel.value.minActivity === 0) return 0
+  return Math.min((activityCount.value / nextLevel.value.minActivity) * 100, 100)
+})
+
+// 🌀 平滑動畫
 function animateValue(target, end, duration = 1500) {
-  const start = 0
+  const start = target.value
+  const change = end - start
   const startTime = performance.now()
-  const step = (now) => {
+
+  function step(now) {
     const t = Math.min((now - startTime) / duration, 1)
-    target.value = start + (end - start) * t
+    target.value = start + change * t
     if (t < 1) requestAnimationFrame(step)
     else shineActive.value = false
   }
   requestAnimationFrame(step)
 }
 
-// 🚀 等資料載入後執行動畫
+// 🔁 監聽資料變化觸發動畫
 watch(
-  () => props.memberLevelData,
-  (val) => {
-    if (val && (val.totalSpending || val.TotalSpending)) {
-      shineActive.value = true
-      animateValue(animatedProgress, progress.value)
-      animateValue(animatedActivity, activityProgress.value)
-    }
+  () => [totalSpending.value, activityCount.value],
+  () => {
+    shineActive.value = true
+    animateValue(animatedProgress, progress.value)
+    animateValue(animatedActivity, activityProgress.value)
   },
   { immediate: true }
 )
@@ -177,12 +195,13 @@ function goToLevelPage() {
   transform: translateY(-3px);
   box-shadow: 0 6px 20px rgba(115, 61, 177, 0.15);
 }
+
 .text-highlight {
   color: #733DB1;
   font-weight: 600;
 }
 
-/* 進度條 */
+/* 進度條樣式 */
 .progress-section {
   text-align: center;
 }
@@ -213,7 +232,7 @@ function goToLevelPage() {
   color: #733DB1;
 }
 
-/* 星光掃描特效 (只掃一次) */
+/* ✨ 星光掃描特效 */
 .shine {
   position: absolute;
   top: 0;
