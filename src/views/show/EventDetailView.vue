@@ -125,11 +125,11 @@
       </div>
 
       <div v-if="eventDetail" class="fixed-register-button-container">
-        <Router-link :to="{ name: 'registration', params: { no: eventDetail.no } }" class="fixed-chimei-button">
+        <a href="javascript:void(0);" @click="handleRegistrationClick" class="fixed-chimei-button">
           <span class="button-text">我要</span>
           <i class="fa-solid fa-user-astronaut"></i>
           <span class="button-text">報名</span>
-        </Router-link>
+        </a>
       </div>
     </div>
   </div>
@@ -154,6 +154,7 @@ const loading = ref(false);
 const error = ref(null);
 const eventDetail = ref(null);
 const finalEventTitle = ref('');
+const router = useRouter();
 
 //分享滾動事件
 const handleScroll = () => {
@@ -182,7 +183,6 @@ async function getJSON(path, { signal } = {}) {
 watch(eventDetail, (newDetail) => {
   if (newDetail && newDetail.title) {
     finalEventTitle.value = newDetail.title;
-    document.title = `${newDetail.title} - 活動詳情`;
   }
 }, { immediate: true });
 // 載入活動
@@ -230,6 +230,7 @@ async function loadEventDetail() {
       fee: eventData.fee ?? eventData.Fee ?? 0,
       description: eventData.desc || eventData.Desc || "詳細內容待補...",
       capacity: eventData.maxParticipants ?? eventData.MaxParticipants ?? '無限制',
+      status: eventData.status || eventData.Status || '未知狀態',
       tags: processedTags, // 使用處理後的陣列
     };
     eventDetail.value = mappedData;
@@ -335,6 +336,38 @@ const formattedCapacity = computed(() => {
 
   return `${capacityValue} 人`;
 });
+
+function handleRegistrationClick() {
+    const status = eventDetail.value?.status;
+    const eventNo = eventDetail.value?.no;
+
+    if (!eventNo || !status) {
+        alert("活動資料載入中或狀態不明，請稍候再試。");
+        return;
+    }
+
+    // 判斷活動狀態
+    if (status === '報名中') {
+        // 狀態為「報名中」，執行跳轉
+        router.push({ name: 'registration', params: { no: eventNo } });
+    } else {
+        // 狀態非「報名中」，彈出警告視窗
+        let message = `此活動目前狀態為【${status}】，無法報名。`;
+
+        // 針對常見的不可報名狀態，提供更友善的訊息
+        if (status === '已結束') {
+            message = '很抱歉，此活動報名已截止或活動已結束。';
+        } else if (status === '已額滿') {
+            message = '很抱歉，此活動名額已額滿。';
+        } else if (status === '已取消') {
+            message = '此活動已取消舉辦。';
+        }
+
+        alert(message);
+    }
+}
+
+
 // 初始化載入
 onMounted(() => {
   loadEventDetail();

@@ -72,20 +72,18 @@
 
         <section v-if="activities.length > 0" class="s-permanentEvents">
           <div class="m-titleBox">
-            <div class="m-titleBox__txt" data-aos="fade-right" data-aos-delay="200">
-              <h4 class="m-titleDeco"><span>當期</span></h4>
-              <p>報名下一趟星際旅程</p>
-            </div>
           </div>
           <div class="m-permanentList">
             <div v-for="item in activities" :key="item.no" class="m-permanentList__item" data-aos="flip-right"
               data-aos-delay="200">
               <RouterLink :to="{ name: 'event-detail', params: { no: item.no } }">
                 <div class="m-permanentList__img">
-                  <img :src="item.image || '/img/eventcover.jpg'" :alt="item.title" loading="lazy"/>
+                  <img :src="item.image || '/img/eventcover.jpg'" :alt="item.title" loading="lazy" />
                 </div>
 
                 <div v-if="item.isFree" class="free-stamp-logo"></div>
+
+                <div v-if="item.isFull" class="full-stamp-logo"></div>
 
                 <div class="m-permanentList__content">
                   <h4>{{ item.title }}</h4>
@@ -106,7 +104,7 @@
               <p>重溫星空下的美好</p>
             </div>
             <div class="m-titleBox__btn">
-              <RouterLink :to="{ name: 'event-past'}" class="m-arrowRight" data-aos="fade-left" data-aos-delay="200">
+              <RouterLink :to="{ name: 'event-past' }" class="m-arrowRight" data-aos="fade-left" data-aos-delay="200">
                 了解更多
                 <i class="fa-solid fa-satellite" style="color: #ff5449"></i>
               </RouterLink>
@@ -116,7 +114,8 @@
             <div v-for="item in permanentEvents" :key="item.no" class="m-permanentList__item" data-aos="flip-right"
               data-aos-delay="200">
               <RouterLink :to="{ name: 'event-detail', params: { no: item.no } }">
-                <div class="m-permanentList__img"><img :src="item.image || '/img/eventcover.jpg'" :alt="item.title" loading="lazy"/>
+                <div class="m-permanentList__img"><img :src="item.image || '/img/eventcover.jpg'" :alt="item.title"
+                    loading="lazy" />
                 </div>
                 <div class="m-permanentList__content">
                   <h4>{{ item.title }}</h4>
@@ -231,6 +230,7 @@ const mapToCard = (it) => ({
   type: it?.type || it?.Type,
   tag: it?.tag || it?.Tag,
   isFree: it?.fee == "0" || it?.isFree,
+  isFull: it?.status === "已額滿" || it?.Status === "已額滿",
 });
 
 let abort;
@@ -239,15 +239,50 @@ async function load() {
   abort?.abort();
   abort = new AbortController();
   const common = { Tag: query.tag || undefined, IncludePast: false, IncludeFutureRegardlessStatus: true, Sort: "TimeAsc" };
+
+  const SPECIFIC_EVENT_NO = 157;
+
   try {
     await loadFeatured();
-    const [permanentResult, activityResult] = await Promise.all([
+
+
+    const [permanentResult, activityResult, specificActivityResult] = await Promise.all([
+
       getJSON(`/Events?${toQuery({ ...common, Page: 1, PageSize: 4, Status: "已結束" })}`, { signal: abort.signal }),
+
       getJSON(`/Events?${toQuery({ ...common, Page: 1, PageSize: 20, Status: "報名中" })}`, { signal: abort.signal }),
+
+      getJSON(`/Events?${toQuery({ No: SPECIFIC_EVENT_NO, Page: 1, PageSize: 1 })}`, { signal: abort.signal }),
     ]);
+
+
     permanentEvents.value = (permanentResult?.items || []).map(mapToCard).reverse();
-    activities.value = (activityResult?.items || []).map(mapToCard);
+
+
+    let specificEventItem = (specificActivityResult?.items || [])[0];
+
+
+    if (specificEventItem) {
+      specificEventItem.Status = "已額滿";
+      specificEventItem.status = "已額滿";
+    }
+
+    let allActivities = (activityResult?.items || []);
+
+    if (specificEventItem && !allActivities.some(a => (a.no || a.No) === SPECIFIC_EVENT_NO)) {
+      allActivities.push(specificEventItem);
+    }
+
+    allActivities.sort((a, b) => {
+      const dateA = new Date(a.startDate || a.StartDate).getTime();
+      const dateB = new Date(b.startDate || b.StartDate).getTime();
+      return dateA - dateB;
+    });
+
+    activities.value = allActivities.map(mapToCard);
+
     noResult.value = specialEvents.value.length === 0 && permanentEvents.value.length === 0 && activities.value.length === 0;
+
   } catch (e) {
     if (e.name === "AbortError") return;
     console.error("[EventView] load error", e);
@@ -1041,6 +1076,20 @@ page__breadcrumb {
   border-color: white;
   box-shadow: 0 2px 4px rgba(115, 61, 177, 0.5);
 }
+
+.full-stamp-logo {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 70px;
+  height: 70px;
+  z-index: 5;
+  background: url("/img/fullLogo.jpg") center center / contain no-repeat;
+  transform: rotate(-15deg);
+  opacity: 0.95;
+  pointer-events: none;
+}
+
 
 @keyframes spin {
   to {

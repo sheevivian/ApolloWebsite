@@ -1,5 +1,5 @@
 <template>
-  <div id="payBg">
+  <div id="app">
     <header class="cart-header">
       <h1> 線上購物管理 Galactic Shopping Cart</h1>
       <p style="font-size: 16px; text-align: center;">Welcome to Galactic Shopping Cart — where shopping goes beyond the stars.</p>
@@ -8,47 +8,50 @@
     <!-- 時間軸 -->
     <div class="progress-container">
       <div class="step-wrapper" v-for="(step, index) in steps" :key="index">
-        <div class="progress-step" :class="{ active: index <= currentStep }">{{ index + 1 }}</div>
+        <div class="progress-step" :class="{ active: index <= currentStep }">
+          {{ index + 1 }}
+        </div>
         <div class="progress-label">{{ step }}</div>
       </div>
     </div>
 
     <!-- 主要內容：左商品 + 右結帳摘要 -->
+    <main class="main-layout">
+      <!-- 結帳區域 -->
+      <div class="paybox">
+        <img src="/public/img/rocket.gif" alt="跳轉icon" style="width: 300px;">
+        <p>付款成功！感謝您的購買。</p>
+        <p style="color:black; font-size:15px;"> 將在 {{ counter }} 秒後跳轉至訂單頁面... </p>
 
-          <!-- 結帳區域 -->
-    <div class="paybox">
-      <h4 style="font-weight: bold; color: #733DB1;"> <i class="fa-solid fa-circle-check"></i> 感謝您的購買</h4>
-      <div class="payway">
-
-     </div>
-
-      <hr style=" border: 3px dotted black ;">
-
-
-      <br>
-
-<RouterLink to="/shop/paydone"><button class="checkout-btn" >查看訂單</button></RouterLink>
-
-    </div>
+        <!-- 小小 loading 圓圈 -->
+        <div class="loader"></div>
       </div>
-
-
-
-
+    </main>
+  </div>
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from "vue";
-import axios from "axios";
-import Swal from 'sweetalert2';
+// ===== 步驟星星 =====
+import { ref, onMounted } from "vue"
+import { useRouter } from "vue-router"
 
 const steps = ['選擇訂單', '確認訂單', '訂單完成'];
 const currentStep = 2;
-const carts = ref([]);
 
+// 倒數秒數
+const counter = ref(3)
+const router = useRouter()
 
+onMounted(() => {
+  const timer = setInterval(() => {
+    counter.value--
+    if (counter.value === 0) {
+      clearInterval(timer)
+      router.push("/shop/ordercheck") // ✅ 換成你要去的頁面
+    }
+  }, 1000)
+})
 </script>
-
 
 <style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Elsie Swash Caps&display=swap');
@@ -56,84 +59,57 @@ const carts = ref([]);
 body {
   font-family: 'Poppins', sans-serif;
 }
+
 /* ===== 背景與主架構 ===== */
-#payBg {
-  min-height: 200vh;
-  background-image: url("https://cdn.pixabay.com/photo/2017/08/10/00/40/stars-2616537_1280.jpg");
+#app {
+  min-height: 100vh;
+  background-color: white;
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
   color: #fff;
-
 }
 
 .cart-header {
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.15) 0%,
-    rgba(0, 0, 0, 0.819) 100%
-  ),
-  radial-gradient(
-    at top center,
-    rgba(255, 255, 255, 0.40) 0%,
-    rgba(0, 0, 0, 0.40) 120%
-  ) #989898 !important;
-  background-blend-mode: multiply, multiply !important;
-  color: #cdb3ea;
-  padding-top: 3%;
+  position: sticky;
+  margin-top: 2%;
+  background: linear-gradient(135deg, black , #51208e );
+  color: white;
+  padding: 40px 20px;
+  text-align: center;
+  border-bottom: 5px solid #cfc2ff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
 
-  margin-top: 20px;
+.cart-header h1 {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.cart-header p {
+  font-size: 15px;
+  opacity: 0.9;
+}
+
+/* ===== 表格樣式 ===== */
+.product-container {
   display: flex;
   flex-direction:column;
-  justify-content: center;
-  align-items: center;
-   font-family: 'Elsie Swash Caps', 'Microsoft JhengHei', '微軟正黑體', sans-serif;
+  gap: 30px;
+  /* 控制商品與票券之間距離 */
 }
 
-h1 {
-  font-size: 1.8rem;
-  font-weight: bold;
-  margin: 0;
-}
-
-
-
-
-
-/* ===== 總計區塊 ===== */
-.precount {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  font-size: 16px;
-  color: white;
-}
-
-.precount button {
-  background-color: #6c5ce7;
-  border: none;
-  color: white;
-  padding: 16px 16px;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-.precount button:hover {
-  background-color: #e40404;
-}
-
-/* ===== 勾選框樣式 ===== */
-.form-check {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin: 4px 0;
-}
-
-.form-check-input {
-  margin: 0 !important;
+.product-list {
+  margin-bottom: 0;
+  /* 由 main gap 控制上下間距 */
+  margin: 0 auto;
+  width: 850px;
+  flex: 3.5;
+  background-color: white;
+  padding: 20px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  color: #333;
 }
 
 .main-layout {
@@ -143,8 +119,10 @@ h1 {
   margin: 10px;
 }
 
-
-
+.summary-card p {
+  font-size: 16px;
+  margin: 8px 0;
+}
 
 .checkout-btn {
   background-color: #7f26ae;
@@ -159,8 +137,9 @@ h1 {
 }
 
 .checkout-btn:hover {
-  background-color: #5a1983;
+  background-color: #bcaac8;
 }
+
 .main-layout {
   display: flex;
   justify-content: space-between;
@@ -173,77 +152,65 @@ h1 {
   flex: 3;
 }
 
-.right-summary {
-  flex: 1;
-  position: sticky;
-  top: 100px;
-}
-
-
-.delivery-card{ background:#a083b4 ;
-  padding: 20px;
-  margin-right: 80%;
-  width: 500px;
-  border-radius: 5px;
-   border: #8e8e91f9  inset 15px;
-  box-shadow: 0 0 10px rgba(74, 44, 122, 0.3);}
-
-
-  .delivery-card h3 {
-  text-align: center;
-  color: #e7e5eb;
-  margin-bottom: 15px;
-}
 .checkout-btn {
-  width: 30%;
+  width: 100%;
   margin-top: 10px;
   padding: 10px;
-  background-color: #7f26ae;
+  background-color: #bfd9dd;
   color: white;
   border: none;
   border-radius: 8px;
   cursor: pointer;
   transition: 0.3s;
 }
+
 .checkout-btn:hover {
   background-color:#8e63a5;
   scale: 1.05;
 }
 
-/* 時間軸容器 */
+/* === 時間軸 === */
 .progress-container {
   display: flex;
-  justify-content: space-between; /* 三個星星左右平均分布 */
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  /* ⭐ 改成靠左 */
+  width: 70%;
+  margin: 20px 0 -550px 0;
+  margin-left: 5%;
+  /* ⭐ 想往左多少就調這裡 */
   position: relative;
-  margin: 40px auto;
-  width: 90%;       /* 容器寬度佔 90% */
-  max-width: 1200px; /* 可視情況調整最大寬度 */
-  padding: 0 40px;  /* 左右留白 */
 }
 
-/* 底線 */
 .progress-container::before {
-  content: '';
-  background: #8d919491;
+  content: "";
   position: absolute;
-  top: 50%;
-  left: 5%;
-  width: 90%;      /* 拉滿容器 */
-  height: 4px;
-  transform: translateY(-50%);
+  left: 28px;
+  /* ⭐線的位置，越小越靠左 */
+  top: 80px;
+  bottom: 20px;
+  width: 3px;
+  height: 450px;
+  background-color: #7f26ae;
+  /* ✅線顏色回來 */
   z-index: 0;
-  border-radius: 2px;
 }
 
-/* 每個步驟星星 */
-.progress-step {
+.step-wrapper {
+  display: flex;
+  align-items: center;
+  margin: 75px 0;
   position: relative;
   z-index: 1;
-  background-image: linear-gradient(to top, #cd9cf2 0%, #f6f3ff 100%);;
-  color: #f2f2f8;
+  /* ⭐讓星星浮在線上面，不被吃掉 */
+}
+
+.progress-step {
+  z-index: 1;
   width: 60px;
   height: 60px;
+  background: linear-gradient(to top, #e4d4ff, #c3a6ff);
+  color: #fff;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -261,47 +228,44 @@ h1 {
     2% 35%,
     39% 35%
   );
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  padding: 10px;
 }
 
 .progress-step.active {
-  background-image: linear-gradient(to top, #5f72bd 0%, #9b23ea 100%);
-  color: #f2f1fc;
+  background: linear-gradient(to top, #6f43b9, #b06dfc);
 }
 
-/* 標籤 */
 .progress-label {
-  position: absolute;
-  top: 70px;      /* 調整文字與星星距離 */
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.9rem;
-  color: #f0f0f4;
-  opacity: 0.9;
+  margin-top: 10px;
+  font-size: 0.95rem;
+  color: #4a2c7a;
 }
 
-/* 步驟包裹器 */
-.step-wrapper {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
 .paybox{
-  background-color: #dedddd ;
-  color: #7f26ae;
- text-align: center;
- margin: 0 auto;
-width: 850px;
- margin-top: 120px;
- padding: 50px;
+  background-color: white ;
+  color: green;
+  text-align: center;
+  margin: 0 auto;
+  width: 1000px;
+  margin-top: -50px;
+  padding: 20px;
   border-radius: 10px;
-
+  transform: translateY(-50px);
+  /* ✅ 比 margin-top 更有效 */
 }
-.payway{
-  display: flex;
-  justify-content: center;
-  gap: 40px;
 
+.loader {
+  margin: 10px auto;
+  border: 6px solid #c8c8c8;
+  border-top: 6px solid green;
+  border-radius: 50%;
+  width: 35px;
+  height: 35px;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 </style>
-

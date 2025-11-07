@@ -1,7 +1,8 @@
 <script setup>
+/* global bootstrap */
 import Homepage from '@/components/Homepage.vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
 import IntroOverlay from '@/components/IntroOverlay.vue';
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import AOS from "aos";
 import "aos/dist/aos.css";
@@ -9,8 +10,11 @@ import "aos/dist/aos.css";
 const baseFaqsUrl = "https://localhost:7231/api";
 const resultNews = ref({});
 const resultEvents = ref([]);
+const resultExhibis = ref({});
 const carousel = ref(null);
 const router = useRouter();
+
+
 // 將 scrollAmount 設為 0，改用計算卡片寬度來決定每次滾動量
 const scrollAmount = ref(0);
 const showIntro = ref(false);
@@ -32,12 +36,44 @@ async function fetchEvents() {
     } catch (err) { console.error(err); }
 }
 
+// 呼叫展覽
+const fetchExhibis = async () => {
+  try {
+    const response = await fetch(`${ baseFaqsUrl }/Tickets/HomePage`);
+    if (!response.ok) throw new Error('API 取得失敗');
+    const data = await response.json();
+    resultExhibis.value = data; // 將資料存入 ref
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+// 展覽分組
+const pagedExhibis = computed(() => {
+    const perPage = 2
+    const pages = []
+    for (let i = 0; i < resultExhibis.value.length; i += perPage)
+    {
+      pages.push(resultExhibis.value.slice(i, i + perPage))
+    }
+    return pages
+})
+
+
 function formatPermanentEventTime(startDateStr) {
     // 保持不變
     if (!startDateStr) return '時間未定';
     const d = new Date(startDateStr);
     const days = ['日','一','二','三','四','五','六'];
     return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${days[d.getDay()]}) ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+function formatPermanentExhibiTime(dateStr) {
+    // 保持不變
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    const days = ['日','一','二','三','四','五','六'];
+    return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${days[d.getDay()]})`;
 }
 
 // 無限循環資料 (保持不變)
@@ -115,8 +151,9 @@ onMounted(() => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   AOS.init({ duration: 1000, once: false, mirror: true });
 
-  fetchNews();
-  fetchEvents();
+    fetchNews();
+    fetchEvents();
+    fetchExhibis();
 
   // 確保 DOM 渲染後再計算滾動量
   // 使用 requestAnimationFrame 確保 DOM 渲染完畢，比 setTimeout(500) 更精確
@@ -128,6 +165,17 @@ onMounted(() => {
 onBeforeUnmount(() => {
     // 保持不變
 });
+
+  // 展覽更新
+  watch(pagedExhibis, async () => {
+    await nextTick(); // 確保 DOM 已更新
+    const carouselEl = document.getElementById('multiCarousel');
+    if (carouselEl) {
+      // 重新初始化 Bootstrap Carousel
+      const carousel = bootstrap.Carousel.getInstance(carouselEl) || new bootstrap.Carousel(carouselEl, {});
+      carousel.to(0); // 跳到第一頁
+    }
+  });
 </script>
 
 
@@ -193,7 +241,7 @@ onBeforeUnmount(() => {
   <section class="events-hero">
     <div class="events-header">
       <h2 class="events-title">活動資訊</h2>
-      <router-link to="/show/event" class="btn-more btn-position">查看更多消息 →</router-link>
+      <router-link to="/show/event" class="btn-more btn-position">查看更多活動 →</router-link>
     </div>
 
     <div class="carousel-wrapper">
@@ -222,6 +270,115 @@ onBeforeUnmount(() => {
     </div>
   </section>
 
+  <!-- 固定背景圖區 -->
+  <section class="user-hero">
+    <div class="hero-box">
+      <div class="row align-items-center">
+        <!-- 左側文字區（由左滑入） -->
+        <div class="col-lg-5 col-md-12 text-start" data-aos="fade-right" data-aos-delay="200">
+          <p class="fw-bold mb-5" style="font-size: 55px;">加入會員</p>
+          <div class="text-end mt-5">
+            <router-link to="/login" class="btn-sign">立即註冊</router-link>
+          </div>
+        </div>
+
+        <!-- 中間分隔線 -->
+        <div class="col-lg-1 d-none d-lg-flex justify-content-center">
+          <div class="divider"></div>
+        </div>
+
+        <!-- 右側會員好處區（由右滑入） -->
+        <div class="col-lg-6 col-md-12 text-start" data-aos="fade-left" data-aos-delay="300">
+          <ul class="list-unstyled m-0 hero-benefits ">
+            <li><i class="fa-regular fa-thumbs-up mb-3"></i>專屬活動搶先報名，享受優先預約的權益</li>
+            <li><i class="fa-regular fa-thumbs-up mb-3"></i>論壇收藏與留言功能，隨時保存喜歡的文章</li>
+            <li><i class="fa-regular fa-thumbs-up mb-3"></i>生日當月可獲得專屬折扣或驚喜禮品</li>
+            <li class="mb-0"><i class="fa-regular fa-thumbs-up mb-3"></i>商城專屬折價券，享受額外優惠</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 展覽資訊 -->
+  <section class="exhibitions-hero">
+    <div class="exhibitions-header">
+      <h2 class="exhibitions-title">展覽介紹</h2>
+      <router-link to="/show/exhibition" class="btn-more btn-position">查看更多展覽 →</router-link>
+    </div>
+
+    <div id="multiCarousel" class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-inner carousel-box" style="z-index: 1;">
+        <!-- 分頁 CarouselItem -->
+        <div v-for="(page, pageIndex) in pagedExhibis" :key="pageIndex" :class="['carousel-item', { active: pageIndex === 0 }]">
+          <div class="d-flex justify-content-center gap-4 flex-wrap">
+            <RouterLink v-for="exhibi in page"
+              :key="exhibi.ticketNo"
+              :to="`/show/exhibition/${exhibi.ticketNo}`"
+              class="d-flex flex-column text-decoration-none text-black"
+              style="display: block;">
+              <div class="d-flex flex-row bg-white align-items-center" style="width: 890px;">
+                <!-- 展覽圖片 -->
+                <div style="width:400px; height:400px;">
+                  <img :src="exhibi.imageUrl" alt="" style="width:400px; height:400px; object-fit:cover;"/>
+                </div>
+                <!-- 展覽介紹 -->
+                <div class="p-4">
+                  <!-- 分類標籤 -->
+                  <div v-if="exhibi.ticCateName" class="rounded-pill fs-6 fw-bold"
+                    :class="{
+                      'bg-primary text-white': exhibi.ticCateNo === 'TICPER',
+                      'bg-warning text-dark': exhibi.ticCateNo === 'TICPLA',
+                      'bg-danger text-white': exhibi.ticCateNo === 'TICSPE',
+                      'bg-success text-white': exhibi.ticCateNo === 'TICCOA',
+                      'bg-dark text-white': exhibi.ticCateNo === 'TICTHE',
+                    }"
+                    style="width: fit-content; height: 30px; padding: 3px 8px;">
+                    {{ exhibi.ticCateName }}
+                  </div>
+                  <!-- 展覽名稱 -->
+                  <div class="text-limit-2 mt-2 ps-1" style="font-size: 24px; font-weight: bold; color: #000000;">
+                    {{ exhibi.ticketName }}
+                  </div>
+                  <!-- 展覽簡介 -->
+                  <p class="text-limit-6 ps-1 pe-5" style="color: #948F94;">
+                    {{ exhibi.ticketDesc }}
+                  </p>
+                  <div class="text-limit-2">
+                    <!-- 地點 -->
+                    <div class="floorGuide">
+                      <i class="fa-solid fa-location-dot" style="color: #ff5449;"></i>
+                      {{ exhibi.location }}
+                    </div>
+                    <!-- 時間 -->
+                    <template v-if="exhibi.startDate">
+                      <div class="m-expoInfo__date">
+                        <i class="fa-solid fa-clock" style="color: #958e98;"></i>
+                        {{ formatPermanentExhibiTime(exhibi.startDate) }}~{{ formatPermanentExhibiTime(exhibi.endDate) }}
+                      </div>
+                    </template>
+                  </div>
+                </div>
+              </div>
+            </RouterLink>
+          </div>
+        </div>
+      </div>
+      <!-- 左右切換按鈕 -->
+      <button
+        class="carousel-btn left"
+        data-bs-target="#multiCarousel" data-bs-slide="prev">
+        ‹
+      </button>
+      <button
+        class="carousel-btn right"
+        data-bs-target="#multiCarousel"
+        data-bs-slide="next">
+        ›
+      </button>
+    </div>
+  </section>
+
 
 </template>
 
@@ -237,6 +394,58 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 800px;
   background: url("../../public/img/Astronomical_Museum.jpg") center/cover no-repeat fixed;
+}
+
+.user-hero {
+  position: relative;
+  width: 100%;
+  height: 400px;
+  background: url("../../../public/img/Museum_inside.jpg") center/cover no-repeat fixed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.hero-box {
+  background-color: rgba(255, 255, 255, 0.9);
+  width: 1300px;
+  height: auto;
+  padding: 40px 60px;
+  color: #000;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.divider {
+  width: 2px;
+  height: 100px;
+  background-color: #ccc;
+}
+
+.hero-benefits li {
+  font-size: 1.25rem;
+  margin-bottom: 5px;
+}
+
+.hero-benefits {
+  padding-left: 20px;
+}
+
+.btn-sign {
+  display: inline-block;
+  padding: 10px 20px;
+  border: 2px solid #000000ef;
+  color: #000000ef;
+  font-size: 16px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  margin-right: 20px;
+}
+
+.btn-sign:hover {
+  background-color: #ffb400;
+  color: #000;
+  border-color: #ffb400;
 }
 
 /* 浮動新聞卡片 */
@@ -506,4 +715,46 @@ onBeforeUnmount(() => {
   right: 10px;
   margin-top: 5px;
 }
+
+/* 展覽輪播 */
+.exhibitions-hero {
+  margin: 40px 50px 60px 50px;
+}
+
+.exhibitions-header {
+  position: relative;
+}
+
+.exhibitions-title {
+  font-size: 2.2em;
+  color: #fff;
+  font-weight: 300;
+  letter-spacing: 3px;
+  margin-bottom: 30px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #ffb400;
+}
+
+.exhibis-permanentList_item {
+  flex: 0 0 calc(25% - 16px);
+}
+
+.text-limit-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;   /* 顯示 2 行 */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(1.5em * 2); /* 固定高度為 2 行（依字體行高調整） */
+  line-height: 1.5em;
+}
+
+.text-limit-6 {
+  display: -webkit-box;
+  -webkit-line-clamp: 6;   /* 顯示 2 行 */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(1.5em * 6); /* 固定高度為 2 行（依字體行高調整） */
+  line-height: 1.5em;
+}
+
 </style>

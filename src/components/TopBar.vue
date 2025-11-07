@@ -67,7 +67,7 @@
           alt="會員頭貼"
           class="member-avatar"
         />
-        <i v-else class="fi fi-tr-circle-user fs-3"></i>
+        <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center;"></i>
       </RouterLink>
       <!-- 下拉選單 -->
       <ul class="member-dropdown">
@@ -185,7 +185,7 @@ export default {
 
     // ================= 滾動控制 topbar 顏色 =================
     const handleScroll = () => {
-      if (route.path.includes('/shop') || route.path.includes('/member') ) {
+      if (route.path.includes('/shop') || route.path.includes('/member') || route.path.includes('/ticket') ) {
           $(".topbar").addClass("remove");
       } else {
         $(".topbar").removeClass("remove");
@@ -329,11 +329,10 @@ export default {
 /* ================= 會員頭貼樣式 ================= */
 /* 頭貼樣式 */
 .member-avatar {
-  width: 42px;
-  height: 42px;
+  width: 35px;
+  height: 35px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid white;
   transition: all 0.3s ease;
 }
 
