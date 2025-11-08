@@ -229,7 +229,7 @@ export default {
             if (!submenu.contains(e.relatedTarget)) {
               $(submenu).stop(true, true).slideUp(200);
             }
-          }, 500); // 🔹 延長延遲收起時間
+          }, 200); // 🔹 延長延遲收起時間
         });
 
         submenu.addEventListener("mouseenter", () => clearTimeout(hideTimer));

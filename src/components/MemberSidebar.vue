@@ -180,7 +180,6 @@ watch(
     min-height: 100vh;
     background-color: #733db1;
     color: white;
-    z-index: 1000;
     overflow-y: auto;
   }
 
