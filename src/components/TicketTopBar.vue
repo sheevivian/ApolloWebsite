@@ -18,8 +18,8 @@
           <ul>
             <li><RouterLink to="/guide/about">認識天文館</RouterLink></li>
             <li><RouterLink to="/guide/time">開館時間</RouterLink></li>
-            <li><RouterLink to="/guide/ticket">門票資訊</RouterLink></li>
-            <li><RouterLink to="/guide/ticket">館區地圖</RouterLink></li>
+            <li><RouterLink to="/guide/tic">門票資訊</RouterLink></li>
+            <li><RouterLink to="/guide/tic">館區地圖</RouterLink></li>
             <li><RouterLink to="/guide/transport">來館交通</RouterLink></li>
             <li><RouterLink to="/guide/rules">參觀須知</RouterLink></li>
           </ul>
@@ -47,17 +47,19 @@
           <ul>
             <li><RouterLink to="/service/faq">常見問題</RouterLink></li>
             <li><RouterLink to="/service/lostinfo">失物招領</RouterLink></li>
-            <li><RouterLink to="/service/contact">聯絡我們</RouterLink></li>
+            <!-- <li><RouterLink to="/service/contact">聯絡我們</RouterLink></li> -->
           </ul>
         </li>
         <li><RouterLink to="/aboutus" class="nav-link">關於我們</RouterLink></li>
       </ul>
     </nav>
-    <div class="d-flex flex-row justify-content-center align-items-center  me-3" style="list-style: none;">
-      <li>
+    <div class="d-flex flex-row justify-content-center align-items-center" style="list-style: none;">
+      <li class="me-1">
         <RouterLink to="/shop/cart" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
           data-bs-title="購物車" data-bs-trigger="hover">
-          <i class="fi fi-ts-shopping-cart" style="width: 30px; height: 30px; display:flex; align-items: center;"></i>
+          <div style="display: flex; align-items: center; justify-content: center; width: 42px;  height: 42px;">
+            <i class="fi fi-ts-shopping-cart" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
+          </div>
         </RouterLink>
       </li>
     </div>
@@ -72,7 +74,7 @@
           alt="會員頭貼"
           class="member-avatar"
         />
-        <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center;"></i>
+        <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
       </RouterLink>
 
       <div class="member-menu">
@@ -90,7 +92,7 @@
     <!-- 未登入：顯示登入圖示 + 提示 -->
     <li v-else class="member-item-guest" @click="goToLogin">
       <div class="guest-icon">
-        <i class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center;"></i>
+        <i class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
       </div>
       <div class="login-tooltip">請先登入會員</div>
     </li>
@@ -255,7 +257,7 @@ import { ref, watch, watchEffect, onMounted, onBeforeUnmount } from 'vue';
 </script>
 
 
-<style>
+<style scoped>
 /* ================= ticketTopbar ================= */
   .ticketTopbar {
     position: absolute;

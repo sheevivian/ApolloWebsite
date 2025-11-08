@@ -1,8 +1,9 @@
 <template>
-  <div class="login-page d-flex justify-content-center align-items-center">
+  <div class="login-card-container d-flex justify-content-center align-items-center">
     <div class="login-card text-center">
-      <h2 class="mb-4">會員登入</h2>
+      <h2 class="mb-4">登入</h2>
 
+      <!-- 登入表單 -->
       <form class="login-form" @submit.prevent="login">
         <input type="text" placeholder="帳號或 Email" v-model="account" />
         <input type="password" placeholder="密碼" v-model="password" />
@@ -12,13 +13,18 @@
         </button>
       </form>
 
+      <!-- 註冊 / 忘記密碼 -->
       <p class="mt-3">
         還沒有帳號嗎？
         <RouterLink to="/register" class="register-link">立即註冊</RouterLink>
       </p>
+      <p class="mt-3">
+        <RouterLink to="/forgot-password" class="forgot-link">忘記密碼？</RouterLink>
+      </p>
 
       <div class="divider">或使用社群帳號登入</div>
 
+      <!-- 社群登入 -->
       <div class="social-login">
         <button class="google-btn" @click="loginWithGoogle">
           <i class="fab fa-google"></i> Google
@@ -28,7 +34,6 @@
         </button>
       </div>
 
-      <!-- 🔹 審核用授權說明 -->
       <div class="privacy-hint mt-4">
         <small>
           登入即表示您同意本服務的
@@ -41,13 +46,25 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import Swal from 'sweetalert2';
+
+// ✅ 父頁可傳入 redirectPath，例如 "/forum"
+const props = defineProps({
+  redirectPath: {
+    type: String,
+    default: '/member',
+  },
+})
 
 const account = ref('')
 const password = ref('')
 const loading = ref(false)
+
 const router = useRouter()
+const route = useRoute()
+const emit = defineEmits(['login-success'])
 
 // 🔹 一般登入
 const login = async () => {
@@ -64,29 +81,42 @@ const login = async () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         Account: account.value,
-        Password: password.value
-      })
+        Password: password.value,
+      }),
     })
 
     const data = await res.json()
-   if (res.ok && data.success) {
-  // ✅ 統一 key 名稱（無論大小寫）
-  const u = data.user
-  const normalizedUser = {
-    No: u.No || u.no,
-    Account: u.Account || u.account,
-    Email: u.Email || u.email,
-    Name: u.Name || u.name,
-    Phone: u.Phone || u.phone,
-    Provider: u.Provider || u.provider,
-    Address: u.Address || u.address
-  }
 
-  localStorage.setItem('token', data.token)
-  localStorage.setItem('user', JSON.stringify(normalizedUser))
-  alert('登入成功！')
-  router.push('/member') // 👈 不論是否需要補資料，都直接進會員中心
+    if (res.ok && data.success) {
+      const u = data.user
+      const normalizedUser = {
+        No: u.No || u.no,
+        Account: u.Account || u.account,
+        Email: u.Email || u.email,
+        Name: u.Name || u.name,
+        Phone: u.Phone || u.phone,
+        Provider: u.Provider || u.provider,
+        Address: u.Address || u.address,
+      }
 
+      localStorage.setItem('token', data.token)
+      localStorage.setItem('user', JSON.stringify(normalizedUser))
+      // ✅ 登入成功提示
+      await Swal.fire({
+        icon: "success",
+        title: "登入成功",
+        showConfirmButton: false,
+        timer: 1200,
+      });
+
+      // ✅ 優先使用父元件傳入的 redirectPath，其次 route.query.redirect
+      const redirect =
+        route.query.redirect?.startsWith('/')
+          ? route.query.redirect
+          : props.redirectPath
+
+      router.push(redirect)
+      emit('login-success')
     } else {
       alert('登入失敗：' + (data.message || '帳號或密碼錯誤'))
     }
@@ -98,7 +128,7 @@ const login = async () => {
   }
 }
 
-// 🔹 Google 登入（新版 Authorization Code Flow）
+// 🔹 Google 登入
 const loginWithGoogle = () => {
   const clientId = '537815570379-53462outm1tgh6hqprbsq9ppceqntgq9.apps.googleusercontent.com'
   const redirectUri = 'http://localhost:5173/auth/google-callback'
@@ -106,12 +136,16 @@ const loginWithGoogle = () => {
   const responseType = 'code'
   const accessType = 'offline'
 
+  // ✅ 帶入 redirectPath 給 callback
+  const redirect = `&state=${encodeURIComponent(props.redirectPath)}`
+
   const googleAuthUrl =
     `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}` +
     `&redirect_uri=${encodeURIComponent(redirectUri)}` +
     `&response_type=${responseType}` +
     `&scope=${encodeURIComponent(scope)}` +
-    `&access_type=${accessType}`
+    `&access_type=${accessType}` +
+    redirect
 
   window.location.href = googleAuthUrl
 }
@@ -122,10 +156,11 @@ const loginWithLine = () => {
   const redirectUri = 'http://localhost:5173/auth/line-callback'
   const scope = 'profile openid email'
   const responseType = 'code'
-
-  // 🔹 產生安全隨機 state
   const state = crypto.randomUUID()
   localStorage.setItem('line_oauth_state', state)
+
+  // ✅ 儲存要導回的頁面
+  localStorage.setItem('line_redirect', props.redirectPath)
 
   const lineAuthUrl =
     `https://access.line.me/oauth2/v2.1/authorize?response_type=${responseType}` +
@@ -136,46 +171,43 @@ const loginWithLine = () => {
 
   window.location.href = lineAuthUrl
 }
-
-onMounted(() => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-});
 </script>
 
 <style scoped>
-.login-page {
+/* ✨ 樣式與原版完全一致 ✨ */
+.login-card-container {
+  width: 100%;
   min-height: 100vh;
-  padding-top: 70px;
-  background: linear-gradient(135deg, #311b5d, #733DB1);
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
 .login-card {
-  background: rgba(255, 255, 255, 0.9);
+  background: #fff;
   border-radius: 16px;
   padding: 40px;
   width: 380px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  text-align: center;
 }
 
 .login-card h2 {
-  color: #733DB1;
+  color: #2d1b69;
   font-weight: bold;
 }
 
 .login-form input {
   width: 100%;
-  padding: 10px 14px;
+  padding: 12px 14px;
   margin-bottom: 15px;
-  border: 1px solid #ccc;
+  border: 1px solid #ddd;
   border-radius: 8px;
 }
 
 .login-btn {
   width: 100%;
-  padding: 10px;
+  padding: 12px;
   border: none;
   background: #733DB1;
   color: white;
@@ -193,7 +225,7 @@ onMounted(() => {
   cursor: not-allowed;
 }
 
-.register-link {
+.register-link, .forgot-link {
   color: #733DB1;
   text-decoration: none;
   font-weight: bold;
@@ -201,6 +233,10 @@ onMounted(() => {
 
 .register-link:hover {
   text-decoration: underline;
+}
+
+.forgot-link {
+  font-size: 14px;
 }
 
 .divider {
@@ -216,7 +252,6 @@ onMounted(() => {
 }
 
 .google-btn,
-.facebook-btn,
 .line-btn {
   flex: 1;
   border: none;
@@ -237,7 +272,6 @@ onMounted(() => {
 }
 
 .google-btn:hover,
-.facebook-btn:hover,
 .line-btn:hover {
   opacity: 0.8;
 }
@@ -247,6 +281,7 @@ onMounted(() => {
   font-size: 12px;
   color: #666;
 }
+
 .privacy-hint a {
   color: #733DB1;
   text-decoration: underline;

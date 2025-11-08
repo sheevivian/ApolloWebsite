@@ -3,11 +3,11 @@
         <div class="stars-bg"></div>
         <div class="planets-decoration"></div>
 
-<div class="container pt-4 pb-5">
-              <div class="profile-card mx-auto">
+        <div class="container pt-4 pb-5">
+            <div class="profile-card mx-auto">
                 <div class="text-center mb-4">
-                    <h2 class="page-title">編輯個人資料</h2>
-                    <p class="page-subtitle">完善您的星際檔案，探索更多宇宙奧秘</p>
+                    <h2 class="page-title">{{ isRegistering ? '完成註冊' : '編輯個人資料' }}</h2>
+                    <p class="page-subtitle">{{ isRegistering ? '請填寫您的個人資訊以完成註冊' : '完善您的星際檔案，探索更多宇宙奧秘' }}</p>
                 </div>
 
                 <form @submit.prevent="submitProfile">
@@ -86,9 +86,9 @@
                     <div class="button-group mt-4">
                         <button type="submit" class="btn btn-space-primary" :disabled="loading">
                             <i class="fi fi-rr-disk me-2"></i>
-                            {{ loading ? '儲存中...' : '儲存變更' }}
+                            {{ loading ? '處理中...' : (isRegistering ? '完成註冊' : '儲存變更') }}
                         </button>
-                        <button type="button" class="btn btn-space-secondary" @click="confirmBack">
+                        <button v-if="!isRegistering" type="button" class="btn btn-space-secondary" @click="confirmBack">
                             <i class="fi fi-rr-arrow-left me-2"></i>
                             返回會員中心
                         </button>
@@ -103,8 +103,8 @@
                     <i class="fi fi-rr-check"></i>
                 </div>
                 <div class="toast-text">
-                    <strong>更新成功！</strong>
-                    <p>您的資料已儲存，正在返回會員中心...</p>
+                    <strong>{{ toastTitle }}</strong>
+                    <p>{{ toastMessage }}</p>
                 </div>
             </div>
         </transition>
@@ -126,6 +126,10 @@ const selectedAvatar = ref(1)
 const loading = ref(false)
 const hasUnsavedChanges = ref(false)
 const showToast = ref(false)
+const isInitialLoad = ref(true)
+const isRegistering = ref(false) // 🔥 新增：判斷是否為註冊流程
+const toastTitle = ref('更新成功！')
+const toastMessage = ref('您的資料已儲存')
 
 const cities = [
     '台北市','新北市','桃園市','台中市','台南市','高雄市','基隆市','新竹市','嘉義市',
@@ -133,7 +137,6 @@ const cities = [
     '澎湖縣','金門縣','連江縣'
 ]
 
-// 台灣行政區資料
 const cityDistrictMap = {
     '台北市': ['中正區','大同區','中山區','松山區','大安區','萬華區','信義區','士林區','北投區','內湖區','南港區','文山區'],
     '新北市': ['板橋區','三重區','中和區','永和區','新莊區','新店區','樹林區','鶯歌區','三峽區','淡水區','汐止區','瑞芳區','土城區','蘆洲區','五股區','泰山區','林口區','深坑區','石碇區','坪林區','三芝區','石門區','八里區','平溪區','雙溪區','貢寮區','金山區','萬里區','烏來區'],
@@ -157,106 +160,174 @@ const cityDistrictMap = {
     '金門縣': ['金沙鎮','金湖鎮','金寧鄉','金城鎮','烈嶼鄉','烏坵鄉'],
     '連江縣': ['南竿鄉','北竿鄉','莒光鄉','東引鄉']
 }
+
 const districts = computed(() => cityDistrictMap[city.value] || [])
 
-// 頁面載入時抓會員資料
+// 🔥 頁面載入時判斷模式
 onMounted(() => {
-    const userData = localStorage.getItem('user')
-    if (!userData) {
-        alert('請先登入')
-        router.push('/login')
-        return
-    }
-    const user = JSON.parse(userData)
-    name.value = user.Name || ''
-    phone.value = user.Phone || ''
-    selectedAvatar.value = user.AvatarOption || 1
+    // 🔹 檢查是否為註冊流程
+    const tempRegister = localStorage.getItem('tempRegister')
 
-    // 解析地址
-    if (user.Address) {
-        const parts = user.Address.split('|')
-        city.value = parts[0] || ''
-        district.value = parts[1] || ''
-        postalCode.value = parts[2] || ''
-        street.value = parts[3] || ''
+     // ✅ 如果進的是 /register/profile 但沒有暫存資料
+  if (window.location.pathname === '/register/profile' && !tempRegister) {
+    alert('請先從註冊頁開始')
+    router.push('/login')
+    return
+  }
+
+    if (tempRegister) {
+        // 註冊模式
+        isRegistering.value = true
+        console.log('📝 進入註冊模式')
+    } else {
+        // 編輯模式：載入現有會員資料
+        const userData = localStorage.getItem('user')
+        if (!userData) {
+            alert('請先登入')
+            router.push('/login')
+            return
+        }
+
+        const user = JSON.parse(userData)
+        name.value = user.Name || ''
+        phone.value = user.Phone || ''
+        selectedAvatar.value = user.AvatarOption || 1
+
+        if (user.Address) {
+            const parts = user.Address.split('|')
+            city.value = parts[0] || ''
+            district.value = parts[1] || ''
+            postalCode.value = parts[2] || ''
+            street.value = parts[3] || ''
+        }
     }
+
+    hasUnsavedChanges.value = false
+    setTimeout(() => {
+        isInitialLoad.value = false
+    }, 100)
 })
 
 // 欄位變更檢測
 watch([name, phone, city, district, postalCode, street, selectedAvatar], () => {
-    hasUnsavedChanges.value = true
-})
+    if (!isInitialLoad.value) {
+        hasUnsavedChanges.value = true
+    }
+}, { deep: true })
 
 // 當城市改變時，清空區域選擇
-watch(city, () => {
-    district.value = ''
+watch(city, (newCity, oldCity) => {
+    if (newCity !== oldCity && !isInitialLoad.value) {
+        district.value = ''
+    }
 })
 
-// 儲存修改
+// 🔥 修改：提交資料（支援註冊與編輯兩種模式）
+// 🔥 完整的 submitProfile 函數（支援註冊與編輯）
 const submitProfile = async () => {
     if (!name.value || !phone.value) {
         alert('請填寫姓名和手機號碼')
         return
     }
 
-    const token = localStorage.getItem('token')
-    const user = JSON.parse(localStorage.getItem('user') || '{}')
-    if (!token || !user.No) {
-        alert('登入資訊異常，請重新登入')
-        router.push('/login')
-        return
-    }
-
     loading.value = true
     try {
-        // 組合地址
-        const fullAddress = [city.value, district.value, postalCode.value, street.value]
-            .filter(Boolean)
-            .join('|')
+        const fullAddress = `${city.value || ''}|${district.value || ''}|${postalCode.value || ''}|${street.value || ''}`
 
-        // 更新基本資料
-        const res = await fetch('https://localhost:7231/api/Auth/CompleteProfile', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify({
-                Name: name.value,
-                Phone: phone.value,
-                Address: fullAddress
-            })
-        })
+        if (isRegistering.value) {
+            // 🔹 註冊模式：完整註冊流程
+            const tempRegister = JSON.parse(localStorage.getItem('tempRegister') || '{}')
 
-        const data = await res.json()
-        if (res.ok && data.success) {
-            // 更新頭像
-            await fetch(`https://localhost:7231/api/Auth/UpdateAvatar/${user.No}`, {
-                method: 'PUT',
+            const res = await fetch('https://localhost:7231/api/Auth/CompleteRegister', {
+                method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(selectedAvatar.value)
+                body: JSON.stringify({
+                    Account: tempRegister.account,
+                    Email: tempRegister.email,
+                    Password: tempRegister.password,
+                    Name: name.value,
+                    Phone: phone.value,
+                    Address: fullAddress,
+                    AvatarOption: selectedAvatar.value
+                })
             })
 
-            // 更新 localStorage
-            user.Name = name.value
-            user.Phone = phone.value
-            user.Address = fullAddress
-            user.AvatarOption = selectedAvatar.value
-            localStorage.setItem('user', JSON.stringify(user))
+            const data = await res.json()
 
-            // 通知 TopBar 重新載入頭像
-            window.dispatchEvent(new Event('user-updated'))
+            if (res.ok && data.success) {
+                // 清除臨時資料
+                localStorage.removeItem('tempRegister')
 
-            // 顯示成功提示 + 自動跳轉
-            showToast.value = true
-            hasUnsavedChanges.value = false
+                // 顯示成功提示
+                toastTitle.value = '註冊成功！'
+                toastMessage.value = '您的帳號已建立完成，正在前往登入...'
+                showToast.value = true
+                hasUnsavedChanges.value = false
 
-            setTimeout(() => {
-                showToast.value = false
-                router.push('/member')
-            }, 2500)
+                setTimeout(() => {
+                    showToast.value = false
+                    router.push('/login')
+                }, 2500)
+            } else {
+                alert('註冊失敗：' + (data.message || '伺服器未回應'))
+            }
         } else {
-            alert('更新失敗：' + (data.message || '伺服器未回應'))
+            // 🔹 編輯模式：更新現有會員資料
+            const token = localStorage.getItem('token')
+            const user = JSON.parse(localStorage.getItem('user') || '{}')
+
+            if (!token || !user.No) {
+                alert('登入資訊異常，請重新登入')
+                router.push('/login')
+                return
+            }
+
+            const res = await fetch('https://localhost:7231/api/Auth/CompleteProfile', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    Name: name.value,
+                    Phone: phone.value,
+                    Address: fullAddress
+                })
+            })
+
+            const data = await res.json()
+            if (res.ok && data.success) {
+                // 更新頭像
+                await fetch('https://localhost:7231/api/Auth/UpdateAvatar', {
+                  method: 'PUT',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                  },
+                  body: JSON.stringify(selectedAvatar.value)
+                })
+
+                // 更新 localStorage
+                user.Name = name.value
+                user.Phone = phone.value
+                user.Address = fullAddress
+                user.AvatarOption = selectedAvatar.value
+                localStorage.setItem('user', JSON.stringify(user))
+                window.dispatchEvent(new Event('user-updated'))
+
+                // 顯示成功提示
+                toastTitle.value = '更新成功！'
+                toastMessage.value = '您的資料已儲存，正在返回會員中心...'
+                showToast.value = true
+                hasUnsavedChanges.value = false
+
+                setTimeout(() => {
+                    showToast.value = false
+                    router.push('/member')
+                }, 2500)
+            } else {
+                alert('更新失敗：' + (data.message || '伺服器未回應'))
+            }
         }
     } catch (err) {
         console.error(err)
@@ -282,6 +353,7 @@ function handleBeforeUnload(e) {
 onMounted(() => window.addEventListener('beforeunload', handleBeforeUnload))
 onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnload))
 </script>
+
 
 <style scoped>
 /* 🌌 整體背景 */
@@ -352,8 +424,8 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnl
     max-width: 1000px;
     position: relative;
     z-index: 2;
-    max-height: calc(100vh - 80px); /* 限制卡片的最大高度 (100vh 減去上下的留白) */
-    overflow-y: auto; /* 讓卡片內的內容可以單獨滾動 */
+    max-height: none;
+    overflow: visible;
 }
 
 /* 📝 標題樣式 */
@@ -557,57 +629,62 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnl
     transform: translateX(-50%);
     display: flex;
     align-items: center;
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.95), rgba(5, 150, 105, 0.95));
-    backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 16px;
+    background: radial-gradient(circle at 30% 30%, rgba(60, 40, 130, 0.9), rgba(20, 10, 60, 0.95));    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 18px;
     padding: 20px 32px;
-    box-shadow: 0 10px 40px rgba(16, 185, 129, 0.4);
-    color: #fff;
+    box-shadow: 0 0 16px rgba(115, 61, 177, 0.35), 0 0 30px rgba(90, 0, 180, 0.25);    color: #fff;
     font-weight: 500;
     z-index: 3000;
-    animation: slideInBounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-}
+    animation: glow-pulse 4s ease-in-out infinite;
 
-@keyframes slideInBounce {
-    0% { transform: translate(-50%, -100px); opacity: 0; }
-    100% { transform: translate(-50%, 0); opacity: 1; }
-}
+    @keyframes glow-pulse {
+      0%, 100% { box-shadow: 0 0 16px rgba(115, 61, 177, 0.35), 0 0 30px rgba(90, 0, 180, 0.25); }
+      50% { box-shadow: 0 0 22px rgba(140, 90, 255, 0.6), 0 0 45px rgba(115, 61, 177, 0.4); }
+    }
 
-.slide-up-enter-active, .slide-up-leave-active {
-    transition: all 0.5s ease;
-}
+    .slide-up-enter-active, .slide-up-leave-active {
+        transition: all 0.5s ease;
+    }
 
-.slide-up-enter-from, .slide-up-leave-to {
-    transform: translate(-50%, -100px);
-    opacity: 0;
-}
+    .slide-up-enter-from, .slide-up-leave-to {
+        transform: translate(-50%, -100px);
+        opacity: 0;
+    }
 
-.toast-icon {
-    background: rgba(255, 255, 255, 0.25);
-    border-radius: 50%;
-    width: 50px;
-    height: 50px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 24px;
-    margin-right: 16px;
-    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
-}
+    /* 🌟 小圖示的外框 */
+    .toast-icon {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        width: 48px;
+        height: 48px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 22px;
+        margin-right: 16px;
+        box-shadow: 0 0 10px rgba(150, 120, 255, 0.2);
+    }
 
-.toast-text strong {
-    font-size: 18px;
-    display: block;
-    margin-bottom: 4px;
-}
+    .toast-icon i {
+      color: #f2dfff;
+      text-shadow: 0 0 6px rgba(200, 170, 255, 0.4);
+    }
 
-.toast-text p {
-    margin: 0;
-    opacity: 0.95;
-    font-size: 14px;
-}
+    /* ✨ 文字內容 */
+    .toast-text strong {
+        font-size: 18px;
+        display: block;
+        margin-bottom: 4px;
+        color: #fff;
+        letter-spacing: 0.5px;
+    }
 
+    .toast-text p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 14px;
+        color: #dcdcff;
+    }
 /* 📱 響應式設計 */
 @media (max-width: 768px) {
     .profile-card {
@@ -633,5 +710,6 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnl
     .page-title {
         font-size: 24px;
     }
+}
 }
 </style>

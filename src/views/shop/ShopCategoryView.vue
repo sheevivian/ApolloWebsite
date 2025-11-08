@@ -5,6 +5,7 @@
   import ShopCategory from '@/components/ShopCategory.vue';
   import ShopBreadCrumb from '@/components/ShopBreadCrumb.vue';
   import ShopPaginationPart from "@/components/ShopPaginationPart.vue";
+  import Swal from 'sweetalert2';
 
   const baseAddress = 'https://localhost:7231';
   const route = useRoute();
@@ -13,6 +14,10 @@
   const pageSize = ref(10);
   const categoryProducts = ref({ page: 1, pageSize: 10, total: 0, totalPages: 0, items: [] });
   const quantity = ref(1); // 數量
+
+  // ================= 登入狀態 =================
+  const currentUser = ref(null);
+  const isLoggedIn = ref(false);
 
   // 控制 checkbox 狀態
   const showSortOption = ref(false)
@@ -26,6 +31,7 @@
     { value: 'onSale', label: '活動商品優先' },
   ];
 
+  // 取得分類商品
   async function fetchCategoryProducts(page) {
     try{
       const categoryNo = route.params.category;
@@ -71,7 +77,7 @@
 
 
   const productDetail = ref(null); // 存 API 回來的商品詳細資料
-  // 點擊加入購物車按鈕 c
+  // 點擊購物車icon叫modal
   const openCartModal = async (id) => {
     try {
       // 使用 fetch 呼叫 RESTful API
@@ -94,21 +100,35 @@
   const addToCart = async () => {
     if (!productDetail.value) return; // 沒有商品資料就不執行
 
+    // 沒登入請他登入
+    if (!isLoggedIn.value || !currentUser.value?.No) {
+      return Swal.fire({
+        title: "錯誤",
+        text: "請先登入會員",
+        icon: "error",
+        theme: 'dark'
+      });
+    }
+
     // 確保數量合法
     const qty = Math.min(Math.max(quantity.value, 1), productDetail.value.stock);
 
-    // 模擬會員ID，真實可從登入取得
-    const userNo = "11";
+    // 取得token
+    const token = localStorage.getItem('token'); // 取得 Token
+      if (!token) return alert('Token 遺失，請重新登入！');
+
+    const headers = { "Content-Type": "application/json" };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
 
     const payload = {
-      userNo,
+      userNo: currentUser.value.No,
       cartCategory: "商品",
       productNo: productDetail.value.productNo,
       quantity: qty,
     };
 
     try {
-      const res = await fetch(`${baseAddress}/api/Cart/AddToCart`, {
+      const res = await fetch(`${baseAddress}/api/Cart/AddToProductCart`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -116,11 +136,25 @@
       console.log(payload)
 
       if (res.ok) {
-        alert(`已加入購物車 ${qty} 件！`);
+        Swal.fire({
+          title: `已成功加入購物車 ${qty} 件！`,
+          // text: "",
+          icon: "success",
+          theme: 'light',
+          timer: 1500,
+          showConfirmButton: false,
+        });
       } else {
         const errorText = await res.text();
         console.error("加入購物車失敗:", errorText);
-        alert("加入購物車失敗，請稍後再試。");
+        Swal.fire({
+          title: `加入購物車失敗，請稍後再試。`,
+          // text: "",
+          icon: "success",
+          theme: 'light',
+          timer: 1500,
+          showConfirmButton: false,
+        });
       }
     } catch (err) {
       console.error("伺服器錯誤:", err);
@@ -171,6 +205,21 @@
 
   // 網頁載入時自動呼叫 API
   onMounted(() => {
+    // 滾動回頂
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    // 讀登入資訊
+    const token = localStorage.getItem('token');
+    const userData = localStorage.getItem('user');
+
+    if (token && userData) {
+      currentUser.value = JSON.parse(userData);
+      isLoggedIn.value = true;
+    } else {
+      currentUser.value = null;
+      isLoggedIn.value = false;
+    }
+
     fetchCategoryProducts(currentPage.value);
   });
 

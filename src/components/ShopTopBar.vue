@@ -45,55 +45,67 @@
     </nav>
 
 
-    <div class="d-flex flex-row justify-content-center align-items-center me-3 gap-2" style="list-style: none;">
-      <li>
-        <RouterLink to="/"  class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
+    <div class="d-flex flex-row justify-content-center align-items-center" style="list-style: none;">
+      <li class="me-1">
+        <RouterLink to="/"  class="text-white text-decoration-none fs-3"
+          data-bs-toggle="tooltip" data-bs-placement="bottom"
           data-bs-title="官方網站" data-bs-trigger="hover">
-          <i class="fi fi-tr-globe" style="width: 30px;height: 30px; display:flex; align-items: center;"></i>
+            <i class="fi fi-tr-globe" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
         </RouterLink>
       </li>
-      <li>
+      <li v-if="isLoggedIn" class="me-1">
         <RouterLink to="/shop/cart" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
           data-bs-title="購物車" data-bs-trigger="hover">
-          <i class="fi fi-ts-shopping-cart" style="width: 30px; height: 30px; display:flex; align-items: center;"></i>
+            <i class="fi fi-ts-shopping-cart" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
         </RouterLink>
       </li>
+      <li v-else class="me-1">
+        <a @click="showLoginAlert" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
+          data-bs-title="購物車" data-bs-trigger="hover">
+            <i class="fi fi-ts-shopping-cart" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
+        </a>
+      </li>
     </div>
-    <div class="member me-5">
-      <ul>
-        <!-- 已登入：顯示頭貼 + 下拉選單 -->
-        <li class="member-item" v-if="isLoggedIn">
-          <RouterLink to="/member" class="member-link text-white text-decoration-none">
-            <img
-              v-if="userAvatar"
-              :src="userAvatar"
-              alt="會員頭貼"
-              class="member-avatar"
-            />
-            <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center;"></i>
-          </RouterLink>
-
-          <div class="member-menu">
-            <ul class="member-dropdown">
-              <li><RouterLink to="/member/user">個人資料</RouterLink></li>
-              <li><RouterLink to="/member/vip">會員等級</RouterLink></li>
-              <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
-              <li><RouterLink to="/member/like">收藏</RouterLink></li>
-              <li><RouterLink to="/member/setup">設定</RouterLink></li>
-              <li><a href="#" @click.prevent="logout">登出</a></li>
-            </ul>
-          </div>
-        </li>
-
-        <!-- 未登入：顯示登入圖示 + 提示 -->
-        <li v-else class="member-item-guest" @click="goToLogin">
-          <div class="guest-icon">
-            <i class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center;"></i>
-          </div>
-          <div class="login-tooltip">請先登入會員</div>
-        </li>
+  <div class="member me-5">
+    <ul>
+      <!-- 已登入 -->
+      <li class="member-item" v-if="isLoggedIn">
+        <RouterLink
+          to="/member"
+          class="member-link text-white text-decoration-none"
+        >
+        <img
+          v-if="userAvatar"
+          :src="userAvatar"
+          alt="會員頭貼"
+          class="member-avatar"
+        />
+        <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
+      </RouterLink>
+      <!-- 下拉選單 -->
+      <ul class="member-dropdown">
+        <li><RouterLink to="/member">會員中心</RouterLink></li>
+        <li><RouterLink to="/member/profile">個人資料</RouterLink></li>
+        <li><RouterLink to="/member/vip">會員等級</RouterLink></li>
+        <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
+        <li><RouterLink to="/member/like">收藏</RouterLink></li>
+        <li><a href="#" @click.prevent="logout">登出</a></li>
       </ul>
-    </div>
+    </li>
+
+      <!-- 未登入 -->
+      <li v-else class="member-item-guest" @click="goToLogin">
+        <div
+          class="guest-icon"
+          data-bs-toggle="tooltip"
+          data-bs-placement="bottom"
+          title="請先登入會員"
+        >
+          <i class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
+        </div>
+      </li>
+    </ul>
+  </div>
   </header>
 </template>
 
@@ -101,6 +113,7 @@
   /* global bootstrap, $ */
   import { ref, watch, watchEffect, onMounted, onBeforeUnmount } from 'vue';
   import { useRoute, useRouter, RouterLink } from 'vue-router';
+  import Swal from 'sweetalert2';
 
   const route = useRoute();
   const router = useRouter();
@@ -194,6 +207,22 @@
     }
   };
 
+const showLoginAlert = () => {
+  Swal.fire({
+    title: "錯誤",
+    text: "請先登入會員",
+    icon: "error",
+    confirmButtonText: "前往登入",
+    confirmButtonColor: "#733DB1",
+  })
+};
+watch(isLoggedIn, () => {
+  // 每次登入狀態改變，重新初始化 tooltip
+  setTimeout(() => {
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+  }, 100);
+});
+
   // ================= 搜尋功能 =================
 
   // ----------------- 搜尋狀態 -----------------
@@ -257,7 +286,7 @@
     document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
 
     // 下拉選單延遲 + 停留效果（含緩衝區）
-    const navItems = document.querySelectorAll(".nav > ul > li");
+    const navItems = document.querySelectorAll(".nav > ul > li", "member-dropdown > li");
 
     navItems.forEach((item) => {
       const submenu = item.querySelector("ul");
@@ -355,6 +384,11 @@
 
   .shopTopbar.display {
     display: flex;
+
+  }
+
+   .shopTopbar.shopCart {
+    display: none;
 
   }
 
@@ -610,4 +644,118 @@
         color: #FFFFFF;
         background-color: #AE97C7;
     }
+
+    /* ================= 會員頭貼樣式 ================= */
+/* 頭貼樣式 */
+.member-avatar {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  object-fit: cover;
+  transition: all 0.3s ease;
+}
+
+.member-avatar:hover {
+  transform: scale(1.1);
+  border-color: #ffb84d;
+  box-shadow: 0 0 10px rgba(255, 184, 77, 0.6);
+}
+/* ================= 會員中心下拉選單 ================= */
+.member {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.member ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.member-item {
+  position: relative;
+  cursor: pointer;
+}
+
+.member-link {
+  display: inline-block;
+}
+
+.member-dropdown {
+  position: absolute;
+  top: 50px; /* 🔹與 nav 下拉相同高度 */
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  border-radius: 15px;
+  padding: 10px 0;
+  list-style: none;
+  min-width: 170px;
+  display: none;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  z-index: 999;
+}
+
+/* hover 展開效果 */
+.member-item:hover .member-dropdown {
+  display: block;
+  animation: fadeSlideIn 0.3s ease forwards;
+}
+
+/* 保持下拉選單顯示當滑鼠在選單上 */
+.member-dropdown:hover {
+  display: block;
+}
+
+/* 下拉選單項目 */
+.member-dropdown li a {
+  display: inline-block;       /* 讓底線可控 */
+  color: black;
+  border-bottom: 1px solid rgba(184, 180, 180, 0.904);
+  width: 80%;                  /* 控制底線長度 */
+  padding: 8px 0;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.member-dropdown {
+  background: #fff; /* 固定白底 */
+}
+
+.member-dropdown li a:hover {
+  color: #733DB1; /* 字體變紫 */
+}
+
+.member-dropdown li:last-child a {
+  border-bottom: none;
+}
+
+/* ================= 未登入時的提示樣式 ================= */
+.member-item-guest {
+  position: relative;
+  cursor: pointer;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.guest-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+}
+
+.member-item-guest:hover .login-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.member {
+  flex-shrink: 0;
+}
+
 </style>

@@ -22,18 +22,17 @@
           <table class="table table-bordered">
             <thead class="column-header">
               <tr>
-
-
-                <!-- 改成這樣，整個 th 都能點 -->
-<th>
-      <label style="cursor: pointer; display: flex; justify-content: center; align-items: center;">
-        <input type="checkbox"
-               :checked="isAllSelected(category)"
-               @change="toggleSelectAll(category, $event)"
-               style="margin-right: 6px; width: 20px; height: 20px;" />
-        全選
-      </label>
-    </th>
+                <th>
+                  <label style="cursor: pointer; display: flex; justify-content: center; align-items: center;">
+                    <input
+                      type="checkbox"
+                      :checked="isAllSelected(category)"
+                      @change="toggleSelectAll(category, $event)"
+                      style="margin-right: 6px; width: 20px; height: 20px;"
+                    />
+                    全選
+                  </label>
+                </th>
                 <th>圖片</th>
                 <th>名稱</th>
                 <th>數量</th>
@@ -43,131 +42,135 @@
               </tr>
             </thead>
 
-            <tbody>
-              <tr v-for="item in category.cartItems" :key="item.cartItemId">
-                <td><input type="checkbox" v-model="item.selected" /></td>
-                <td><img :src="item.product?.image || item.ticket?.image" alt="" width="80" /></td>
-                <td>
-                  {{ item.product?.name || item.ticket?.name }}
-                  <div v-if="item.ticket?.type" style="font-size: 13px; color: #7f26ae;">票種：{{ item.ticket.type }}</div>
-                </td>
-                <td>
-                  <div class="qty-control">
-                    <button @click="decreaseQty(item)">－</button>
-                    <span>{{ item.quantity }}</span>
-                    <button @click="increaseQty(item)">＋</button>
-                  </div>
-                </td>
-                <td>{{ item.product?.price || item.ticket?.price }}</td>
-                <td>{{ (item.quantity * (item.product?.price || item.ticket?.price)).toLocaleString() }}</td>
-                <td>
-                  <button style="background-color: white;color: #7f26ae;border:none; outline:none;" @click="removeItem(category, item)">
-                    <i class="fa-solid fa-trash"></i>
-                  </button>
-                </td>
-              </tr>
+         <tbody>
+  <!-- ✅ 若該分類完全沒有商品或票券，顯示提示圖示 -->
+  <tr v-if="!category.cartItems || category.cartItems.length === 0">
+    <td colspan="7" style="text-align: center; padding: 40px; color: #7f26ae;">
+      <i class="fa-solid fa-cart-arrow-down" style="font-size: 48px; color: #b89fff; margin-bottom: 12px;"></i>
+      <p style="font-size: 18px; margin-top: 8px;">購物車是空的，請新增商品 🛍️</p>
+    </td>
+  </tr>
 
-              <!-- 寄送方式與分類小計（只算勾選） -->
-              <tr>
-                <td colspan="7" style="background-color: #AE97C7; text-align: center; padding: 15px;">
-                  <button class="add-to-cart"  @click="removeSelected(category)">
-                      刪除勾選商品
-                    </button>
-                    <br>
-                    <div class="delivery-options" style="margin: 0 auto;">
-                  <div class="form-check" style="color: white; display:inline-block; margin-right:12px;">
-                    <input class="form-check-input" type="radio" :name="`shipping-${category.no}`" value="pickup" v-model="category.shipping" />
-                    <label class="form-check-label">現場取貨</label>
-                  </div>
-                      <div
-      class="form-check"
-      style="color: white; display: inline-block; margin-right: 12px;"
-    >
-      <input
-        class="form-check-input"
-        type="radio"
-        :name="`shipping-${category.no}`"
-        value="delivery"
-        v-model="category.shipping"
-        @change="openDeliveryModal"
-      />
-      <label class="form-check-label">
-        寄送到家
-        <span style="color: #0e3881; font-size: 12px;">（運費 60 元）</span>
-      </label>
-    </div>
+  <!-- ✅ 否則列出該分類商品 -->
+  <tr v-else v-for="item in category.cartItems" :key="item.cartItemId">
+    <td><input type="checkbox" v-model="item.selected" /></td>
+    <td><img :src="item.product?.image || item.ticket?.image" alt="" width="80" /></td>
+    <td>
+      {{ item.product?.name || item.ticket?.name }}
+      <div v-if="item.ticket?.type" style="font-size: 13px; color: #7f26ae;">票種：{{ item.ticket.type }}</div>
+      <div v-if="item.ticket?.type" style="font-size: 13px; color: #7f26ae;">使用日期：{{ formatDate(item.ticket.ticketDate) }}</div>
+    </td>
+    <td>
+      <div class="qty-control">
+        <button @click="decreaseQty(item)">－</button>
+        <span>{{ item.quantity }}</span>
+        <button @click="increaseQty(item)">＋</button>
+      </div>
+    </td>
+    <td>{{ item.product?.price || item.ticket?.price }}</td>
+    <td>{{ (item.quantity * (item.product?.price || item.ticket?.price)).toLocaleString() }}</td>
+    <td>
+      <button
+        style="background-color: white;color: #7f26ae;border:none; outline:none;"
+        @click="removeItem(category, item)"
+      >
+        <i class="fa-solid fa-trash"></i>
+      </button>
+    </td>
+  </tr>
 
-                   </div>
+  <!-- ✅ 只有有商品時才顯示分類小計與運送選項 -->
+  <tr v-if="category.cartItems && category.cartItems.length > 0">
+    <td colspan="7" style="background-color: #AE97C7; text-align: center; padding: 15px;">
+      <button class="add-to-cart" @click="removeSelected(category)">刪除勾選商品</button>
+      <br>
 
+      <!-- 票券分類：只顯示自取 -->
+      <div v-if="category.cartItems.every(item => item.ticket)" style="text-align:center; color:white; margin-top:8px;">
+        <div class="form-check" style="display:inline-block;">
+          <input
+            class="form-check-input"
+            type="radio"
+            :name="`shipping-${category.no}`"
+            value="pickup"
+            v-model="category.shipping"
+          />
+          <label class="form-check-label">現場取貨（僅票券可用）</label>
+        </div>
+      </div>
 
+      <!-- 商品分類：可自取或宅配 -->
+      <div v-else class="delivery-options" style="margin: 0 auto;">
+        <div class="form-check" style="color: white; display:inline-block; margin-right:12px;">
+          <input
+            class="form-check-input"
+            type="radio"
+            :name="`shipping-${category.no}`"
+            value="pickup"
+            v-model="category.shipping"
+          />
+          <label class="form-check-label">現場取貨</label>
+        </div>
+        <div
+          class="form-check"
+          style="color: white; display: inline-block; margin-right: 12px;"
+        >
+          <input
+            class="form-check-input"
+            type="radio"
+            :name="`shipping-${category.no}`"
+            value="delivery"
+            v-model="category.shipping"
+            @change="openDeliveryModal"
+          />
+          <label class="form-check-label">
+            寄送到家
+            <span style="color: #0e3881; font-size: 12px;">（運費 60 元）</span>
+          </label>
+        </div>
+      </div>
 
-                  <!-- 顯示該分類小計資訊（只算勾選） -->
-                  <div style="margin-top:12px; color:white;">
-                    <p style="margin:4px 0;">分類數量（已勾選）：{{ categorySelectedQty(category) }}</p>
-                    <p style="margin:4px 0;">分類小計（已勾選）：{{ categorySelectedPrice(category).toLocaleString() }}</p>
-                    <p style="margin:4px 0;">分類運費：{{ categorySelectedQty(category) > 0 && category.shipping === 'delivery' ? 60 : 0 }}</p>
-                    <p style="margin:4px 0;"><strong>分類應付（已勾選）：{{ (categorySelectedPrice(category) + (categorySelectedQty(category) > 0 && category.shipping === 'delivery' ? 60 : 0)).toLocaleString() }}</strong></p>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
+      <!-- 顯示該分類小計資訊（只算勾選） -->
+      <div style="margin-top:12px; color:white;">
+        <p style="margin:4px 0;">分類數量（已勾選）：{{ categorySelectedQty(category) }}</p>
+        <p style="margin:4px 0;">分類小計（已勾選）：{{ categorySelectedPrice(category).toLocaleString() }}</p>
+        <p style="margin:4px 0;">分類運費：{{ categorySelectedQty(category) > 0 && category.shipping === 'delivery' ? 60 : 0 }}</p>
+        <p style="margin:4px 0;">
+          <strong>分類應付（已勾選）：{{ (categorySelectedPrice(category) + (categorySelectedQty(category) > 0 && category.shipping === 'delivery' ? 60 : 0)).toLocaleString() }}</strong>
+        </p>
+      </div>
+    </td>
+  </tr>
+</tbody>
+
           </table>
         </div>
+      </div>
 
-
+      <aside class="right-summary">
         <div class="summary-card">
           <h3>結帳摘要</h3>
           <p>總數量：{{ totalSelectedQuantity }}</p>
           <p>總金額：{{ totalSelectedPrice.toLocaleString() }}</p>
-              <!-- 你的原始按鈕 -->
-    <button class="add-to-cart" style="width: 120px; font-size: 13px; margin-right:8px;" @click="chooseCoupon">
-      選擇優惠
-    </button>
 
-    <!-- 顯示選擇的優惠券 -->
-    <div v-if="selectedCoupon" style="margin-top: 10px;">
-      <p style="color: red;">已選擇優惠券：{{ selectedCoupon.promotionName }}</p>
+          <button class="add-to-cart" style="width: 120px; font-size: 13px; margin-right:8px;" @click="chooseCoupon">
+            選擇優惠
+          </button>
 
-
-    </div>
-
+          <div v-if="selectedCoupon" style="margin-top: 10px;">
+            <p style="color: red;">已選擇優惠券：{{ selectedCoupon.promotionName }}</p>
+          </div>
 
           <p>運費總計（已勾選）：{{ totalSelectedShipping }}</p>
           <hr />
           <p><strong>應付金額（已勾選）：{{ (totalSelectedPrice + totalSelectedShipping - discountAmount).toLocaleString() }}</strong></p>
           <button class="checkout-btn" @click="goCheckout">準備結帳</button>
         </div>
-      </div>
-
-      <!-- 右側：結帳摘要（匯總勾選） -->
-      <aside class="right-summary">
-        <div v-if="anyDeliverySelected" class="summary-card">
-          <h3>出貨資訊</h3>
-          <div class="mb-3">
-            <label class="form-label">收件人</label>
-            <input type="text" class="form-control" id="recipient-name" placeholder="李小龍">
-          </div>
-          <div class="mb-3">
-            <label class="form-label">收件電話</label>
-            <input type="text" class="form-control" id="recipient-tel" placeholder="09xx-xxx-xxx">
-          </div>
-          <div class="mb-3">
-            <label class="form-label">收件地址</label>
-            <input type="text" class="form-control" id="recipient-address" placeholder="桃園市中壢區...">
-          </div>
-          <div class="mb-3">
-            <label class="form-label">備註</label>
-            <textarea class="form-control" id="order-note" rows="2"></textarea>
-          </div>
-          <div class="d-grid">
-            <button id="confirm-info" class="checkout-btn">確認出貨資訊</button>
-          </div>
-        </div>
-
       </aside>
     </div>
   </div>
 </template>
+
 
 <script setup>
 import { ref, onMounted, computed } from "vue";
@@ -182,9 +185,13 @@ const baseAddress = "https://localhost:7231";
 const steps = ['選擇商品', '準備結帳', '購買完成'];
 const currentStep = 0;
 
-// ===== 購物車資料 =====
+// ()==== 登入狀態 =====
+const currentUser = ref(null);
+const isLoggedIn = ref(false);
+
+// ()===== 購物車資料 =====
 const carts = ref([]);
-const userNo = "11";
+// const userNo = "11";
 
 // ===== 優惠券相關 =====
 const promotions = ref([]);
@@ -197,19 +204,50 @@ const router = useRouter();
 
 // ===== 取得購物車與優惠券 =====
 onMounted(async () => {
+  // ()滾動回頂
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  // ()讀登入資訊
+  const token = localStorage.getItem('token');
+  const userData = localStorage.getItem('user');
+
+  if (token && userData) {
+    currentUser.value = JSON.parse(userData);
+    isLoggedIn.value = true;
+  } else {
+    currentUser.value = null;
+    isLoggedIn.value = false;
+  }
+
   try {
+    // ()取得token
+    const token = localStorage.getItem('token'); // 取得 Token
+      if (!token) return alert('Token 遺失，請重新登入！');
+
+    const headers = { "Content-Type": "application/json" };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+    // ()取得成功後存入userNo
+    const userNo = currentUser.value.No;
+
     const res = await axios.get(`${ baseAddress }/api/Cart/user/${ userNo }/withCategories`);
     carts.value = res.data.map(c => ({
       ...c,
       shipping: "pickup",
-      cartItems: c.cartItems.map(item => ({ ...item, selected: false }))
+      cartItems: c.cartItems.map(item => ({
+        ...item,
+        // ✅ 自動補上 productId / ticketId，避免 null
+        productId: item.productId ?? item.product?.no ?? item.product?.id ?? null,
+        ticketId: item.ticketId ?? item.ticket?.no ?? item.ticket?.id ?? null,
+        selected: false
+      }))
     }));
+    console.log(carts.value);
   } catch (err) {
     console.error("❌ 取得購物車資料失敗:", err);
   }
 
   try {
-    const res = await axios.get("https://localhost:7231/api/Promotion/active");
+    const res = await axios.get(`${ baseAddress }/api/Promotion/active`);
     promotions.value = res.data;
   } catch (err) {
     console.error("❌ 載入優惠券失敗:", err);
@@ -218,7 +256,7 @@ onMounted(async () => {
 
 // ===== 數量增減 =====
 const increaseQty = async (item) => {
-  if (item.quantity >= 10) {
+  if (item.quantity >= 5) {
     Swal.fire({ icon: 'info', title: '提醒', text: '如需更多請洽客服', confirmButtonColor: '#3085d6' });
     return;
   }
@@ -233,7 +271,45 @@ const decreaseQty = async (item) => {
   }
 };
 
-// ===== 刪除 =====
+async function removeSelected(category) {
+  const selectedItems = category.cartItems.filter(item => item.selected);
+
+  if (!selectedItems.length) {
+    Swal.fire({ icon: 'info', title: '請先勾選商品' });
+    return;
+  }
+
+  const result = await Swal.fire({
+    title: `確定刪除 ${selectedItems.length} 件商品嗎？`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: '刪除',
+    cancelButtonText: '取消',
+  });
+
+  if (!result.isConfirmed) return;
+
+  try {
+    const res = await axios.delete(`${baseAddress}/api/cart/items`, {
+      headers: { "Content-Type": "application/json" },
+      data: selectedItems.map(i => i.cartItemId)
+    });
+
+    console.log('後端回傳:', res.data);
+
+    if (!res.data || res.data.deletedItemsCount === 0) {
+      Swal.fire({ icon: 'warning', title: '⚠️ 沒有刪除任何資料' });
+      return;
+    }
+
+    category.cartItems = category.cartItems.filter(item => !item.selected);
+    Swal.fire({ icon: 'success', title: `✅ 已刪除 ${res.data.deletedItemsCount} 項`, showConfirmButton: false, timer: 1200 });
+  } catch (err) {
+    console.error('❌ 批次刪除失敗:', err);
+    Swal.fire({ icon: 'error', title: '刪除失敗', text: '請稍後再試' });
+  }
+}
+
 async function removeItem(category, item) {
   const result = await Swal.fire({
     title: '🚀 確定刪除此商品嗎？',
@@ -243,27 +319,25 @@ async function removeItem(category, item) {
     cancelButtonText: '取消',
     confirmButtonColor: '#ff4d6d',
   });
-  if (result.isConfirmed) {
+  if (!result.isConfirmed) return;
+
+  try {
+    const res = await axios.delete(`${baseAddress}/api/cart/items`, {
+      headers: { "Content-Type": "application/json" },
+      data: [item.cartItemId]
+    });
+    console.log('後端回傳:', res.data);
+
+    if (!res.data || res.data.deletedItemsCount === 0) {
+      Swal.fire({ icon: 'warning', title: '⚠️ 沒有刪除任何資料' });
+      return;
+    }
+
     category.cartItems = category.cartItems.filter(ci => ci.cartItemId !== item.cartItemId);
     Swal.fire({ icon: 'success', title: '✅ 刪除成功', showConfirmButton: false, timer: 1200 });
-  }
-}
-
-async function removeSelected(category) {
-  const selectedItems = category.cartItems.filter(item => item.selected);
-  if (!selectedItems.length) {
-    Swal.fire({ icon: 'info', title: '請先勾選商品' });
-    return;
-  }
-  const result = await Swal.fire({
-    title: `確定刪除 ${selectedItems.length} 件商品嗎？`,
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonText: '刪除',
-  });
-  if (result.isConfirmed) {
-    category.cartItems = category.cartItems.filter(item => !item.selected);
-    Swal.fire({ icon: 'success', title: '✅ 刪除成功', showConfirmButton: false, timer: 1200 });
+  } catch (err) {
+    console.error('❌ 刪除失敗:', err);
+    Swal.fire({ icon: 'error', title: '刪除失敗', text: '請稍後再試' });
   }
 }
 
@@ -280,40 +354,54 @@ function toggleSelectAll(category, event) {
 // ===== 更新 API =====
 const updateCart = async (item) => {
   try {
-    await axios.put(`https://localhost:7231/api/CartItem/${item.cartItemId}`, { quantity: item.quantity });
+    await axios.put(`${ baseAddress }/api/CartItem/${item.cartItemId}`, { quantity: item.quantity });
   } catch (err) {
     console.error("❌ 更新購物車失敗:", err);
   }
 };
 
 // ===== 計算勾選數量與金額 =====
-const categorySelectedQty = (category) => category.cartItems.filter(i => i.selected).reduce((sum, i) => sum + (i.quantity || 0), 0);
-const categorySelectedPrice = (category) => category.cartItems.filter(i => i.selected).reduce((sum, i) => sum + (i.quantity * (i.product?.price || i.ticket?.price || 0)), 0);
+const categorySelectedQty = (category) =>
+  category.cartItems.filter(i => i.selected).reduce((sum, i) => sum + (i.quantity || 0), 0);
 
-const totalSelectedQuantity = computed(() => carts.value.reduce((sum, cat) => sum + categorySelectedQty(cat), 0));
-const totalSelectedPrice = computed(() => carts.value.reduce((sum, cat) => sum + categorySelectedPrice(cat), 0));
-const totalSelectedShipping = computed(() => carts.value.reduce((sum, cat) => categorySelectedQty(cat) > 0 && cat.shipping === "delivery" ? sum + 60 : sum, 0));
-const finalSelectedTotal = computed(() => totalSelectedPrice.value + totalSelectedShipping.value - discountAmount.value);
+const categorySelectedPrice = (category) =>
+  category.cartItems.filter(i => i.selected).reduce((sum, i) => sum + (i.quantity * (i.product?.price || i.ticket?.price || 0)), 0);
 
+const totalSelectedQuantity = computed(() =>
+  carts.value.reduce((sum, cat) => sum + categorySelectedQty(cat), 0)
+);
 
+const totalSelectedPrice = computed(() =>
+  carts.value.reduce((sum, cat) => sum + categorySelectedPrice(cat), 0)
+);
+
+const totalSelectedShipping = computed(() =>
+  carts.value.reduce((sum, cat) =>
+    categorySelectedQty(cat) > 0 && cat.shipping === "delivery" ? sum + 60 : sum, 0)
+);
+
+const finalSelectedTotal = computed(() =>
+  totalSelectedPrice.value + totalSelectedShipping.value - discountAmount.value
+);
 
 // ===== 選擇優惠券 =====
 const chooseCoupon = async () => {
   const result = await Swal.fire({
     title: "選擇優惠券",
     html: `
-      <div id="coupon-container" style="display: flex; flex-direction: column; gap: 12px; max-height: 300px; overflow-y: auto;">
+      <div id="coupon-container" style="display:flex;flex-direction:column;gap:12px;max-height:300px;overflow-y:auto;">
         ${promotions.value
           .sort((a,b) => new Date(a.endDate) - new Date(b.endDate))
           .map(p => `
-            <div class="coupon-card" data-id="${p.promotionNo}" style="margin:0 auto;width:80%;padding:20px;border-left:3px dashed white;background-image: linear-gradient(to right,#28004D,#8600FF);color:white;cursor:pointer;">
+            <div class="coupon-card" data-id="${p.promotionNo}"
+              style="margin:0 auto;width:80%;padding:20px;border-left:3px dashed white;
+                     background-image:linear-gradient(to right,#28004D,#8600FF);color:white;cursor:pointer;">
               <h3 style="margin:0;color:white;">${p.promotionName}</h3>
               <p style="margin:4px 0;font-size:14px;color:#ddd;">${p.rules.map(r => r.description).join("<br>")}</p>
               ${p.endDate ? `<p style="color:#00f0ff;font-weight:bold;">到期日：${new Date(p.endDate).toLocaleDateString()}</p>` : ''}
             </div>
-          `).join('') }
-      </div>
-    `,
+          `).join('')}
+      </div>`,
     showCancelButton: true,
     showConfirmButton: false,
     didOpen: () => {
@@ -337,38 +425,28 @@ const chooseCoupon = async () => {
         let discount = 0;
         let canUseCoupon = true;
 
-        // 固定金額折扣 + 門檻檢查
         const fixedRules = coupon.rules.filter(r => r.discountValue && r.ruleType === 'FixedAmount');
         if (fixedRules.length) {
           const maxCondition = fixedRules.reduce((max, r) => Math.max(max, r.conditionAmount || 0), 0);
-          if (totalPrice >= maxCondition) {
-            discount += fixedRules.reduce((sum,r)=>sum+r.discountValue,0);
-          } else {
+          if (totalPrice >= maxCondition)
+            discount += fixedRules.reduce((sum, r) => sum + r.discountValue, 0);
+          else {
             canUseCoupon = false;
-            Swal.fire({
-              icon:'warning',
-              title:'未達使用本券標準',
-              text:`本券需消費滿 ${maxCondition.toLocaleString()} 元`
-            });
-            // 清空資料
+            Swal.fire({ icon:'warning', title:'未達使用本券標準', text:`本券需消費滿 ${maxCondition.toLocaleString()} 元` });
             selectedCoupon.value = null;
             discountAmount.value = 0;
             checkoutStore.setDiscount(0);
             checkoutStore.setAmountPayable(totalPrice);
             checkoutStore.clearCoupon?.();
-            return; // 不繼續往下執行
+            return;
           }
         }
 
-        // 百分比折扣
-        const percentageRule = coupon.rules.find(r => r.ruleType==='Percentage');
-        if (percentageRule && canUseCoupon) {
+        const percentageRule = coupon.rules.find(r => r.ruleType === 'Percentage');
+        if (percentageRule && canUseCoupon)
           discount += totalPrice * (1 - (percentageRule.discountValue ?? 1));
-        }
 
         const amountPayable = totalPrice - discount;
-
-        // ✅ 成功套用
         if (canUseCoupon) {
           selectedCoupon.value = coupon;
           discountAmount.value = discount;
@@ -381,7 +459,7 @@ const chooseCoupon = async () => {
           Swal.fire({
             icon: "success",
             title: "已選擇優惠券",
-            html: `<b>名稱：</b>${coupon.promotionName}<br>折扣金額：${discount.toLocaleString()} 元<br>應付：${amountPayable.toLocaleString()} 元`,
+            html: `<b>名稱：</b>${coupon.promotionName}<br>折扣金額：${discount.toLocaleString()} 元<br>應付：${amountPayable.toLocaleString()} 元`
           });
         }
       });
@@ -389,42 +467,43 @@ const chooseCoupon = async () => {
   });
 };
 
-
-// ===== 結帳 =====
-// ===== 結帳 =====
+// ===== 結帳處理 =====
 async function goCheckout() {
   const selected = carts.value.flatMap(cat =>
-    cat.cartItems.filter(i => i.selected).map(i => ({ ...i, shipping: cat.shipping || 'pickup' }))
+    cat.cartItems
+      .filter(i => i.selected)
+      .map(i => ({
+        cartItemId: i.cartItemId,
+        productId: i.productId ?? i.product?.no ?? i.product?.id ?? null,
+        ticketId: i.ticketId ?? i.ticket?.no ?? i.ticket?.id ?? null,
+        quantity: i.quantity,
+        product: i.product ? { ...i.product } : null,
+        ticket: i.ticket ? { ...i.ticket } : null,
+        shipping: cat.shipping || "pickup"
+      }))
   );
 
   if (!selected.length) {
-    await Swal.fire({ icon:'info', title:'請先勾選商品' });
+    await Swal.fire({ icon: "info", title: "請先勾選商品" });
     return;
   }
 
-  const totalQuantity = selected.reduce((sum, item) => sum + (item.quantity || 0), 0);
-  const totalPrice = selected.reduce((sum, item) => sum + (item.quantity * (item.product?.price ?? item.ticket?.price ?? 0)), 0);
+  const totalQuantity = selected.reduce((s, it) => s + (it.quantity || 0), 0);
+  const totalPrice = selected.reduce((s, it) => s + it.quantity * (it.product?.price ?? it.ticket?.price ?? 0), 0);
 
   let discount = 0;
   let canUseCoupon = true;
 
   if (selectedCoupon.value) {
     const coupon = selectedCoupon.value;
-
-    // 固定金額折扣
-    const fixedRules = coupon.rules.filter(r => r.discountValue && r.ruleType === 'FixedAmount');
+    const fixedRules = coupon.rules.filter(r => r.discountValue && r.ruleType === "FixedAmount");
     if (fixedRules.length) {
-      const maxCondition = fixedRules.reduce((max, r) => Math.max(max, r.conditionAmount || 0), 0);
-      if (totalPrice >= maxCondition) {
-        discount += fixedRules.reduce((sum,r)=>sum+r.discountValue,0);
-      } else {
+      const maxCondition = fixedRules.reduce((m, r) => Math.max(m, r.conditionAmount || 0), 0);
+      if (totalPrice >= maxCondition)
+        discount += fixedRules.reduce((sum, r) => sum + r.discountValue, 0);
+      else {
         canUseCoupon = false;
-        await Swal.fire({
-          icon:'warning',
-          title:'未達使用本券標準',
-          text:`本券需消費滿 ${maxCondition.toLocaleString()} 元`
-        });
-        // 清空資料
+        await Swal.fire({ icon: "warning", title: "未達使用本券標準", text: `本券需消費滿 ${maxCondition.toLocaleString()} 元` });
         selectedCoupon.value = null;
         discountAmount.value = 0;
         checkoutStore.setDiscount(0);
@@ -433,35 +512,48 @@ async function goCheckout() {
       }
     }
 
-    // 百分比折扣
-    const percentageRule = coupon.rules.find(r => r.ruleType==='Percentage');
-    if (percentageRule && canUseCoupon) {
+    const percentageRule = coupon.rules.find(r => r.ruleType === "Percentage");
+    if (percentageRule && canUseCoupon)
       discount += totalPrice * (1 - (percentageRule.discountValue ?? 1));
-    }
   }
 
   if (!canUseCoupon) discount = 0;
 
   const amountPayable = totalPrice - discount;
+  const shippingFee = carts.value.reduce(
+    (sum, cat) => cat.cartItems.some((i) => i.selected) && cat.shipping === "delivery" ? sum + 60 : sum,
+    0
+  );
 
-  discountAmount.value = discount;
   checkoutStore.setDiscount(discount);
   checkoutStore.setAmountPayable(amountPayable);
-  checkoutStore.setSelectedItems(selected);
+ checkoutStore.setSelectedItems(
+  selected.map(i => ({
+    ...i,
+      ProductNo: i.productId ?? i.product?.no ?? i.product?.id ?? null,
+    TicketNo: i.ticketId ?? i.ticket?.no ?? i.ticket?.id ?? null,
+    shipping: i.shipping || 'pickup'
+    // ✅ 再次保險補上 productId / ticketId，確保非 null
 
-  // ✅ 改成 await，保證執行順序
+  }))
+);
+  checkoutStore.setShippingFee(shippingFee);
+  checkoutStore.setCouponName(selectedCoupon.value?.promotionName ?? null);
+
   const result = await Swal.fire({
-    icon: 'success',
-    title: '即將結帳',
+    icon: "success",
+    title: "即將結帳",
     html: `
       你選擇了 <b>${totalQuantity}</b> 件商品<br>
       總金額：<b>${totalPrice.toLocaleString()}</b> 元<br>
       折扣：<b>${discount.toLocaleString()}</b> 元<br>
-      應付：<b>${amountPayable.toLocaleString()}</b> 元
+      運費：<b>${shippingFee.toLocaleString()}</b> 元<br>
+      應付：<b>${(totalPrice - discount + shippingFee).toLocaleString()}</b> 元
+
     `,
-    confirmButtonText: '確認前往結帳',
-    allowOutsideClick: false, // 防止中斷
-    focusConfirm: true,
+    confirmButtonText: "確認前往結帳",
+    allowOutsideClick: false,
+    focusConfirm: true
   });
 
   if (result.isConfirmed) {
@@ -470,9 +562,17 @@ async function goCheckout() {
   }
 }
 
-
+// 日期格式化
+function formatDate(DateStr) {
+  // 保持不變
+  if (!DateStr) return '';
+  const d = new Date(DateStr);
+  const days = ['日','一','二','三','四','五','六'];
+  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${days[d.getDay()]})`;
+}
 
 </script>
+
 
 
 
@@ -486,6 +586,7 @@ async function goCheckout() {
   color: #333;
   font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
   padding-bottom: 40px;
+
 }
 
 /* === 頁首 === */
@@ -496,10 +597,11 @@ async function goCheckout() {
   margin-top: 2%;
   background: linear-gradient(135deg, black , #51208e );
   color: white;
-  padding: 60px 10px;
+  padding: 15px 10px;
   text-align: center;
   border-bottom: 5px solid #cfc2ff;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+  margin-bottom: 20px;
 }
 
 .cart-header h1 {
@@ -579,18 +681,19 @@ async function goCheckout() {
   align-items: flex-start;
   gap: 40px;
   width: 90%;
-  margin-left: 22%;
+  margin-left: 20%;
   margin-top: -30px;   /* ⭐往上拉多少自己改 */
 }
 
 /* === 左邊商品區 === */
 .left-section {
-  flex: 2.8;
+
+  flex: 1.8;
 }
 
 .product-list {
   margin-bottom: 40px;
-
+ width: 80%;
   background-color: #ffffff;
   border-radius: 10px;
   border: 2px solid #d9c3f5;
@@ -680,9 +783,10 @@ async function goCheckout() {
 
 /* === 右側摘要卡片 === */
 .right-summary {
-  flex: 1.5;
+  flex: 1.2;
   position: sticky;
   top: 100px;
+  right: 10px;
 }
 
 .summary-card {
@@ -694,6 +798,7 @@ async function goCheckout() {
   box-shadow: 0 4px 12px rgba(74, 44, 122, 0.25);
   width: 100%;
   margin-bottom: 25px;
+
 }
 
 .summary-card h3 {
@@ -732,20 +837,6 @@ async function goCheckout() {
   transform: translateY(-2px);
 }
 
-/* === 出貨資訊卡 === */
-.delivery-card {
-  background: #f0e6ff;
-  padding: 20px;
-  border-radius: 10px;
-  border: 2px solid #d2b9f6;
-  box-shadow: 0 4px 8px rgba(122, 86, 182, 0.2);
-}
-
-.delivery-card h3 {
-  text-align: center;
-  color: #4a2c7a;
-  margin-bottom: 15px;
-}
 
 /* === 表單樣式 === */
 .form-label {
@@ -790,5 +881,3 @@ async function goCheckout() {
   transition: all 0.2s ease;
 }
 </style>
-
-

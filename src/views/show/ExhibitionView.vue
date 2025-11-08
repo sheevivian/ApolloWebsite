@@ -8,12 +8,12 @@
       </div>
     </section>
     <!-- 內容物 -->
-    <div class="container text-white mt-2 mb-5">
+    <div class="container text-white mt-2 mb-5" style="padding-bottom: 100px;">
       <BreadCrumb />
       <!-- 常態展 -->
       <div>
         <!-- 標題 -->
-        <div class="d-flex align-items-center mb-4">
+        <div class="d-flex justify-center-content align-items-center mb-4">
           <span class="me-2 p-0" style="border: 8px solid #733DB1; border-top: 20px solid #733DB1; border-bottom: 20px solid #733DB1;"></span>
           <span class="fs-1">常設展覽</span>
         </div>
@@ -26,7 +26,7 @@
                   <img src="https://images.pexels.com/photos/41953/earth-blue-planet-globe-planet-41953.jpeg" alt="展區1">
                 </div>
                 <div class="slide-caption">
-                  <h3>地球與人類的天空</h3>
+                  <h3>1F 地球與人類的天空</h3>
                   <p>從仰望星空開始，了解人類與宇宙的關係。展出古代天文儀器、世界星座故事與觀星文化牆，搭配互動式「我的星空記錄」系統，讓觀眾輸入生日與地點，即可生成當晚星象。此樓也設有服務中心與天文館導覽劇場，作為探索的起點。</p>
                 </div>
               </li>
@@ -35,7 +35,7 @@
                   <img src="https://science.nasa.gov/wp-content/uploads/2023/10/edu-solar-system-large.png" alt="展區2">
                 </div>
                 <div class="slide-caption">
-                  <h3>太陽系探險基地</h3>
+                  <h3>2F 太陽系探險基地</h3>
                   <p>以「太陽系任務中心」為概念，介紹太陽與八大行星的特性與互動模型。觀眾可透過體感裝置模擬「太空漫步」、體驗不同星球重力，並觀察行星運行軌道的立體模型。孩子可在「行星任務站」完成探索任務，蒐集行星徽章。<br/><br/></p>
                 </div>
               </li>
@@ -44,7 +44,7 @@
                   <img src="https://images.pexels.com/photos/2150/sky-space-dark-galaxy.jpg" alt="展區3">
                 </div>
                 <div class="slide-caption">
-                  <h3>星際奧秘與宇宙邊界</h3>
+                  <h3>3F 星際奧秘與宇宙邊界</h3>
                   <p>進入浩瀚無垠的宇宙主題展。內容涵蓋恆星誕生、銀河系結構、黑洞與宇宙膨脹理論。透過沉浸式 360° 投影與聲光特效，重現「宇宙大爆炸」與「銀河之心」的奇觀。另有「外星生命研究站」，展示最新系外行星發現與人類探測任務。</p>
                 </div>
               </li>
@@ -53,7 +53,7 @@
                   <img src="https://images.pexels.com/photos/262662/pexels-photo-262662.jpeg" alt="展區3">
                 </div>
                 <div class="slide-caption">
-                  <h3>未來航向與阿波羅任務中心</h3>
+                  <h3>4F 未來航向與阿波羅任務中心</h3>
                   <p>以未來太空探索為主軸，結合「阿波羅任務模擬艙」互動體驗，讓觀眾扮演太空人進行月球登陸。展出火箭、太空艙與太空衣真實比例模型，並介紹人類未來登火星與太空殖民計畫。頂樓觀測平台提供望遠鏡夜間觀星活動，收尾於真實的星空下。</p>
                 </div>
               </li>
@@ -61,10 +61,11 @@
           </div>
 
           <!-- controls -->
-          <button class="carousel-btn prev" aria-label="上一張"><i class="fa-solid fa-arrow-left"></i></button>
-          <button class="carousel-btn next" aria-label="下一張"><i class="fa-solid fa-arrow-right"></i></button>
+          <button class="carousel-btn prev" aria-label="上一張"><i class="fi fi-rr-angle-small-left"></i></button>
+          <button class="carousel-btn next" aria-label="下一張"><i class="fi fi-rr-angle-small-right"></i></button>
         </section>
       </div>
+
       <!-- 特展 -->
       <div style="margin-top:100px">
         <!-- 標題 -->
@@ -74,25 +75,26 @@
         </div>
         <!-- 介紹 -->
         <section>
-          <div class="spexialEx-box row gap-5 d-flex justify-content-center align-items-center">
+          <RouterLink to="/ticket/2" class="spexialEx-box row gap-5 text-decoration-none d-flex justify-content-center align-items-center">
             <div class="col p-0">
               <div class="spexialEx-img-box">
                 <img src="https://i.ibb.co/B5W36fSb/ticket-island.jpg" alt="">
               </div>
             </div>
-            <div class="col d-flex flex-column">
+            <div class="col d-flex flex-column text-white">
               <span class="fs-1 fw-bold">星銀島大冒險</span>
-              <span class="fs-3">2025/10/03(五)~2026/03/20(五)</span>
+              <span class="fs-3">2025.10.03 (五)~2026.03.20 (五)</span>
               <span class="fs-3">
                 <i class="fa-solid fa-location-dot"></i>1F 特展A區
               </span>
             </div>
-          </div>
-          <div class="spexialEx-box row mt-5 gap-5 d-flex justify-content-end align-items-center">
+          </RouterLink>
+
+          <RouterLink to="/ticket/3" class="spexialEx-box row mt-5 gap-5 text-decoration-none d-flex justify-content-end align-items-center">
             <div class="col d-flex flex-column align-items-end">
-              <div class="col d-flex flex-column">
+              <div class="col d-flex flex-column text-white">
                 <span class="fs-1 fw-bold">水漾星球：宇宙航海王</span>
-                <span class="fs-3">2025/08/22(五)~2025/12/12(五)</span>
+                <span class="fs-3">2025.08.22 (五)~2025.12.12(五)</span>
                 <span class="fs-3">
                   <i class="fa-solid fa-location-dot"></i>1F 特展B區
                 </span>
@@ -103,7 +105,125 @@
                 <img src="https://i.ibb.co/tTh6MfP7/ticket-mercury.jpg" alt="">
               </div>
             </div>
-          </div>
+          </RouterLink>
+        </section>
+      </div>
+
+      <!-- 星際探險 -->
+      <div style="margin-top:100px">
+        <!-- 標題 -->
+        <div class="d-flex align-items-center mb-5">
+          <span class="me-2 p-0" style="border: 8px solid #733DB1; border-top: 20px solid #733DB1; border-bottom: 20px solid #733DB1;"></span>
+          <span class="fs-1">星際探險</span>
+        </div>
+        <!-- 介紹 -->
+        <section>
+          <RouterLink to="/ticket/4" class="bg-white text-decoration-none d-flex align-items-center">
+            <div class="p-4 row">
+              <div class="col" style="height: 400px; overflow: hidden; display: flex; justify-content: center; align-items: center;">
+                <img src="https://i.ibb.co/k2t2Vd9Z/ticket-spaceshuttle.jpg" style="object-fit: cover; width: 100%; height: 100%;">
+              </div>
+              <div class="col d-flex flex-column text-black justify-content-center">
+                <span class="fs-1 fw-bold">星際探險</span>
+                <span class="fs-3">
+                  <i class="fa-solid fa-location-dot"></i>3F 星際探險
+                </span>
+                <p class="py-3 ps-2 pe-3" style="color: #948F94;">
+                  搭乘低速列車穿梭太陽系，探索外星世界、超新星爆炸與黑洞，結合影片、燈光與特效，將有限空間化為無限宇宙。十分鐘旅程，體驗駕駛太空船遨翔星海的壯觀與驚奇，成為探索未知宇宙的先鋒！
+                </p>
+              </div>
+            </div>
+          </RouterLink>
+        </section>
+      </div>
+
+      <!-- 星空劇院 -->
+      <div style="margin-top:100px">
+        <!-- 標題 -->
+        <div class="d-flex align-items-center mb-5">
+          <span class="me-2 p-0" style="border: 8px solid #733DB1; border-top: 20px solid #733DB1; border-bottom: 20px solid #733DB1;"></span>
+          <span class="fs-1">星空劇院</span>
+        </div>
+        <!-- 介紹 -->
+        <section>
+          <RouterLink to="/ticket/5" class="spexialEx-box row gap-5 text-decoration-none d-flex justify-content-center align-items-center">
+            <div class="col p-0">
+              <div class="spexialEx-img-box">
+                <img src="https://i.ibb.co/VYnYWz9d/ticket-konan.jpg" alt="">
+              </div>
+            </div>
+            <div class="col d-flex flex-column text-white">
+              <span class="fs-1 fw-bold">名偵探柯南：閃爍的太空船</span>
+              <span class="fs-3">2025.09.03 (三)~2026.04.17 (五)</span>
+              <span class="fs-3">
+                <i class="fa-solid fa-location-dot"></i>4F 星空劇院
+              </span>
+            </div>
+          </RouterLink>
+
+          <RouterLink to="/ticket/6" class="spexialEx-box row mt-5 gap-5 text-decoration-none d-flex justify-content-end align-items-center">
+            <div class="col d-flex flex-column align-items-end">
+              <div class="col d-flex flex-column text-white">
+                <span class="fs-1 fw-bold">獅子座流星雨：夜空的閃耀奇蹟</span>
+                <span class="fs-3">2025.09.03 (三)~2025.12.05 (五)</span>
+                <span class="fs-3">
+                  <i class="fa-solid fa-location-dot"></i>4F 星空劇院
+                </span>
+              </div>
+            </div>
+            <div class="col p-0 position-relative">
+              <div class="spexialEx-img-box">
+                <img src="https://i.ibb.co/PG3k7ShC/ticket-planetarium.jpg" alt="">
+              </div>
+            </div>
+          </RouterLink>
+        </section>
+      </div>
+
+      <!-- 立體劇場 -->
+      <div style="margin-top:100px">
+        <!-- 標題 -->
+        <div class="d-flex align-items-center mb-5">
+          <span class="me-2 p-0" style="border: 8px solid #733DB1; border-top: 20px solid #733DB1; border-bottom: 20px solid #733DB1;"></span>
+          <span class="fs-1">立體劇場</span>
+        </div>
+        <!-- 介紹 -->
+        <section class="row gap-3">
+          <RouterLink to="/ticket/7" class="col bg-white text-decoration-none d-flex align-items-center">
+            <div class="py-4 px-2 row">
+              <div class="col" style="height: 400px; overflow: hidden; display: flex; justify-content: center; align-items: center;">
+                <img src="https://i.ibb.co/1tz8JMLV/ticket-spaceman.jpg" style="object-fit: cover; width: 100%; height: 100%;">
+              </div>
+              <div class="col d-flex flex-column text-black justify-content-center">
+                <span class="fs-2 fw-bold">太空新疆域</span>
+                <span class="fs-5"><i class="fa-solid fa-clock" style="font-size:18px; width: 18px; height: 18px; margin-right: 5px;"></i>2025.09.03~2026.04.17</span>
+                <span class="fs-5">
+                  <i class="fa-solid fa-location-dot" style="width: 18px; height: 18px; margin-right: 5px;"></i>2F 立體劇院
+                </span>
+                <p class="py-3 ps-2 pe-3" style="color: #948F94;">
+                  50多年前，人類開啟太空時代，發射衛星、探測器並登月，改變世界。如今，新的太空黃金時代已來臨，創新者與企業家競相投入火箭、太空站與月球門戶建設。我們正邁向近地軌道、月球、火星及更遠星域，太空科技影響力日益擴大，而更多未知仍等待我們探索。
+                </p>
+              </div>
+            </div>
+          </RouterLink>
+
+          <RouterLink to="/ticket/8" class="col bg-white text-decoration-none d-flex align-items-center">
+            <div class="py-4 px-2 row">
+              <div class="col" style="height: 400px; overflow: hidden; display: flex; justify-content: center; align-items: center;">
+                <img src="https://i.ibb.co/gLSfVZRz/ticket-blackhole.jpg" style="object-fit: cover; width: 100%; height: 100%;">
+              </div>
+              <div class="col d-flex flex-column text-black justify-content-center">
+                <span class="fs-2 fw-bold text-limit-2">光年之外：穿越星際的奇幻旅程</span>
+                <span class="fs-5 mt-3"><i class="fa-solid fa-clock" style="font-size:18px; width: 18px; height: 18px; margin-right: 5px;"></i>2025.10.01~2026.09.30</span>
+                <span class="fs-5">
+                  <i class="fa-solid fa-location-dot" style="width: 18px; height: 18px; margin-right: 5px;"></i>2F 立體劇院
+                </span>
+                <p class="py-3 ps-2 pe-3" style="color: #948F94;">
+                  走進全新立體劇場，搭乘虛擬太空船穿越星系與星雲，感受黑洞吸力、超新星爆炸與遙遠星球的壯麗景觀。結合360度投影與環繞音效，觀眾彷彿置身浩瀚宇宙，探索光年之外的奇幻星際旅程，體驗科學與想像力交織的震撼宇宙冒險。
+                </p>
+              </div>
+            </div>
+          </RouterLink>
         </section>
       </div>
     </div>
@@ -112,6 +232,7 @@
 
 <script setup>
 /* global $ */
+import { RouterLink } from "vue-router";
 import BreadCrumb from "../../components/BreadCrumb.vue";
 import GoToTicket from "../../components/GoToTicket.vue";
 
@@ -348,26 +469,36 @@ document.addEventListener('DOMContentLoaded', function(){
   margin: 0px 6px;
 }
 
-.carousel-btn{
+.carousel-btn {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: #733DB1;
-  color: #FFFFFF;
+  background: #FFFFFF;
+  color: #948F94;
+  opacity: 0.3;
   border: none;
   width: 44px;
   height: 44px;
   border-radius: 50%;
   cursor: pointer;
   z-index: 5;
+  font-size: 35px;
 }
 
 .carousel-btn.prev {
-  left: 36px;
+  left: 200px;
 }
 
 .carousel-btn.next {
-  right: 36px;
+  right: 200px;
+}
+
+.carousel-btn:hover {
+  opacity: 0.8;
+}
+
+.spexialEx-box:hover {
+  transform: scale(1.02);
 }
 
 .spexialEx-img-box {
@@ -384,6 +515,15 @@ document.addEventListener('DOMContentLoaded', function(){
   width: 100%;
   height: auto;
   object-fit: cover;
+}
+
+.text-limit-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;   /* 顯示 2 行 */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(1.2em * 2); /* 固定高度為 2 行（依字體行高調整） */
+  line-height: 1.2em;
 }
 
 </style>

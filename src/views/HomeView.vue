@@ -196,11 +196,11 @@ onBeforeUnmount(() => {
       <i class="fa-solid fa-clock"></i>
       <span>開館時間</span>
     </button>
-    <button @click="goTo('/guide/ticket')">
+    <button @click="goTo('/guide/tic')">
       <i class="fa-solid fa-ticket"></i>
       <span>門票資訊</span>
     </button>
-    <button @click="goTo('/guide/map')">
+    <button @click="goTo('/guide/tic')">
       <i class="fa-solid fa-map"></i>
       <span>館區地圖</span>
     </button>
@@ -314,7 +314,7 @@ onBeforeUnmount(() => {
           <div class="d-flex justify-content-center gap-4 flex-wrap">
             <RouterLink v-for="exhibi in page"
               :key="exhibi.ticketNo"
-              :to="`/show/exhibition/${exhibi.ticketNo}`"
+              :to="`/ticket/${exhibi.ticketNo}`"
               class="d-flex flex-column text-decoration-none text-black"
               style="display: block;">
               <div class="d-flex flex-row bg-white align-items-center" style="width: 890px;">
