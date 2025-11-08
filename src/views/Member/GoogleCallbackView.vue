@@ -113,11 +113,12 @@ onMounted(async () => {
         No: u.No || u.no,
         Account: u.Account || u.account,
         Email: u.Email || u.email,
-        Name: u.Name || u.name || '',
+        Name: u.Name || u.name,
         Phone: u.Phone || u.phone || '',
-        Provider: u.Provider || u.provider || 'Google',
-        Address: u.Address || u.address || ''
-      }
+        Provider: u.Provider || u.provider,
+        Address: u.Address || u.address || '',
+        AvatarOption: u.AvatarOption || 1,
+        Status: u.Status ?? 0      }
 
       // ✅ 寫入 localStorage
       localStorage.setItem('token', data.token)
@@ -125,6 +126,10 @@ onMounted(async () => {
 
       console.log('✅ 儲存至 localStorage 的 user：', normalizedUser)
 
+      if (normalizedUser.Status === 0) {
+    router.replace('/member/profile')
+    return
+  }
       // 執行動畫並導向
       await showLoginAnimation()
       router.replace('/member')

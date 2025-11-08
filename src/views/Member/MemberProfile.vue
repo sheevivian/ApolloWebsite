@@ -1,4 +1,3 @@
-
 <template>
     <div class="complete-profile-page">
         <div class="stars-bg"></div>
@@ -7,8 +6,8 @@
         <div class="container pt-4 pb-5">
             <div class="profile-card mx-auto">
                 <div class="text-center mb-4">
-                    <h2 class="page-title">編輯個人資料</h2>
-                    <p class="page-subtitle">完善您的星際檔案，探索更多宇宙奧秘</p>
+                    <h2 class="page-title">{{ isRegistering ? '完成註冊' : '編輯個人資料' }}</h2>
+                    <p class="page-subtitle">{{ isRegistering ? '請填寫您的個人資訊以完成註冊' : '完善您的星際檔案，探索更多宇宙奧秘' }}</p>
                 </div>
 
                 <form @submit.prevent="submitProfile">
@@ -87,9 +86,9 @@
                     <div class="button-group mt-4">
                         <button type="submit" class="btn btn-space-primary" :disabled="loading">
                             <i class="fi fi-rr-disk me-2"></i>
-                            {{ loading ? '儲存中...' : '儲存變更' }}
+                            {{ loading ? '處理中...' : (isRegistering ? '完成註冊' : '儲存變更') }}
                         </button>
-                        <button type="button" class="btn btn-space-secondary" @click="confirmBack">
+                        <button v-if="!isRegistering" type="button" class="btn btn-space-secondary" @click="confirmBack">
                             <i class="fi fi-rr-arrow-left me-2"></i>
                             返回會員中心
                         </button>
@@ -104,8 +103,8 @@
                     <i class="fi fi-rr-check"></i>
                 </div>
                 <div class="toast-text">
-                    <strong>更新成功！</strong>
-                    <p>您的資料已儲存，正在返回會員中心...</p>
+                    <strong>{{ toastTitle }}</strong>
+                    <p>{{ toastMessage }}</p>
                 </div>
             </div>
         </transition>
@@ -127,7 +126,10 @@ const selectedAvatar = ref(1)
 const loading = ref(false)
 const hasUnsavedChanges = ref(false)
 const showToast = ref(false)
-const isInitialLoad = ref(true) // 🔧 新增：追蹤是否為初始載入
+const isInitialLoad = ref(true)
+const isRegistering = ref(false) // 🔥 新增：判斷是否為註冊流程
+const toastTitle = ref('更新成功！')
+const toastMessage = ref('您的資料已儲存')
 
 const cities = [
     '台北市','新北市','桃園市','台中市','台南市','高雄市','基隆市','新竹市','嘉義市',
@@ -135,7 +137,6 @@ const cities = [
     '澎湖縣','金門縣','連江縣'
 ]
 
-// 台灣行政區資料
 const cityDistrictMap = {
     '台北市': ['中正區','大同區','中山區','松山區','大安區','萬華區','信義區','士林區','北投區','內湖區','南港區','文山區'],
     '新北市': ['板橋區','三重區','中和區','永和區','新莊區','新店區','樹林區','鶯歌區','三峽區','淡水區','汐止區','瑞芳區','土城區','蘆洲區','五股區','泰山區','林口區','深坑區','石碇區','坪林區','三芝區','石門區','八里區','平溪區','雙溪區','貢寮區','金山區','萬里區','烏來區'],
@@ -159,130 +160,174 @@ const cityDistrictMap = {
     '金門縣': ['金沙鎮','金湖鎮','金寧鄉','金城鎮','烈嶼鄉','烏坵鄉'],
     '連江縣': ['南竿鄉','北竿鄉','莒光鄉','東引鄉']
 }
+
 const districts = computed(() => cityDistrictMap[city.value] || [])
 
-// 🔧 修正：頁面載入時抓會員資料
+// 🔥 頁面載入時判斷模式
 onMounted(() => {
-    const userData = localStorage.getItem('user')
-    if (!userData) {
-        alert('請先登入')
-        router.push('/login')
-        return
+    // 🔹 檢查是否為註冊流程
+    const tempRegister = localStorage.getItem('tempRegister')
+
+     // ✅ 如果進的是 /register/profile 但沒有暫存資料
+  if (window.location.pathname === '/register/profile' && !tempRegister) {
+    alert('請先從註冊頁開始')
+    router.push('/login')
+    return
+  }
+
+    if (tempRegister) {
+        // 註冊模式
+        isRegistering.value = true
+        console.log('📝 進入註冊模式')
+    } else {
+        // 編輯模式：載入現有會員資料
+        const userData = localStorage.getItem('user')
+        if (!userData) {
+            alert('請先登入')
+            router.push('/login')
+            return
+        }
+
+        const user = JSON.parse(userData)
+        name.value = user.Name || ''
+        phone.value = user.Phone || ''
+        selectedAvatar.value = user.AvatarOption || 1
+
+        if (user.Address) {
+            const parts = user.Address.split('|')
+            city.value = parts[0] || ''
+            district.value = parts[1] || ''
+            postalCode.value = parts[2] || ''
+            street.value = parts[3] || ''
+        }
     }
-    const user = JSON.parse(userData)
-    name.value = user.Name || ''
-    phone.value = user.Phone || ''
-    selectedAvatar.value = user.AvatarOption || 1
 
-    // 🔧 解析地址 - 確保格式正確
-    if (user.Address) {
-        const parts = user.Address.split('|')
-        city.value = parts[0] || ''
-        district.value = parts[1] || ''
-        postalCode.value = parts[2] || ''
-        street.value = parts[3] || ''
-
-        console.log("📥 載入地址:", {
-            raw: user.Address,
-            city: city.value,
-            district: district.value,
-            postalCode: postalCode.value,
-            street: street.value
-        })
-    }
-
-    // 初始載入時不標記為未儲存
     hasUnsavedChanges.value = false
-
-    // 🔧 延遲標記載入完成，避免 watch 誤觸發
     setTimeout(() => {
         isInitialLoad.value = false
     }, 100)
 })
 
-// 🔧 修正：欄位變更檢測 - 延遲執行避免初始載入觸發
+// 欄位變更檢測
 watch([name, phone, city, district, postalCode, street, selectedAvatar], () => {
     if (!isInitialLoad.value) {
         hasUnsavedChanges.value = true
     }
 }, { deep: true })
 
-// 🔧 修正：當城市改變時，清空區域選擇
+// 當城市改變時，清空區域選擇
 watch(city, (newCity, oldCity) => {
     if (newCity !== oldCity && !isInitialLoad.value) {
         district.value = ''
     }
 })
 
-// 🔧 修正：儲存修改
+// 🔥 修改：提交資料（支援註冊與編輯兩種模式）
+// 🔥 完整的 submitProfile 函數（支援註冊與編輯）
 const submitProfile = async () => {
     if (!name.value || !phone.value) {
         alert('請填寫姓名和手機號碼')
         return
     }
 
-    const token = localStorage.getItem('token')
-    const user = JSON.parse(localStorage.getItem('user') || '{}')
-    if (!token || !user.No) {
-        alert('登入資訊異常，請重新登入')
-        router.push('/login')
-        return
-    }
-
     loading.value = true
     try {
-        // 🔧 修正：組合地址時保持固定格式 (不用 filter)
         const fullAddress = `${city.value || ''}|${district.value || ''}|${postalCode.value || ''}|${street.value || ''}`
 
-        console.log("📦 Full address sent:", fullAddress)
-        console.log("📦 分解:", {
-            city: city.value,
-            district: district.value,
-            postalCode: postalCode.value,
-            street: street.value
-        })
+        if (isRegistering.value) {
+            // 🔹 註冊模式：完整註冊流程
+            const tempRegister = JSON.parse(localStorage.getItem('tempRegister') || '{}')
 
-        // 更新基本資料
-        const res = await fetch('https://localhost:7231/api/Auth/CompleteProfile', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify({
-                Name: name.value,
-                Phone: phone.value,
-                Address: fullAddress
-            })
-        })
-
-        const data = await res.json()
-        if (res.ok && data.success) {
-            // 更新頭像
-            await fetch(`https://localhost:7231/api/Auth/UpdateAvatar/${user.No}`, {
-                method: 'PUT',
+            const res = await fetch('https://localhost:7231/api/Auth/CompleteRegister', {
+                method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(selectedAvatar.value)
+                body: JSON.stringify({
+                    Account: tempRegister.account,
+                    Email: tempRegister.email,
+                    Password: tempRegister.password,
+                    Name: name.value,
+                    Phone: phone.value,
+                    Address: fullAddress,
+                    AvatarOption: selectedAvatar.value
+                })
             })
 
-            // 更新 localStorage
-            user.Name = name.value
-            user.Phone = phone.value
-            user.Address = fullAddress
-            user.AvatarOption = selectedAvatar.value
-            localStorage.setItem('user', JSON.stringify(user))
-            window.dispatchEvent(new Event('user-updated'))
+            const data = await res.json()
 
-            // 顯示成功提示 + 自動跳轉
-            showToast.value = true
-            hasUnsavedChanges.value = false
+            if (res.ok && data.success) {
+                // 清除臨時資料
+                localStorage.removeItem('tempRegister')
 
-            setTimeout(() => {
-                showToast.value = false
-                router.push('/member')
-            }, 2500)
+                // 顯示成功提示
+                toastTitle.value = '註冊成功！'
+                toastMessage.value = '您的帳號已建立完成，正在前往登入...'
+                showToast.value = true
+                hasUnsavedChanges.value = false
+
+                setTimeout(() => {
+                    showToast.value = false
+                    router.push('/login')
+                }, 2500)
+            } else {
+                alert('註冊失敗：' + (data.message || '伺服器未回應'))
+            }
         } else {
-            alert('更新失敗：' + (data.message || '伺服器未回應'))
+            // 🔹 編輯模式：更新現有會員資料
+            const token = localStorage.getItem('token')
+            const user = JSON.parse(localStorage.getItem('user') || '{}')
+
+            if (!token || !user.No) {
+                alert('登入資訊異常，請重新登入')
+                router.push('/login')
+                return
+            }
+
+            const res = await fetch('https://localhost:7231/api/Auth/CompleteProfile', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    Name: name.value,
+                    Phone: phone.value,
+                    Address: fullAddress
+                })
+            })
+
+            const data = await res.json()
+            if (res.ok && data.success) {
+                // 更新頭像
+                await fetch('https://localhost:7231/api/Auth/UpdateAvatar', {
+                  method: 'PUT',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                  },
+                  body: JSON.stringify(selectedAvatar.value)
+                })
+
+                // 更新 localStorage
+                user.Name = name.value
+                user.Phone = phone.value
+                user.Address = fullAddress
+                user.AvatarOption = selectedAvatar.value
+                localStorage.setItem('user', JSON.stringify(user))
+                window.dispatchEvent(new Event('user-updated'))
+
+                // 顯示成功提示
+                toastTitle.value = '更新成功！'
+                toastMessage.value = '您的資料已儲存，正在返回會員中心...'
+                showToast.value = true
+                hasUnsavedChanges.value = false
+
+                setTimeout(() => {
+                    showToast.value = false
+                    router.push('/member')
+                }, 2500)
+            } else {
+                alert('更新失敗：' + (data.message || '伺服器未回應'))
+            }
         }
     } catch (err) {
         console.error(err)
@@ -308,6 +353,8 @@ function handleBeforeUnload(e) {
 onMounted(() => window.addEventListener('beforeunload', handleBeforeUnload))
 onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnload))
 </script>
+
+
 <style scoped>
 /* 🌌 整體背景 */
 .complete-profile-page {
