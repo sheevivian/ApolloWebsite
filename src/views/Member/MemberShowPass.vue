@@ -152,7 +152,7 @@ const myTickets = ref([]);
 const myRegistrations = ref([]);
 
 // ================= Modal 狀態與 QR Code =================
-const defaultQrCodePath = '/img/251008160139.jpg';
+const defaultQrCodePath = '/img/qrcode.png';
 
 const showTicketModal = ref(false);
 const selectedRegistration = ref(null);
