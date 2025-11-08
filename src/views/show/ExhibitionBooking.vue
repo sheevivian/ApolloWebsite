@@ -259,14 +259,18 @@
           title: "錯誤",
           text: "加入購物車失敗，請稍後再試。",
           icon: "error",
-          theme: 'light'
+          theme: 'light',
+          timer: 1500,
+          showConfirmButton: false,
         });
       }
       Swal.fire({
           title: "已成功加入購物車！",
           // text: "",
           icon: "success",
-          theme: 'light'
+          theme: 'light',
+          timer: 1500,
+          showConfirmButton: false,
       });
     } catch (error) {
       console.error("網路錯誤:", error);

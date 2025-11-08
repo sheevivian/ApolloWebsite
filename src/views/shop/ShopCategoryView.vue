@@ -140,7 +140,9 @@
           title: `已成功加入購物車 ${qty} 件！`,
           // text: "",
           icon: "success",
-          theme: 'light'
+          theme: 'light',
+          timer: 1500,
+          showConfirmButton: false,
         });
       } else {
         const errorText = await res.text();
@@ -149,7 +151,9 @@
           title: `加入購物車失敗，請稍後再試。`,
           // text: "",
           icon: "success",
-          theme: 'dark'
+          theme: 'light',
+          timer: 1500,
+          showConfirmButton: false,
         });
       }
     } catch (err) {

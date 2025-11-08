@@ -622,6 +622,7 @@ onBeforeUnmount(() => {
 
 /* ===============================
    通行證樣式
+   =================*/
 .modal-content-ticket {
   width: 100%;
   max-width: 750px;
