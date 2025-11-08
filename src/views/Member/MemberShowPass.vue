@@ -18,46 +18,62 @@
           <!-- 我的票匣 -->
           <div v-if="myTickets && myTickets.length > 0">
             <div>
-              <h5 class="section-title">我的票匣</h5>
-              <hr class="divider-slim">
-              <div class="d-flex">
-                <RouterLink v-for="exihibi in myTickets" :key="exihibi.exihibiNo" :to="`/ticket/${exihibi.exihibiNo}`"
-                  class="pass-box d-flex text-decoration-none text-black mb-5">
+              <h5 class="mb-2" style="margin-bottom: 0.4rem;">
+                我的票匣
+              </h5>
+              <hr style="margin-top: 0.4rem; margin-bottom: 1rem;">
+              <div class="d-flex flex-wrap">
+                <div
+                  v-for="exihibi in myTickets"
+                  :key="exihibi.exihibiNo"
+                  class="pass-box d-flex text-decoration-none text-black mb-5 me-4 cursor-pointer"
+                  @click="openExhibiModal(exihibi)">
                   <div class="pass-circle-left"></div>
                   <div class="pass-circle-right"></div>
-
                   <div class="pass-box-img">
-                    <img :src="getFullImageUrl(exihibi.exihibiImgUrl)" :alt="exihibi.exihibiName">
+                    <img :src="exihibi.exihibiImgUrl" :alt="exihibi.Name">
                   </div>
-
-                  <div class="pass-box-info p-3">
-                    <div class="d-flex justify-content-between align-items-start">
-                      <div v-if="exihibi.exihibiCateName" class="rounded-pill fw-bold ticket-cateTag" :class="{
+                  <div class="pass-box-info p-3" style="z-index: 3;">
+                    <div v-if="exihibi.exihibiCateName" class="rounded-pill fw-bold ticket-cateTag"
+                      :class="{
                         'bg-primary text-white': exihibi.exihibiCateNo === 'TICPER',
                         'bg-warning text-white': exihibi.exihibiCateNo === 'TICPLA',
                         'bg-danger text-white': exihibi.exihibiCateNo === 'TICSPE',
                         'bg-success text-white': exihibi.exihibiCateNo === 'TICCOA',
                         'bg-info text-white': exihibi.exihibiCateNo === 'TICTHE',
                       }">
-                        {{ exihibi.exihibiCateName }}
-                      </div>
+                      {{ exihibi.exihibiCateName }}
                     </div>
-
-                    <div class="text-limit-2 mt-2 title-20">
+                    <div class="text-limit-2 mt-2" style="font-size: 20px; font-weight: bold;">
                       {{ exihibi.exihibiName }}
                     </div>
-
-                    <div class="p-0 mt-2 info-16">
-                      <i class="fa-solid fa-clock icon-18 fs-14 me-3px"></i>
+                    <div class="p-0 mt-2" style="font-size: 16px;">
+                      <i class="fa-solid fa-clock" style="font-size: 14px; margin-right:3px; width: 18px; height: 18px"></i>
                       {{ formatDateYDMW(exihibi.ticketDate) }}
                     </div>
-
-                    <div class="p-0 info-16">
-                      <i class="fa-solid fa-location-dot icon-18 me-3px"></i>
+                    <div class="p-0" style="font-size: 16px;">
+                      <i class="fa-solid fa-location-dot" style="margin-right:3px; width: 18px; height: 18px"></i>
                       {{ exihibi.exihibiLocation }}
                     </div>
+                    <!-- <div class="d-flex" style="font-size: 20px;">
+                      <div  v-for="ticket in exihibi.ticketsDto"
+                            :key="ticket.ticketNo"
+                            class="ms-auto ticQuan">
+                        {{ ticket.ticketType }}{{ ticket.quantity }}張
+                      </div>
+                    </div> -->
                   </div>
-                </RouterLink>
+                  <div  v-for="ticket in exihibi.ticketsDto"
+                        :key="ticket.ticketNo"
+                        class="d-flex justify-content-center align-items-center"
+                        style="position: absolute; right: 0px; bottom: 0px;">
+                    <div  class="d-flex justify-content-center align-items-center daysUntil">
+                      <div style="margin-right: 2px; font-size: 16px;">倒數</div>
+                      <div style="font-size: 22px;">{{ daysUntil(exihibi.ticketDate) }}</div>
+                      <div style="margin-left: 2px; font-size: 16px;">天</div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -136,13 +152,59 @@
       </div>
     </div>
     <!-- /Modal -->
+
+    <!-- 李潔的 Modal -->
+    <div v-if="showExhibiModal" class="modal-overlay" @click.self="closeExihibiModal">
+      <div class="modal-content-ticket p-4 rounded shadow-lg bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="mb-0">{{ selectedExhibi.exihibiName}}</h4>
+          <button type="button" class="btn-close" @click="closeExihibiModal"></button>
+        </div>
+
+        <div class="ticket-display-area p-3 border rounded overflow-auto">
+          <div class="d-flex" >
+            <div>
+              <div><i class="fa-solid fa-clock" style="font-size:16px; width: 18px; height: 18px; margin-right: 3px;"></i>
+                參觀日期：{{ formatDateYDMW(selectedExhibi.ticketDate)}}
+              </div>
+              <div><i class="fa-solid fa-location-dot" style="font-size:18px; width: 18px; height: 18px;margin-right: 3px"></i>
+                場館地點：{{ selectedExhibi.exihibiLocation}}
+              </div>
+            </div>
+            <!-- <div style="width: 300px; height: 300px; display: flex; justify-content: center; align-items: center;">
+              <img :src="selectedExhibi.exihibiImgUrl" :alt="selectedExhibi.Name" style="width: 100%; height: 100%; object-fit: cover;">
+            </div> -->
+          </div>
+          <hr />
+          <div class="d-flex justify-content-between">
+            <div>
+              <div>訂單編號：<span>{{ selectedExhibi.orderNo }}</span></div>
+              <hr />
+              <div>訂單內容：</div>
+              <ul>
+                <li  v-for="ticket in selectedExhibi.ticketsDto"
+                      :key="ticket.ticketNo">
+                    {{ ticket.ticketType }}{{ ticket.quantity }}張
+                </li>
+              </ul>
+            </div>
+            <div class="d-flex justify-content-center align-items-center p-1"
+                        style="width: 220px; height: 220px; background-color: #cccacc;">
+              <canvas ref="qrcodeCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
+
+
 </template>
 
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { RouterLink } from 'vue-router';
+import { ref, onMounted, onBeforeUnmount, nextTick} from 'vue'
+import QRCode from 'qrcode';
 
 // ================= 登入狀態與基礎配置 =================
 const currentUser = ref(null);
@@ -161,6 +223,12 @@ const ticketContent = ref({
   htmlContent: '',
 });
 
+/* 李潔的modal */
+const showExhibiModal = ref(false);
+const selectedExhibi = ref(null);
+const qrcodeCanvas = ref(null);
+
+
 // ================= 圖片路徑處理函式=================
 const getFullImageUrl = (url) => {
   if (!url) return '';
@@ -176,23 +244,26 @@ const getFullImageUrl = (url) => {
 
 // ================= API 獲取方法 =================
 
+// 取得我的票券資料API
 const fetchMyTickets = async () => {
   try {
-    const token = localStorage.getItem('token');
-    if (!token) return console.log('Ticket API skipped: No Token.');
+    const token = localStorage.getItem('token'); // 取得 Token
+      if (!token) return alert('Token 遺失，請重新登入！');
 
     const headers = { "Content-Type": "application/json" };
-    if (token) headers['Authorization'] = `Bearer ${token}`;
+      if (token) headers['Authorization'] = `Bearer ${token}`;
 
-    const userNo = currentUser.value?.No;
-    if (!userNo) return console.log('Ticket API skipped: User No not available.');
+    const userNo = currentUser.value.No;
+    console.log(userNo);
 
-    const response = await fetch(`${baseAddress}/api/Order/GetTicOrdersByUserNo/${userNo}`);
+    const response = await fetch(`${ baseAddress }/api/Order/GetTicOrdersByUserNo/${ userNo }`);
     if (!response.ok) throw new Error(`Ticket API 取得失敗: ${response.status}`);
     const data = await response.json();
-    myTickets.value = data;
+    console.log(data)
+    myTickets.value = data; // 將資料存入 ref
+
   } catch (error) {
-    console.error('取得我的票匣失敗:', error);
+    console.error(error);
   }
 };
 
@@ -385,6 +456,30 @@ const closeTicketModal = () => {
 }
 
 
+/* 李潔的 */
+// 開啟展覽票匣modal
+const openExhibiModal = async  (exihibi) => {
+  selectedExhibi.value = exihibi;
+  showExhibiModal.value = true;
+
+  // 等 Vue 渲染 modal 完畢後再生成 QR Code
+  await nextTick();
+
+  if (qrcodeCanvas.value && selectedExhibi.value.orderNo) {
+    await QRCode.toCanvas(qrcodeCanvas.value, selectedExhibi.value.orderNo, { width: 200 });
+  }
+}
+const closeExihibiModal = () => {
+    if (qrcodeCanvas.value) {
+    const ctx = qrcodeCanvas.value.getContext('2d');
+    ctx.clearRect(0, 0, qrcodeCanvas.value.width, qrcodeCanvas.value.height);
+  }
+
+  selectedExhibi.value = null;
+  showExhibiModal.value = false;
+}
+
+
 // ================= 通用函式=================
 
 function formatDateYDMW(DateStr) {
@@ -394,44 +489,19 @@ function formatDateYDMW(DateStr) {
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} (${days[d.getDay()]})`;
 }
 
+// 倒數幾天
+function daysUntil(targetDate) {
+  if (!targetDate) return null; // 沒日期就回傳 null
 
-// ================= 登入狀態 =================
-const currentUser = ref(null);
-const isLoggedIn = ref(false);
+  const today = new Date();
+  const target = new Date(targetDate);
 
-const baseAddress = 'https://localhost:7231';
-const myTickets = ref([]);
+  // 計算毫秒差距，轉成天數
+  const diffTime = target.getTime() - today.getTime();
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-// 取得我的票券資料API
-const fetchMyTickets = async () => {
-  try {
-    const token = localStorage.getItem('token'); // 取得 Token
-      if (!token) return alert('Token 遺失，請重新登入！');
-
-    const headers = { "Content-Type": "application/json" };
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-
-    const userNo = currentUser.value.No;
-    console.log(userNo);
-
-    const response = await fetch(`${ baseAddress }/api/Order/GetTicOrdersByUserNo/${ userNo }`);
-    if (!response.ok) throw new Error('API 取得失敗');
-    const data = await response.json();
-    myTickets.value = data; // 將資料存入 ref
-  } catch (error) {
-    console.error(error);
-  }
-};
-
-  // 日期格式化(不含時間)
-  function formatDateYDMW(DateStr) {
-    // 保持不變
-    if (!DateStr) return '';
-    const d = new Date(DateStr);
-    const days = ['日','一','二','三','四','五','六'];
-    return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${days[d.getDay()]})`;
-  }
-
+  return diffDays;
+}
 
 onMounted(() => {
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -588,7 +658,7 @@ onBeforeUnmount(() => {
 }
 
 .pass-box:hover {
-  transform: scale(1.02);
+  transform: translateY(-3px);
 }
 
 .pass-circle-left,
@@ -599,7 +669,7 @@ onBeforeUnmount(() => {
   height: 50px;
   background-color: #f8f9fa;
   border-radius: 50%;
-  z-index: 5;
+  z-index: 1000;
 }
 
 .pass-circle-left {
@@ -680,6 +750,18 @@ onBeforeUnmount(() => {
   padding-right: 6px;
   margin-left: 3px;
   color: #FFFFFF;
+}
+
+.daysUntil {
+  padding: 0px 15px;
+  padding-right: 15px;
+  color: #FFFFFF;
+  font-weight: bold;
+  background-color: #FF5449;
+  border-top-left-radius: 30px;
+  border-top-right-radius: 0px;
+  border-bottom-left-radius: 0px;
+  border-bottom-right-radius: 30px;
 }
 
 :deep(.topbar.member-topbar) {
