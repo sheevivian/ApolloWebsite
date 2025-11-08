@@ -85,7 +85,7 @@
               :disabled="loading"
               @click="goToPay"
             >
-              {{ loading ? '處理中...' : '確認寄送資訊' }}
+              {{ loading ? '處理中...' : '下一步' }}
             </button>
           </form>
         </div>
@@ -172,7 +172,16 @@
                   <td>{{ (item.quantity * item.ticket?.price).toLocaleString() }}</td>
                 </tr>
               </tbody>
-            </table>
+             </table>
+<div style="text-align: center;">
+  <RouterLink
+    to="/shop/cart"
+    class="btn btn-primary"
+    style="background-color: #7f26ae; border-style: none; width: 600px; margin-top: 10px;">
+    回到購物車
+  </RouterLink>
+</div>
+
           </div>
         </div>
       </template>

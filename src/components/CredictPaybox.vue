@@ -1,7 +1,9 @@
 <template>
   <div class="paybox">
     <h5 style="font-weight: bold; color: black;">選擇付款方式</h5>
-    <hr style="border: 3px solid; width: 500px;" />
+
+    <br>
+
     <div id="paypal-button-container"></div>
 
     <button
@@ -207,8 +209,9 @@ width: 200px;
 /* Hover / Active */
 .ecpay-btn:not(.disabled):hover {
   transform: translateY(-2px);
-  scale: 1.02;
+  scale: 1.05;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+
 }
 .ecpay-btn:not(.disabled):active {
   transform: translateY(0);
