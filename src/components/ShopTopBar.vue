@@ -53,11 +53,17 @@
             <i class="fi fi-tr-globe" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
         </RouterLink>
       </li>
-      <li class="me-1">
+      <li v-if="isLoggedIn" class="me-1">
         <RouterLink to="/shop/cart" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
           data-bs-title="購物車" data-bs-trigger="hover">
             <i class="fi fi-ts-shopping-cart" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
         </RouterLink>
+      </li>
+      <li v-else class="me-1">
+        <a @click="showLoginAlert" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
+          data-bs-title="購物車" data-bs-trigger="hover">
+            <i class="fi fi-ts-shopping-cart" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
+        </a>
       </li>
     </div>
   <div class="member me-5">
@@ -107,6 +113,7 @@
   /* global bootstrap, $ */
   import { ref, watch, watchEffect, onMounted, onBeforeUnmount } from 'vue';
   import { useRoute, useRouter, RouterLink } from 'vue-router';
+  import Swal from 'sweetalert2';
 
   const route = useRoute();
   const router = useRouter();
@@ -199,6 +206,22 @@
       $(".shopTopbar").removeClass("display fixed");
     }
   };
+
+const showLoginAlert = () => {
+  Swal.fire({
+    title: "錯誤",
+    text: "請先登入會員",
+    icon: "error",
+    confirmButtonText: "前往登入",
+    confirmButtonColor: "#733DB1",
+  })
+};
+watch(isLoggedIn, () => {
+  // 每次登入狀態改變，重新初始化 tooltip
+  setTimeout(() => {
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+  }, 100);
+});
 
   // ================= 搜尋功能 =================
 

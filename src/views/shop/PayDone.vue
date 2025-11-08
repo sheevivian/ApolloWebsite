@@ -43,6 +43,9 @@ const counter = ref(3)
 const router = useRouter()
 
 onMounted(() => {
+  // 滾動回頂
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
   const timer = setInterval(() => {
     counter.value--
     if (counter.value === 0) {
