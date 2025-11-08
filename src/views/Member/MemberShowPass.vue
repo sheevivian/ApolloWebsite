@@ -24,9 +24,8 @@
               </h5>
               <hr style="margin-top: 0.4rem; margin-bottom: 1rem;">
               <div class="d-flex">
-                <RouterLink v-for="exihibi in myTickets"
+                <div v-for="exihibi in myTickets"
                 :key="exihibi.exihibiNo"
-                :to="`/ticket/${ exihibi.exihibiNo }`"
                 class="pass-box d-flex text-decoration-none text-black mb-5">
                   <div class="pass-circle-left"></div>
                   <div class="pass-circle-right"></div>
@@ -34,7 +33,6 @@
                     <img :src="exihibi.exihibiImgUrl">
                   </div>
                   <div class="pass-box-info p-3" style="z-index: 3;">
-                    <!-- 分類標籤 -->
                     <div v-if="exihibi.exihibiCateName" class="rounded-pill fw-bold ticket-cateTag"
                       :class="{
                         'bg-primary text-white': exihibi.exihibiCateNo === 'TICPER',
@@ -64,7 +62,17 @@
                       </div>
                     </div> -->
                   </div>
-                </RouterLink>
+                  <div  v-for="ticket in exihibi.ticketsDto"
+                        :key="ticket.ticketNo"
+                        class="d-flex justify-content-center align-items-center"
+                        style="position: absolute; right: 0px; bottom: 0px;">
+                    <div  class="d-flex justify-content-center align-items-center daysUntil">
+                      <div style="margin-right: 2px; font-size: 16px;">倒數</div>
+                      <div style="font-size: 22px;">{{ daysUntil(exihibi.ticketDate) }}</div>
+                        <div style="margin-left: 2px; font-size: 16px;">天</div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -83,6 +91,7 @@ const isLoggedIn = ref(false);
 
 const baseAddress = 'https://localhost:7231';
 const myTickets = ref([]);
+
 
 // 取得我的票券資料API
 const fetchMyTickets = async () => {
@@ -114,6 +123,19 @@ function formatDateYDMW(DateStr) {
   return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${days[d.getDay()]})`;
 }
 
+// 倒數幾天
+function daysUntil(targetDate) {
+  if (!targetDate) return null; // 沒日期就回傳 null
+
+  const today = new Date();
+  const target = new Date(targetDate);
+
+  // 計算毫秒差距，轉成天數
+  const diffTime = target.getTime() - today.getTime();
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+  return diffDays;
+}
 
 onMounted(() => {
   // 滾動回頂
@@ -187,6 +209,8 @@ onBeforeUnmount(() => {
 /* 通行證動畫 */
 .pass-box:hover{
   transform:scale(1.02);
+  outline: none;
+  border: none;
 }
 
 /* 通行證洞洞 */
@@ -284,6 +308,17 @@ onBeforeUnmount(() => {
   color: #FFFFFF;
 }
 
+.daysUntil {
+  padding: 0px 15px;
+  padding-right: 15px;
+  color: #FFFFFF;
+  font-weight: bold;
+  background-color: #FF5449;
+  border-top-left-radius: 30px;
+  border-top-right-radius: 0px;
+  border-bottom-left-radius: 0px;
+  border-bottom-right-radius: 30px;
+}
 
 
 /* ===============================
