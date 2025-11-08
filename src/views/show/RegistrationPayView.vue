@@ -193,7 +193,7 @@ const handlePaymentSuccessFromPaypal = async (detail) => {
 
     // 🎯 修正點 1: 線上支付成功，導向 memberShowPass
     if (result.action === 'redirect_success') {
-      router.push({ name: "member" });
+      router.push({ name: "member",query: { fromPayment: 'true' } });  //AA
     }
   } catch (error) {
     console.error("線上繳費狀態更新錯誤:", error.message);
@@ -207,7 +207,8 @@ const handlePaymentSubmit = async () => {
   if (totalAmount.value === 0) {
     alert('訂單金額為零，無需支付。將自動確認報名。');
     // 🎯 修正點 2: 零元訂單，導向 memberShowPass
-    router.push({ name: "member" });
+    router.push({ name: "member",
+    query: { fromPayment: 'true' } });  //AA
     return;
   }
 
@@ -225,7 +226,8 @@ const handlePaymentSubmit = async () => {
 
       // 🎯 修正點 3: 現場繳費成功，導向 memberShowPass
       if (result.action === 'redirect_success') {
-        router.push({ name: "member" });
+        router.push({ name: "member",
+        query: { fromPayment: 'true' } });  //AA
       }
     } catch (error) {
       console.error("現場繳費提交錯誤:", error.message);

@@ -434,6 +434,7 @@ const handleSubmit = async () => {
     const result = await apiClient.submitRegistration(payload);
 
     if (result.success && result.registrationNo) {
+      
       router.push({
         name: 'registration-pay',
         params: { No: result.registrationNo }
