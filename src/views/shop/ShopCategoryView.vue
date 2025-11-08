@@ -136,11 +136,21 @@
       console.log(payload)
 
       if (res.ok) {
-        alert(`已加入購物車 ${qty} 件！`);
+        Swal.fire({
+          title: `已成功加入購物車 ${qty} 件！`,
+          // text: "",
+          icon: "success",
+          theme: 'light'
+        });
       } else {
         const errorText = await res.text();
         console.error("加入購物車失敗:", errorText);
-        alert("加入購物車失敗，請稍後再試。");
+        Swal.fire({
+          title: `加入購物車失敗，請稍後再試。`,
+          // text: "",
+          icon: "success",
+          theme: 'dark'
+        });
       }
     } catch (err) {
       console.error("伺服器錯誤:", err);

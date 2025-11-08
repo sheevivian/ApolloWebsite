@@ -34,7 +34,7 @@
         title: "錯誤",
         text: "請先登入會員",
         icon: "error",
-        theme: 'dark'
+        theme: 'light'
       });
     }
     const token = localStorage.getItem('token'); // 取得 Token
@@ -59,11 +59,21 @@
       console.log(payload)
 
       if (res.ok) {
-        alert(`已加入購物車 ${qty} 件！`);
+        Swal.fire({
+          title: `已成功加入購物車 ${qty} 件！`,
+          // text: "",
+          icon: "success",
+          theme: 'light'
+        });
       } else {
         const errorText = await res.text();
         console.error("加入購物車失敗:", errorText);
-        alert("加入購物車失敗，請稍後再試。");
+        Swal.fire({
+          title: `加入購物車失敗，請稍後再試。`,
+          // text: "",
+          icon: "success",
+          theme: 'dark'
+        });
       }
     } catch (err) {
       console.error("伺服器錯誤:", err);
@@ -86,7 +96,7 @@
       currentUser.value = null;
       isLoggedIn.value = false;
     }
-    
+
     try {
       const id = route.params.id;
       const res = await fetch(`${baseAddress}/api/Products/ProductDetail/${id}`);
@@ -268,9 +278,6 @@
                           直接購買
                         </RouterLink>
                         <div class="fs-5 btn btnCart col" @click="addToCart">加入購物車</div>
-                        <div class="fs-5 btn btnHeart" style="width:50px;">
-                          <i class="fa-regular fa-heart"></i>
-                        </div>
                     </div>
 
                     <!-- 收合條款 -->
@@ -317,17 +324,20 @@
                 <li class="nav-item">
                     <a class="nav-link active" data-bs-toggle="tab" href="#description">商品介紹</a>
                 </li>
-                <li class="nav-item">
+                <!-- <li class="nav-item">
                     <a class="nav-link" data-bs-toggle="tab" href="#review">商品評論</a>
-                </li>
+                </li> -->
             </ul>
         </div>
         <div class="tab-content p-5">
-            <div class="tab-pane fade show active" id="description" v-html="product.productDescription">
+            <div  class="tab-pane fade show active"
+                  style="min-height: 300px;"
+                  id="description"
+                  v-html="product.productDescription">
             </div>
-            <div class="tab-pane fade" id="review">
+            <!-- <div class="tab-pane fade" id="review"> -->
                 <!-- 總評分 -->
-                <div class="d-flex flex-row">
+                <!-- <div class="d-flex flex-row">
                     <div class="col-3 d-flex flex-column align-items-center">
                         <div class="review-score">4.7</div>
                         <div>
@@ -373,9 +383,9 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </div> -->
                 <!-- 評論 -->
-                  <div class="d-flex flex-column cusReview">
+                  <!-- <div class="d-flex flex-column cusReview">
                     <div class="d-flex flex-row mb-3">
                         <div class="me-2 fw-bold">happydog</div>
                         <div>
@@ -392,7 +402,7 @@
                     <p class="ps-2">很精緻。</p>
                     <div class="review-img"></div>
                   </div>
-            </div>
+            </div> -->
         </div>
     </div>
   </div>

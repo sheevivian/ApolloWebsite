@@ -23,14 +23,16 @@
                 我的票匣
               </h5>
               <hr style="margin-top: 0.4rem; margin-bottom: 1rem;">
-              <div class="d-flex">
-                <div v-for="exihibi in myTickets"
-                :key="exihibi.exihibiNo"
-                class="pass-box d-flex text-decoration-none text-black mb-5">
+              <div class="d-flex flex-wrap">
+                <div
+                  v-for="exihibi in myTickets"
+                  :key="exihibi.exihibiNo"
+                  class="pass-box d-flex text-decoration-none text-black mb-5 me-4 cursor-pointer"
+                  @click="openExhibiModal(exihibi)">
                   <div class="pass-circle-left"></div>
                   <div class="pass-circle-right"></div>
                   <div class="pass-box-img">
-                    <img :src="exihibi.exihibiImgUrl">
+                    <img :src="exihibi.exihibiImgUrl" :alt="exihibi.Name">
                   </div>
                   <div class="pass-box-info p-3" style="z-index: 3;">
                     <div v-if="exihibi.exihibiCateName" class="rounded-pill fw-bold ticket-cateTag"
@@ -69,7 +71,7 @@
                     <div  class="d-flex justify-content-center align-items-center daysUntil">
                       <div style="margin-right: 2px; font-size: 16px;">倒數</div>
                       <div style="font-size: 22px;">{{ daysUntil(exihibi.ticketDate) }}</div>
-                        <div style="margin-left: 2px; font-size: 16px;">天</div>
+                      <div style="margin-left: 2px; font-size: 16px;">天</div>
                     </div>
                   </div>
                 </div>
@@ -79,18 +81,66 @@
         </div>
       </div>
     </div>
+    <div v-if="showExhibiModal" class="modal-overlay" @click.self="closeExihibiModal">
+      <div class="modal-content-ticket p-4 rounded shadow-lg bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="mb-0">{{ selectedExhibi.exihibiName}}</h4>
+          <button type="button" class="btn-close" @click="closeExihibiModal"></button>
+        </div>
+
+        <div class="ticket-display-area p-3 border rounded overflow-auto">
+          <div class="d-flex" >
+            <div>
+              <div><i class="fa-solid fa-clock" style="font-size:16px; width: 18px; height: 18px; margin-right: 3px;"></i>
+                參觀日期：{{ formatDateYDMW(selectedExhibi.ticketDate)}}
+              </div>
+              <div><i class="fa-solid fa-location-dot" style="font-size:18px; width: 18px; height: 18px;margin-right: 3px"></i>
+                場館地點：{{ selectedExhibi.exihibiLocation}}
+              </div>
+            </div>
+            <!-- <div style="width: 300px; height: 300px; display: flex; justify-content: center; align-items: center;">
+              <img :src="selectedExhibi.exihibiImgUrl" :alt="selectedExhibi.Name" style="width: 100%; height: 100%; object-fit: cover;">
+            </div> -->
+          </div>
+          <hr />
+          <div class="d-flex justify-content-between">
+            <div>
+              <div>訂單編號：<span>{{ selectedExhibi.orderNo }}</span></div>
+              <hr />
+              <div>訂單內容：</div>
+              <ul>
+                <li  v-for="ticket in selectedExhibi.ticketsDto"
+                      :key="ticket.ticketNo">
+                    {{ ticket.ticketType }}{{ ticket.quantity }}張
+                </li>
+              </ul>
+            </div>
+            <div class="d-flex justify-content-center align-items-center p-1"
+                        style="width: 220px; height: 220px; background-color: #cccacc;">
+              <canvas ref="qrcodeCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount} from 'vue'
+import { ref, onMounted, onBeforeUnmount, nextTick} from 'vue'
+import QRCode from 'qrcode';
 
 // ================= 登入狀態 =================
 const currentUser = ref(null);
 const isLoggedIn = ref(false);
-
 const baseAddress = 'https://localhost:7231';
 const myTickets = ref([]);
+
+
+// ================= Modal 狀態與 QR Code =================
+const showExhibiModal = ref(false);
+const selectedExhibi = ref(null);
+const qrcodeCanvas = ref(null);
 
 
 // 取得我的票券資料API
@@ -106,13 +156,38 @@ const fetchMyTickets = async () => {
     console.log(userNo);
 
     const response = await fetch(`${ baseAddress }/api/Order/GetTicOrdersByUserNo/${ userNo }`);
-    if (!response.ok) throw new Error('API 取得失敗');
+    if (!response.ok) throw new Error(`Ticket API 取得失敗: ${response.status}`);
     const data = await response.json();
     myTickets.value = data; // 將資料存入 ref
   } catch (error) {
     console.error(error);
   }
 };
+
+// 開啟展覽票匣modal
+const openExhibiModal = async  (exihibi) => {
+  selectedExhibi.value = exihibi;
+  showExhibiModal.value = true;
+
+  // 等 Vue 渲染 modal 完畢後再生成 QR Code
+  await nextTick();
+
+  if (qrcodeCanvas.value && selectedExhibi.value.orderNo) {
+    await QRCode.toCanvas(qrcodeCanvas.value, selectedExhibi.value.orderNo, { width: 200 });
+  }
+}
+
+const closeExihibiModal = () => {
+    if (qrcodeCanvas.value) {
+    const ctx = qrcodeCanvas.value.getContext('2d');
+    ctx.clearRect(0, 0, qrcodeCanvas.value.width, qrcodeCanvas.value.height);
+  }
+
+  selectedExhibi.value = null;
+  showExhibiModal.value = false;
+}
+
+
 
 // 日期格式化(不含時間)
 function formatDateYDMW(DateStr) {
@@ -166,6 +241,41 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, .6);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 5vh;
+  z-index: 1050;
+}
+
+.modal-content-ticket {
+  width: 100%;
+  max-width: 750px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ticket-display-area {
+  background-color: #ffffff;
+  border: 1px dashed #ddd;
+  max-height: calc(90vh - 100px);
+  overflow-y: auto;
+}
+
+
 /* ===============================
    整體版面
 =============================== */
@@ -262,6 +372,7 @@ onBeforeUnmount(() => {
   pointer-events: none; /* 不影響滑鼠 */
   z-index: 1;
 }
+
 /* 圖片遮罩層-下暈 */
 .pass-box .pass-box-img::before {
   content: "";
@@ -330,5 +441,4 @@ onBeforeUnmount(() => {
   color: white !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
-
 </style>
