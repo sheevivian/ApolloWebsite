@@ -42,97 +42,107 @@
               </tr>
             </thead>
 
-            <tbody>
-              <tr v-for="item in category.cartItems" :key="item.cartItemId">
-                <td><input type="checkbox" v-model="item.selected" /></td>
-                <td><img :src="item.product?.image || item.ticket?.image" alt="" width="80" /></td>
-                <td>
-                  {{ item.product?.name || item.ticket?.name }}
-                  <div v-if="item.ticket?.type" style="font-size: 13px; color: #7f26ae;">票種：{{ item.ticket.type }}</div>
-                  <div v-if="item.ticket?.type" style="font-size: 13px; color: #7f26ae;">使用日期：{{ formatDate(item.ticket.ticketDate) }}</div>
-                </td>
-                <td>
-                  <div class="qty-control">
-                    <button @click="decreaseQty(item)">－</button>
-                    <span>{{ item.quantity }}</span>
-                    <button @click="increaseQty(item)">＋</button>
-                  </div>
-                </td>
-                <td>{{ item.product?.price || item.ticket?.price }}</td>
-                <td>{{ (item.quantity * (item.product?.price || item.ticket?.price)).toLocaleString() }}</td>
-                <td>
-                  <button
-                    style="background-color: white;color: #7f26ae;border:none; outline:none;"
-                    @click="removeItem(category, item)"
-                  >
-                    <i class="fa-solid fa-trash"></i>
-                  </button>
-                </td>
-              </tr>
+         <tbody>
+  <!-- ✅ 若該分類完全沒有商品或票券，顯示提示圖示 -->
+  <tr v-if="!category.cartItems || category.cartItems.length === 0">
+    <td colspan="7" style="text-align: center; padding: 40px; color: #7f26ae;">
+      <i class="fa-solid fa-cart-arrow-down" style="font-size: 48px; color: #b89fff; margin-bottom: 12px;"></i>
+      <p style="font-size: 18px; margin-top: 8px;">購物車是空的，請新增商品 🛍️</p>
+    </td>
+  </tr>
 
-              <!-- 寄送方式與分類小計（只算勾選） -->
-              <tr>
-                <td colspan="7" style="background-color: #AE97C7; text-align: center; padding: 15px;">
-                  <button class="add-to-cart" @click="removeSelected(category)">刪除勾選商品</button>
-                  <br>
+  <!-- ✅ 否則列出該分類商品 -->
+  <tr v-else v-for="item in category.cartItems" :key="item.cartItemId">
+    <td><input type="checkbox" v-model="item.selected" /></td>
+    <td><img :src="item.product?.image || item.ticket?.image" alt="" width="80" /></td>
+    <td>
+      {{ item.product?.name || item.ticket?.name }}
+      <div v-if="item.ticket?.type" style="font-size: 13px; color: #7f26ae;">票種：{{ item.ticket.type }}</div>
+      <div v-if="item.ticket?.type" style="font-size: 13px; color: #7f26ae;">使用日期：{{ formatDate(item.ticket.ticketDate) }}</div>
+    </td>
+    <td>
+      <div class="qty-control">
+        <button @click="decreaseQty(item)">－</button>
+        <span>{{ item.quantity }}</span>
+        <button @click="increaseQty(item)">＋</button>
+      </div>
+    </td>
+    <td>{{ item.product?.price || item.ticket?.price }}</td>
+    <td>{{ (item.quantity * (item.product?.price || item.ticket?.price)).toLocaleString() }}</td>
+    <td>
+      <button
+        style="background-color: white;color: #7f26ae;border:none; outline:none;"
+        @click="removeItem(category, item)"
+      >
+        <i class="fa-solid fa-trash"></i>
+      </button>
+    </td>
+  </tr>
 
-                  <!-- 票券分類：只顯示自取 -->
-                  <div v-if="category.cartItems.every(item => item.ticket)" style="text-align:center; color:white; margin-top:8px;">
-                    <div class="form-check" style="display:inline-block;">
-                      <input
-                        class="form-check-input"
-                        type="radio"
-                        :name="`shipping-${category.no}`"
-                        value="pickup"
-                        v-model="category.shipping"
-                      />
-                      <label class="form-check-label">現場取貨（僅票券可用）</label>
-                    </div>
-                  </div>
+  <!-- ✅ 只有有商品時才顯示分類小計與運送選項 -->
+  <tr v-if="category.cartItems && category.cartItems.length > 0">
+    <td colspan="7" style="background-color: #AE97C7; text-align: center; padding: 15px;">
+      <button class="add-to-cart" @click="removeSelected(category)">刪除勾選商品</button>
+      <br>
 
-                  <!-- 商品分類：可自取或宅配 -->
-                  <div v-else class="delivery-options" style="margin: 0 auto;">
-                    <div class="form-check" style="color: white; display:inline-block; margin-right:12px;">
-                      <input
-                        class="form-check-input"
-                        type="radio"
-                        :name="`shipping-${category.no}`"
-                        value="pickup"
-                        v-model="category.shipping"
-                      />
-                      <label class="form-check-label">現場取貨</label>
-                    </div>
-                    <div
-                      class="form-check"
-                      style="color: white; display: inline-block; margin-right: 12px;"
-                    >
-                      <input
-                        class="form-check-input"
-                        type="radio"
-                        :name="`shipping-${category.no}`"
-                        value="delivery"
-                        v-model="category.shipping"
-                        @change="openDeliveryModal"
-                      />
-                      <label class="form-check-label">
-                        寄送到家
-                        <span style="color: #0e3881; font-size: 12px;">（運費 60 元）</span>
-                      </label>
-                    </div>
-                  </div>
+      <!-- 票券分類：只顯示自取 -->
+      <div v-if="category.cartItems.every(item => item.ticket)" style="text-align:center; color:white; margin-top:8px;">
+        <div class="form-check" style="display:inline-block;">
+          <input
+            class="form-check-input"
+            type="radio"
+            :name="`shipping-${category.no}`"
+            value="pickup"
+            v-model="category.shipping"
+          />
+          <label class="form-check-label">現場取貨（僅票券可用）</label>
+        </div>
+      </div>
 
-                  <!-- 顯示該分類小計資訊（只算勾選） -->
-                  <div style="margin-top:12px; color:white;">
-                    <p style="margin:4px 0;">分類數量（已勾選）：{{ categorySelectedQty(category) }}</p>
-                    <p style="margin:4px 0;">分類小計（已勾選）：{{ categorySelectedPrice(category).toLocaleString() }}</p>
-                    <p style="margin:4px 0;">分類運費：{{ categorySelectedQty(category) > 0 && category.shipping === 'delivery' ? 60 : 0 }}</p>
-                    <p style="margin:4px 0;">
-                      <strong>分類應付（已勾選）：{{ (categorySelectedPrice(category) + (categorySelectedQty(category) > 0 && category.shipping === 'delivery' ? 60 : 0)).toLocaleString() }}</strong>
-                    </p>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
+      <!-- 商品分類：可自取或宅配 -->
+      <div v-else class="delivery-options" style="margin: 0 auto;">
+        <div class="form-check" style="color: white; display:inline-block; margin-right:12px;">
+          <input
+            class="form-check-input"
+            type="radio"
+            :name="`shipping-${category.no}`"
+            value="pickup"
+            v-model="category.shipping"
+          />
+          <label class="form-check-label">現場取貨</label>
+        </div>
+        <div
+          class="form-check"
+          style="color: white; display: inline-block; margin-right: 12px;"
+        >
+          <input
+            class="form-check-input"
+            type="radio"
+            :name="`shipping-${category.no}`"
+            value="delivery"
+            v-model="category.shipping"
+            @change="openDeliveryModal"
+          />
+          <label class="form-check-label">
+            寄送到家
+            <span style="color: #0e3881; font-size: 12px;">（運費 60 元）</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 顯示該分類小計資訊（只算勾選） -->
+      <div style="margin-top:12px; color:white;">
+        <p style="margin:4px 0;">分類數量（已勾選）：{{ categorySelectedQty(category) }}</p>
+        <p style="margin:4px 0;">分類小計（已勾選）：{{ categorySelectedPrice(category).toLocaleString() }}</p>
+        <p style="margin:4px 0;">分類運費：{{ categorySelectedQty(category) > 0 && category.shipping === 'delivery' ? 60 : 0 }}</p>
+        <p style="margin:4px 0;">
+          <strong>分類應付（已勾選）：{{ (categorySelectedPrice(category) + (categorySelectedQty(category) > 0 && category.shipping === 'delivery' ? 60 : 0)).toLocaleString() }}</strong>
+        </p>
+      </div>
+    </td>
+  </tr>
+</tbody>
+
           </table>
         </div>
       </div>

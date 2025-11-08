@@ -1,0 +1,244 @@
+<template>
+  <div class="paybox-wrapper">
+    <button :class="['ecpay-btn']" :disabled="disabled" @click="payEcpaySafe" aria-label="以綠界付款 (ECPay)" type="button">
+      <div class="radio-label" style="pointer-events: none;">
+        <i class="fa-solid fa-credit-card payment-icon"></i>
+        <div class="option-details">
+          <span class="option-name">信用卡 - VISA/MasterCard/JCB</span>
+          <small class="provider-name">點選後即跳轉至綠界金流頁面</small>
+        </div>
+      </div>
+    </button>
+
+    <div id="paypal-button-container" class="paypal-container"></div>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted } from "vue";
+import { useRouter } from "vue-router";
+import axios from "axios";
+import Swal from "sweetalert2";
+
+const props = defineProps({
+  registrationNo: { type: Number, required: true },
+  totalAmount: { type: Number, required: true },
+  groupedItems: { type: Array, required: true }
+});
+
+const paypalLoaded = ref(false);
+const disabled = ref(false);
+const router = useRouter();
+
+const API_BASE_URL = 'https://localhost:7231';
+
+const PAYMENT_UPDATE_URL_BASE = `${API_BASE_URL}/api/Payments/Registration`;
+
+
+// 初始化 PayPal
+onMounted(() => {
+  const script = document.createElement("script");
+  script.src =
+    "https://www.paypal.com/sdk/js?client-id=AcQMbzIh6dDRU5TRXg1VswzY3xrxHPnRRRwZAJXT1_fobGzJJsHoaQDQiz6b6pYobKj5xKGApqDtLCij&currency=TWD";
+  script.onload = () => {
+    paypalLoaded.value = true;
+    initPayPal();
+  };
+  document.body.appendChild(script);
+});
+
+function initPayPal() {
+  if (!paypalLoaded.value) return;
+  paypal.Buttons({
+    createOrder: (data, actions) => {
+      return actions.order.create({
+        purchase_units: [
+          {
+            amount: { value: props.totalAmount.toFixed(2) }
+          }
+        ]
+      });
+    },
+    onApprove: (data, actions) => {
+      return actions.order.capture().then(async (details) => {
+        const orderId = data.orderID;
+        try {
+          const PAYMENT_UPDATE_URL = `${PAYMENT_UPDATE_URL_BASE}/${props.registrationNo}`;
+
+          console.log(`[PayPal] 交易完成，嘗試更新訂單狀態... URL: ${PAYMENT_UPDATE_URL}`);
+          console.log(`[PayPal] 交易 ID: ${orderId}`);
+
+          const paymentData = {
+            registrationNo: props.registrationNo,
+            paymentMethod: "online",
+            transactionId: orderId,
+            paymentDetails: JSON.stringify(details)
+          };
+
+          const response = await axios.put(PAYMENT_UPDATE_URL, paymentData);
+
+          if (response.status === 204 || response.status === 200) {
+            console.log(`[PAYMENT SUCCESS] 後端狀態更新 API 調用成功。`);
+
+            Swal.fire({
+              icon: "success",
+              title: "報名成功！",
+              text: "您的報名狀態已更新為已付款，入場憑證信件已寄送。",
+              footer: `交易編號: ${orderId}`
+            }).then(() => {
+              router.push("/member/showPass");
+            });
+
+          } else {
+            throw new Error(`API 返回非成功狀態碼: ${response.status}`);
+          }
+
+        } catch (error) {
+          console.error("[PayPal API] 狀態更新失敗或網路錯誤:", error);
+
+          let errorMessage = "請記錄您的 PayPal 交易編號，並聯繫客服以確認報名狀態。";
+          if (error.response?.data?.message) {
+            errorMessage = error.response.data.message;
+          }
+
+          Swal.fire({
+            icon: "warning",
+            title: "交易成功，但訂單狀態更新失敗",
+            text: errorMessage,
+            footer: `交易編號: ${orderId}`
+          });
+        }
+      });
+    },
+    onCancel: (data) => {
+      alert("付款已取消");
+    },
+    onError: (err) => {
+      console.error(err);
+      alert("付款發生錯誤，請稍後再試");
+    }
+  }).render("#paypal-button-container");
+}
+
+// ECPay
+const payEcpaySafe = async () => {
+  disabled.value = true;
+  try {
+    const items = props.groupedItems.flatMap((category) =>
+      category.items.map((item) => ({
+        Name: item.product?.name || item.ticket?.name || "活動報名費",
+        Quantity: item.quantity,
+        Price: item.product?.price || item.ticket?.price || props.totalAmount / props.groupedItems.length
+      }))
+    );
+
+    const total = props.totalAmount;
+
+    const ECPAY_CHECKOUT_URL = `${API_BASE_URL}/api/ECPay/CheckoutParamsSafe`;
+
+    const { data } = await axios.post(ECPAY_CHECKOUT_URL, {
+      TotalAmount: total,
+      Items: items
+    });
+
+    const form = document.createElement("form");
+    form.method = "post";
+    form.action =
+      "https://payment-stage.ecpay.com.tw/Cashier/AioCheckOut/V5";
+
+    for (const key in data) {
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = key;
+      input.value = data[key];
+      form.appendChild(input);
+    }
+
+    document.body.appendChild(form);
+    form.submit();
+  } catch (err) {
+    console.error(err);
+    Swal.fire({
+      icon: "error",
+      title: "取得付款參數失敗",
+      text: err.response?.data?.message || err.message
+    });
+  } finally {
+    disabled.value = false;
+  }
+};
+</script>
+
+<style scoped>
+.paybox-wrapper {
+  margin-top: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.ecpay-btn {
+  cursor: pointer;
+  border: 2px solid #733db1;
+  padding: 0;
+  background-color: #e6f7ff;
+  transition: all 0.2s;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.ecpay-btn:hover {
+  background-color: #d0ecf8;
+}
+
+.radio-label {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 15px;
+}
+
+.payment-icon {
+  font-size: 22px;
+  margin-right: 15px;
+  width: 30px;
+  text-align: center;
+  color: #733db1;
+}
+
+.option-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.option-name {
+  font-weight: 600;
+  color: #333;
+  font-size: 16px;
+}
+
+.provider-name {
+  font-size: 12px;
+  color: #888;
+  text-align: left;
+}
+
+.paypal-container {
+  margin-top: 10px;
+  border: 1px solid #ccc;
+  padding: 15px;
+  background-color: #fff;
+}
+
+.ecpay-btn.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ecpay-btn img {
+  display: none;
+}
+</style>
