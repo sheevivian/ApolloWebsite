@@ -213,8 +213,7 @@ const handlePaymentSuccessFromPaypal = async (detail) => {
     );
 
     if (result.action === 'redirect_success') {
-      // 這裡跳轉到 memberShows 可能有誤，應該是 registration-success
-      router.push({ name: 'registration-success', params: { no: registrationNo.value } });
+      router.push({ name: 'memberShowPass', params: { no: registrationNo.value } });
     }
   } catch (error) {
     console.error("線上繳費狀態更新錯誤:", error.message);
