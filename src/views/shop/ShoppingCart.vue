@@ -22,18 +22,17 @@
           <table class="table table-bordered">
             <thead class="column-header">
               <tr>
-
-
-                <!-- 改成這樣，整個 th 都能點 -->
-<th>
-      <label style="cursor: pointer; display: flex; justify-content: center; align-items: center;">
-        <input type="checkbox"
-               :checked="isAllSelected(category)"
-               @change="toggleSelectAll(category, $event)"
-               style="margin-right: 6px; width: 20px; height: 20px;" />
-        全選
-      </label>
-    </th>
+                <th>
+                  <label style="cursor: pointer; display: flex; justify-content: center; align-items: center;">
+                    <input
+                      type="checkbox"
+                      :checked="isAllSelected(category)"
+                      @change="toggleSelectAll(category, $event)"
+                      style="margin-right: 6px; width: 20px; height: 20px;"
+                    />
+                    全選
+                  </label>
+                </th>
                 <th>圖片</th>
                 <th>名稱</th>
                 <th>數量</th>
@@ -61,7 +60,10 @@
                 <td>{{ item.product?.price || item.ticket?.price }}</td>
                 <td>{{ (item.quantity * (item.product?.price || item.ticket?.price)).toLocaleString() }}</td>
                 <td>
-                  <button style="background-color: white;color: #7f26ae;border:none; outline:none;" @click="removeItem(category, item)">
+                  <button
+                    style="background-color: white;color: #7f26ae;border:none; outline:none;"
+                    @click="removeItem(category, item)"
+                  >
                     <i class="fa-solid fa-trash"></i>
                   </button>
                 </td>
@@ -70,71 +72,83 @@
               <!-- 寄送方式與分類小計（只算勾選） -->
               <tr>
                 <td colspan="7" style="background-color: #AE97C7; text-align: center; padding: 15px;">
-                  <button class="add-to-cart"  @click="removeSelected(category)">
-                      刪除勾選商品
-                    </button>
-                    <br>
-                    <div class="delivery-options" style="margin: 0 auto;">
-                  <div class="form-check" style="color: white; display:inline-block; margin-right:12px;">
-                    <input class="form-check-input" type="radio" :name="`shipping-${category.no}`" value="pickup" v-model="category.shipping" />
-                    <label class="form-check-label">現場取貨</label>
+                  <button class="add-to-cart" @click="removeSelected(category)">刪除勾選商品</button>
+                  <br>
+
+                  <!-- 票券分類：只顯示自取 -->
+                  <div v-if="category.cartItems.every(item => item.ticket)" style="text-align:center; color:white; margin-top:8px;">
+                    <div class="form-check" style="display:inline-block;">
+                      <input
+                        class="form-check-input"
+                        type="radio"
+                        :name="`shipping-${category.no}`"
+                        value="pickup"
+                        v-model="category.shipping"
+                      />
+                      <label class="form-check-label">現場取貨（僅票券可用）</label>
+                    </div>
                   </div>
-                      <div
-      class="form-check"
-      style="color: white; display: inline-block; margin-right: 12px;"
-    >
-      <input
-        class="form-check-input"
-        type="radio"
-        :name="`shipping-${category.no}`"
-        value="delivery"
-        v-model="category.shipping"
-        @change="openDeliveryModal"
-      />
-      <label class="form-check-label">
-        寄送到家
-        <span style="color: #0e3881; font-size: 12px;">（運費 60 元）</span>
-      </label>
-    </div>
 
-                   </div>
-
-
+                  <!-- 商品分類：可自取或宅配 -->
+                  <div v-else class="delivery-options" style="margin: 0 auto;">
+                    <div class="form-check" style="color: white; display:inline-block; margin-right:12px;">
+                      <input
+                        class="form-check-input"
+                        type="radio"
+                        :name="`shipping-${category.no}`"
+                        value="pickup"
+                        v-model="category.shipping"
+                      />
+                      <label class="form-check-label">現場取貨</label>
+                    </div>
+                    <div
+                      class="form-check"
+                      style="color: white; display: inline-block; margin-right: 12px;"
+                    >
+                      <input
+                        class="form-check-input"
+                        type="radio"
+                        :name="`shipping-${category.no}`"
+                        value="delivery"
+                        v-model="category.shipping"
+                        @change="openDeliveryModal"
+                      />
+                      <label class="form-check-label">
+                        寄送到家
+                        <span style="color: #0e3881; font-size: 12px;">（運費 60 元）</span>
+                      </label>
+                    </div>
+                  </div>
 
                   <!-- 顯示該分類小計資訊（只算勾選） -->
                   <div style="margin-top:12px; color:white;">
                     <p style="margin:4px 0;">分類數量（已勾選）：{{ categorySelectedQty(category) }}</p>
                     <p style="margin:4px 0;">分類小計（已勾選）：{{ categorySelectedPrice(category).toLocaleString() }}</p>
                     <p style="margin:4px 0;">分類運費：{{ categorySelectedQty(category) > 0 && category.shipping === 'delivery' ? 60 : 0 }}</p>
-                    <p style="margin:4px 0;"><strong>分類應付（已勾選）：{{ (categorySelectedPrice(category) + (categorySelectedQty(category) > 0 && category.shipping === 'delivery' ? 60 : 0)).toLocaleString() }}</strong></p>
+                    <p style="margin:4px 0;">
+                      <strong>分類應付（已勾選）：{{ (categorySelectedPrice(category) + (categorySelectedQty(category) > 0 && category.shipping === 'delivery' ? 60 : 0)).toLocaleString() }}</strong>
+                    </p>
                   </div>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
-        </div>
+      </div>
 
-       <aside class="right-summary">
-
+      <aside class="right-summary">
         <div class="summary-card">
           <h3>結帳摘要</h3>
-
-
           <p>總數量：{{ totalSelectedQuantity }}</p>
           <p>總金額：{{ totalSelectedPrice.toLocaleString() }}</p>
-              <!-- 你的原始按鈕 -->
-    <button class="add-to-cart" style="width: 120px; font-size: 13px; margin-right:8px;" @click="chooseCoupon">
-      選擇優惠
-    </button>
 
-    <!-- 顯示選擇的優惠券 -->
-    <div v-if="selectedCoupon" style="margin-top: 10px;">
-      <p style="color: red;">已選擇優惠券：{{ selectedCoupon.promotionName }}</p>
+          <button class="add-to-cart" style="width: 120px; font-size: 13px; margin-right:8px;" @click="chooseCoupon">
+            選擇優惠
+          </button>
 
-
-    </div>
-
+          <div v-if="selectedCoupon" style="margin-top: 10px;">
+            <p style="color: red;">已選擇優惠券：{{ selectedCoupon.promotionName }}</p>
+          </div>
 
           <p>運費總計（已勾選）：{{ totalSelectedShipping }}</p>
           <hr />
@@ -142,14 +156,10 @@
           <button class="checkout-btn" @click="goCheckout">準備結帳</button>
         </div>
       </aside>
-
-
-
-
-
     </div>
   </div>
 </template>
+
 
 <script setup>
 import { ref, onMounted, computed } from "vue";
@@ -497,7 +507,9 @@ async function goCheckout() {
       你選擇了 <b>${totalQuantity}</b> 件商品<br>
       總金額：<b>${totalPrice.toLocaleString()}</b> 元<br>
       折扣：<b>${discount.toLocaleString()}</b> 元<br>
-      應付：<b>${amountPayable.toLocaleString()}</b> 元
+      運費：<b>${shippingFee.toLocaleString()}</b> 元<br>
+      應付：<b>${(totalPrice - discount + shippingFee).toLocaleString()}</b> 元
+
     `,
     confirmButtonText: "確認前往結帳",
     allowOutsideClick: false,
@@ -543,7 +555,7 @@ async function goCheckout() {
   margin-top: 2%;
   background: linear-gradient(135deg, black , #51208e );
   color: white;
-  padding: 60px 10px;
+  padding: 15px 10px;
   text-align: center;
   border-bottom: 5px solid #cfc2ff;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
