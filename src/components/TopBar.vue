@@ -131,7 +131,6 @@ export default {
       console.error('解析會員資料失敗', e)}
       }
     }
-  }
 
     // 當使用者登入或登出時更新狀態
     watchEffect(() => {

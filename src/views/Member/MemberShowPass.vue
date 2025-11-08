@@ -64,9 +64,9 @@
                     </div> -->
                   </div>
                   <div  v-for="ticket in exihibi.ticketsDto"
-                        :key="ticket.ticketNo"
-                        class="d-flex justify-content-center align-items-center"
-                        style="position: absolute; right: 0px; bottom: 0px;">
+                      :key="ticket.ticketNo"
+                      class="d-flex justify-content-center align-items-center"
+                      style="position: absolute; right: 0px; bottom: 0px;">
                     <div  class="d-flex justify-content-center align-items-center daysUntil">
                       <div style="margin-right: 2px; font-size: 16px;">倒數</div>
                       <div style="font-size: 22px;">{{ daysUntil(exihibi.ticketDate) }}</div>
@@ -80,6 +80,7 @@
         </div>
       </div>
     </div>
+
     <div v-if="showExhibiModal" class="modal-overlay" @click.self="closeExihibiModal">
       <div class="modal-content-ticket p-4 rounded shadow-lg bg-white">
         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -87,6 +88,7 @@
           <button type="button" class="btn-close" @click="closeExihibiModal"></button>
         </div>
 
+        <div>
           <!-- 我的報名活動 -->
           <div v-if="myRegistrations && myRegistrations.length > 0">
             <div>
@@ -252,13 +254,6 @@ const getFullImageUrl = (url) => {
 
 
 // ================= API 獲取方法 =================
-
-
-// ================= Modal 狀態與 QR Code =================
-const showExhibiModal = ref(false);
-const selectedExhibi = ref(null);
-const qrcodeCanvas = ref(null);
-
 
 // 取得我的票券資料API
 const fetchMyTickets = async () => {
@@ -605,6 +600,8 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   background: rgba(0, 0, 0, .6);
+}
+
 .member-layout {
   display: flex;
   justify-content: center;
