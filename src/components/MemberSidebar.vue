@@ -1,14 +1,9 @@
 <template>
   <div>
-    <!-- 🔹 手機上方導覽列 (只在小螢幕顯示) -->
     <div class="member-mobile-header d-lg-none">
       <RouterLink to="/" class="member-logo text-white text-decoration-none">
         <h3 class="train m-0">APOLLO</h3>
       </RouterLink>
-
-      <button class="hamburger-btn" @click="toggleMenu">
-        <i class="fi fi-br-menu-burger"></i>
-      </button>
     </div>
 
     <!-- 🔹 Sidebar -->
@@ -20,11 +15,8 @@
         <!-- Logo (只在桌機版顯示) -->
         <div
           class="sidebar-header d-none d-lg-block text-center mb-3"
-          data-bs-toggle="tooltip"
-          data-bs-placement="bottom"
-          title="點擊回到首頁"
         >
-          <RouterLink to="/" class="member-logo text-white text-decoration-none">
+          <RouterLink to="/" class="member-logo text-white text-decoration-none" data-bs-toggle="tooltip" data-bs-placement="bottom" title="官網首頁">
             <h3 class="train m-0">APOLLO</h3>
           </RouterLink>
         </div>
@@ -79,12 +71,13 @@
 </template>
 
 <script setup>
+/* global bootstrap */
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Tooltip } from 'bootstrap'
 
 const route = useRoute()
 const router = useRouter()
+const tooltips = []
 
 // 狀態變數
 const user = ref(null)
@@ -126,7 +119,6 @@ const loadUserAvatar = () => {
 }
 
 // 切換手機側邊選單
-const toggleMenu = () => (menuOpen.value = !menuOpen.value)
 const closeMenu = () => (menuOpen.value = false)
 const handleLinkClick = () => {
   if (window.innerWidth < 992) closeMenu()
@@ -149,12 +141,15 @@ onMounted(() => {
   loadUserAvatar()
   window.addEventListener('user-updated', loadUserAvatar)
 
-  // ✅ 初始化 Bootstrap Tooltip
-  const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
-  tooltipTriggerList.forEach(el => new Tooltip(el))
+  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+    const tooltip = new bootstrap.Tooltip(el)
+    tooltips.push(tooltip)
+  })
 })
 onBeforeUnmount(() => {
   window.removeEventListener('user-updated', loadUserAvatar)
+  tooltips.forEach(t => t.dispose()) // 銷毀所有 tooltip
+  tooltips.length = 0
 })
 
 // 自動關閉 sidebar 當路由切換
@@ -167,135 +162,43 @@ watch(
 </script>
 
 <style scoped>
-/* ====================================
-   🖥️ 桌機版 Sidebar (≥ 992px)
-==================================== */
-@media (min-width: 992px) {
-  .member-sidebar {
-    position: sticky;
-    top: 0;
-    left: 0;
-    width: 260px;
-    min-height: 100vh;
-    background-color: #733db1;
-    color: white;
-    z-index: 1000;
-    overflow-y: auto;
-  }
-
-  .sidebar-inner {
-    padding: 1.5rem;
-    padding-top: 1rem;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    gap: 0.5rem;
-  }
-
-  .nav-pills {
-    flex: 1;
-    margin-top: 0rem !important; /* 保持間距 */
-  }
-
-  .member-mobile-header {
-    display: none;
-  }
-
-  .sidebar-overlay {
-    display: none !important;
-  }
-}
-
-/* ====================================
-   📱 手機版 Sidebar (< 992px)
-==================================== */
-@media (max-width: 991px) {
-  .member-sidebar {
-    position: fixed;
-    top: 60px;
-    left: 0;
-    width: 280px;
-    max-width: 80vw;
-    height: calc(100vh - 60px);
-    background-color: #733DB1;
-    color: white;
-    z-index: 1300;
-    overflow-y: hidden;
-    overflow-x: hidden;
-    transform: translateX(-100%);
-    transition: transform 0.3s ease-in-out;
-  }
-
-  .sidebar-inner {
-    padding: 1.5rem;
-    padding-top: 1rem;
-    display: flex;
-    flex-direction: column;
-    min-height: auto;
-    height: 100%;
-    overflow-y: auto;
-    gap: 0.5rem;
-  }
-
-  /* 給選單足夠的上邊距，避免擋住頭貼 */
-  .nav-pills {
-    flex: 1;
-    overflow-y:hidden ;
-    margin-top: 0rem !important;
-  }
-
-  /* 在手機版給 user-info 預留空間 */
-  .user-info {
-    flex-shrink: 0;
-    margin-bottom: 1rem !important;
-  }
-
-  .member-sidebar.sidebar-open {
-    transform: translateX(0);
-    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.5);
-  }
-
-  .member-mobile-header {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 60px;
-    background-color: #733DB1;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0 1rem;
-    z-index: 1200;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  }
-
-  .sidebar-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(0, 0, 0, 0.6);
-    z-index: 1250;
-    backdrop-filter: blur(3px);
-  }
-}
-
-/* ====================================
-   通用樣式
-==================================== */
-.hamburger-btn {
-  background: transparent;
-  border: none;
+.member-sidebar {
+  position: sticky;
+  top: 0;
+  left: 0;
+  width: 260px;
+  min-height: 100vh;
+  background-color: #733db1;
   color: white;
-  font-size: 28px;
-  cursor: pointer;
-  transition: transform 0.2s;
+  z-index: 1000;
+  overflow-y: auto;
 }
 
-.hamburger-btn:hover {
-  transform: scale(1.1);
+.sidebar-inner {
+  padding: 1.5rem;
+  padding-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  gap: 0.5rem;
+}
+
+.nav-pills {
+  flex: 1;
+  margin-top: 0rem !important;
+}
+
+.member-mobile-header {
+  display: none; /* 🔸 永久隱藏手機頂部列 */
+}
+
+.sidebar-overlay {
+  display: none !important; /* 🔸 移除遮罩 */
+}
+
+/* ================= 通用樣式 ================= */
+.hamburger-btn {
+  display: none; /* 🔸 永久隱藏漢堡按鈕 */
 }
 
 .member-logo {
@@ -310,14 +213,14 @@ watch(
   color: #ffcc00;
 }
 
-/* ====================================
-   使用者資訊卡片
-==================================== */
+/* ================= 使用者資訊 ================= */
 .user-info {
   background: rgba(255, 255, 255, 0.1);
   border-radius: 12px;
   backdrop-filter: blur(10px);
   flex-shrink: 0;
+  text-align: center;
+  padding: 1rem;
 }
 
 .user-info p {
@@ -353,20 +256,13 @@ watch(
   border-color: #ffcc00;
 }
 
-.fi-rr-circle-user {
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 60px !important;
-}
-
 .sidebar-header {
   padding-bottom: 1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   flex-shrink: 0;
 }
 
-/* ====================================
-   導覽選單樣式
-==================================== */
+/* ================= 導覽選單 ================= */
 .nav-pills {
   display: flex;
   flex-direction: column;
@@ -399,9 +295,9 @@ watch(
 }
 
 .nav-link:hover {
- background-color: rgba(255, 255, 255, 0.15); /* 👈 換回原本的半透明白色 hover 效果 */
- color: white;
- transform: translateX(4px);
+  background-color: rgba(255, 255, 255, 0.15);
+  color: white;
+  transform: translateX(4px);
 }
 
 .nav-link.active {
@@ -428,7 +324,7 @@ watch(
 }
 
 .nav-link-logout {
-  color: #FF5449   !important;
+  color: #FF5449 !important;
   margin-top: 16px;
   padding-top: 16px !important;
   border-top: 1px solid rgba(255, 255, 255, 0.1);

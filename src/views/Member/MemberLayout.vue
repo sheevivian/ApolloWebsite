@@ -23,13 +23,13 @@ import MemberSidebar from '@/components/MemberSidebar.vue'
 }
 
 .sidebar {
-  width: 240px;
   flex-shrink: 0;
 }
 
 .member-content {
   flex-grow: 1;
   min-height: 100vh;
+  width: 100%;
   overflow-y: auto;
   background-color: #ffffff; /* ✅ 可暫時用黑色測試是否有顯示 */
   position: relative;

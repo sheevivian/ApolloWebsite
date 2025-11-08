@@ -17,6 +17,19 @@ const isMemberPage = computed(() => route.path.startsWith('/member'))
 // 是否顯示 ChatBot
 const showChatBot = computed(() => !isHome.value && !isMemberPage.value)
 
+// 🔹監聽路由變化，切換背景顏色
+watch(
+  () => route.path,
+  (newPath) => {
+    if (newPath.startsWith('/shop')) {
+      document.body.style.backgroundColor = '#ffffff'
+    } else {
+      document.body.style.backgroundColor = '#000000'
+    }
+  },
+  { immediate: true }
+)
+
 watch(route, (newRoute) => {
   isHome.value = newRoute.path === '/'
 })
@@ -24,7 +37,6 @@ watch(route, (newRoute) => {
 
 <template>
   <div class="page-wrapper">
-    <!-- 🔥 只有不是會員中心頁面時才顯示 TopBar、ShopTopBar、TicketTopBar、Footer -->
     <TopBar v-if="!isMemberPage" :isHome="isHome" />
     <ShopTopBar v-if="!isMemberPage" />
     <TicketTopBar v-if="!isMemberPage" />
@@ -40,31 +52,27 @@ watch(route, (newRoute) => {
 </template>
 
 <style>
-/* 全局重置 */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-/* 避免被 scoped 覆蓋 */
 p, div, span, h1, h2, h3, h4, h5, h6 {
   user-select: text !important;
 }
 
 body {
   font-family: font1;
-  background-color: #000000;
+  background-color: #000000; /* 預設黑色 */
 }
 
-/* Page wrapper 使用 flex column */
 .page-wrapper {
   display: flex;
   flex-direction: column;
-  min-height: 100vh; /* 保證頁面至少跟視窗一樣高 */
+  min-height: 100vh;
 }
 
-/* 內容區撐滿剩餘空間 */
 .content {
   flex: 1;
 }

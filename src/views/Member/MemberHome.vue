@@ -1,6 +1,5 @@
 <template>
   <div class="member-layout">
-    <MemberSidebar />
     <div class="member-content flex-grow-1">
       <div class="container-fluid p-4">
         <!-- 歡迎卡 -->
@@ -173,7 +172,6 @@ onBeforeUnmount(() => {
 
   .member-content {
     flex: 1;
-    padding: 2rem;
     padding-top: 1px;
   }
 }
@@ -196,7 +194,7 @@ onBeforeUnmount(() => {
    歡迎區塊
 ================================*/
 .welcome-card {
-  background: linear-gradient(135deg, #733db1, #9b59d0);
+  background: linear-gradient(10deg, #733db1, #D4EBFF );
   color: white;
   border-radius: 16px;
 }

@@ -18,8 +18,8 @@
           <ul>
             <li><RouterLink to="/guide/about">認識天文館</RouterLink></li>
             <li><RouterLink to="/guide/time">開館時間</RouterLink></li>
-            <li><RouterLink to="/guide/ticket">門票資訊</RouterLink></li>
-            <li><RouterLink to="/guide/ticket">館區地圖</RouterLink></li>
+            <li><RouterLink to="/guide/tic">門票資訊</RouterLink></li>
+            <li><RouterLink to="/guide/tic">館區地圖</RouterLink></li>
             <li><RouterLink to="/guide/transport">來館交通</RouterLink></li>
             <li><RouterLink to="/guide/rules">參觀須知</RouterLink></li>
           </ul>
@@ -53,34 +53,34 @@
         <li><RouterLink to="/aboutus" class="nav-link">關於我們</RouterLink></li>
       </ul>
     </nav>
-<div class="member me-5">
-  <ul>
-    <!-- 已登入 -->
-    <li class="member-item" v-if="isLoggedIn">
+  <div class="member me-5">
+    <ul>
+      <!-- 已登入 -->
+      <li class="member-item" v-if="isLoggedIn">
         <RouterLink
           to="/member"
           class="member-link text-white text-decoration-none"
         >
-        <img
-          v-if="userAvatar"
-          :src="userAvatar"
-          alt="會員頭貼"
-          class="member-avatar"
-        />
-        <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
-      </RouterLink>
-      <!-- 下拉選單 -->
-      <ul class="member-dropdown">
-        <li><RouterLink to="/member">會員中心</RouterLink></li>
-        <li><RouterLink to="/member/profile">個人資料</RouterLink></li>
-        <li><RouterLink to="/member/vip">會員等級</RouterLink></li>
-        <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
-        <li><RouterLink to="/member/like">收藏</RouterLink></li>
-        <li><a href="#" @click.prevent="logout">登出</a></li>
-      </ul>
-    </li>
+          <img
+            v-if="userAvatar"
+            :src="userAvatar"
+            alt="會員頭貼"
+            class="member-avatar"
+          />
+          <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
+        </RouterLink>
+        <!-- 下拉選單 -->
+        <ul class="member-dropdown">
+          <li><RouterLink to="/member">會員中心</RouterLink></li>
+          <li><RouterLink to="/member/profile">個人資料</RouterLink></li>
+          <li><RouterLink to="/member/vip">會員等級</RouterLink></li>
+          <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
+          <li><RouterLink to="/member/like">收藏</RouterLink></li>
+          <li><a href="#" @click.prevent="logout">登出</a></li>
+        </ul>
+      </li>
 
-    <!-- 未登入 -->
+      <!-- 未登入 -->
       <li v-else class="member-item-guest" @click="goToLogin">
         <div
           class="guest-icon"
@@ -91,8 +91,8 @@
           <i class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
         </div>
       </li>
-  </ul>
-</div>
+    </ul>
+  </div>
   </header>
 </template>
 
@@ -108,26 +108,26 @@ export default {
     const route = useRoute();
     const router = useRouter();
 
-    // ==================== 會員相關 ====================
-    const isLoggedIn = ref(!!localStorage.getItem('token'))
-    const userAvatar = ref(null)
+  // ==================== 會員相關 ====================
+  const isLoggedIn = ref(!!localStorage.getItem('token'))
+  const userAvatar = ref(null)
 
-    // 載入會員頭貼
-    const loadUserAvatar = () => {
-      const userData = localStorage.getItem('user')
-      if (userData) {
-        try {
-          const user = JSON.parse(userData)
-            if (user.AvatarOption) {
-              userAvatar.value = `/img/avatars/avatar${user.AvatarOption}.png`
-            } else {
-              userAvatar.value = `/img/avatars/avatar1.png` // 預設頭像
-}
-        } catch (e) {
-          console.error('解析會員資料失敗', e)
+  // 載入會員頭貼
+  const loadUserAvatar = () => {
+    const userData = localStorage.getItem('user')
+    if (userData) {
+      try {
+        const user = JSON.parse(userData)
+        if (user.AvatarOption) {
+          userAvatar.value = `/img/avatars/avatar${user.AvatarOption}.png`
+        } else {
+          userAvatar.value = `/img/avatars/avatar1.png` // 預設頭像
         }
+      } catch (e) {
+        console.error('解析會員資料失敗', e)
       }
     }
+  }
 
     // 當使用者登入或登出時更新狀態
     watchEffect(() => {
@@ -208,8 +208,8 @@ export default {
 
       document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
 
-      const navItems = document.querySelectorAll(".nav > ul > li",".member-dropdown>li");
-
+      // ==================== 主導覽列 hover ====================
+      const navItems = document.querySelectorAll(".nav > ul > li");
       navItems.forEach((item) => {
         const submenu = item.querySelector("ul");
         if (!submenu) return;
@@ -223,21 +223,51 @@ export default {
           }, 300);
         });
 
-        item.addEventListener("mouseleave", () => {
+        item.addEventListener("mouseleave", (e) => {
           clearTimeout(showTimer);
           hideTimer = setTimeout(() => {
-            if (!submenu.matches(':hover')) {
+            if (!submenu.contains(e.relatedTarget)) {
               $(submenu).stop(true, true).slideUp(200);
             }
-          }, 300);
+          }, 200); // 🔹 延長延遲收起時間
         });
 
         submenu.addEventListener("mouseenter", () => clearTimeout(hideTimer));
-        submenu.addEventListener("mouseleave", () => {
+        submenu.addEventListener("mouseleave", (e) => {
+          if (item.contains(e.relatedTarget)) return;
           hideTimer = setTimeout(() => $(submenu).stop(true, true).slideUp(200), 300);
         });
       });
+
+      // ==================== 會員下拉 hover ====================
+      const memberItems = document.querySelectorAll(".member .member-item");
+      memberItems.forEach((item) => {
+        const submenu = item.querySelector(".member-dropdown");
+        if (!submenu) return;
+
+        let showTimer, hideTimer;
+
+        item.addEventListener("mouseenter", () => {
+          clearTimeout(hideTimer);
+          showTimer = setTimeout(() => {
+            $(submenu).stop(true, true).slideDown(200);
+          }, 250);
+        });
+
+        item.addEventListener("mouseleave", (e) => {
+          clearTimeout(showTimer);
+          if (submenu.contains(e.relatedTarget)) return;
+          hideTimer = setTimeout(() => $(submenu).stop(true, true).slideUp(200), 300);
+        });
+
+        submenu.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+        submenu.addEventListener("mouseleave", (e) => {
+          if (item.contains(e.relatedTarget)) return;
+          hideTimer = setTimeout(() => $(submenu).stop(true, true).slideUp(200), 400);
+        });
+      });
     });
+
 
     onBeforeUnmount(() => {
       window.removeEventListener('user-updated', handleUserUpdate)
@@ -364,53 +394,36 @@ export default {
 
 .member-dropdown {
   position: absolute;
-  top: 55px;
+  top: 50px; /* 🔹與 nav 下拉相同高度 */
   left: 50%;
   transform: translateX(-50%);
-  background: #fff;
-  border-radius: 12px;
+  background: white;
+  border-radius: 15px;
   padding: 10px 0;
   list-style: none;
-  min-width: 150px;
+  min-width: 170px;
   display: none;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
   text-align: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  overflow: hidden;
   z-index: 999;
-}
-
-/* hover 展開效果 */
-.member-item:hover .member-dropdown {
-  display: block;
-  animation: fadeSlideIn 0.3s ease forwards;
-}
-/* 保持下拉選單顯示當滑鼠在選單上 */
-.member-dropdown:hover {
-  display: block;
-}
-
-.tooltip-inner {
-  background-color: black !important; /* 🔹 黑底 */
-  color: white !important;            /* 🔹 白字 */
-  border-radius: 8px;
-  font-weight: 500;
-  padding: 8px 14px;
 }
 
 /* 下拉選單項目 */
 .member-dropdown li a {
-  display: block;
-  color: #333;
+  display: inline-block;       /* 讓底線可控 */
+  color: black;
+  border-bottom: 1px solid rgba(184, 180, 180, 0.904);
+  width: 80%;                  /* 控制底線長度 */
+  padding: 8px 0;
   text-decoration: none;
-  padding: 10px 0;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: color 0.3s ease;
 }
+
 .member-dropdown {
   background: #fff; /* 固定白底 */
 }
 
 .member-dropdown li a:hover {
-  background-color: transparent; /* 不變底色 */
   color: #733DB1; /* 字體變紫 */
 }
 
@@ -531,6 +544,10 @@ export default {
   @media (max-width: 1300px) {
     .hamburger {
       display: block;
+    }
+
+    .member{
+      margin: 0px !important;
     }
 
     .nav>ul>li>.nav-link::after {
