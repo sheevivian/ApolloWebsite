@@ -17,10 +17,10 @@
         <div>
           <div v-if="myTickets && myTickets.length > 0">
             <div>
-              <h5 class="mb-2" style="margin-bottom: 0.4rem;">
+              <h5 class="mb-2" style="margin-bottom:.4rem;">
                 我的票匣
               </h5>
-              <hr style="margin-top: 0.4rem; margin-bottom: 1rem;">
+              <hr style="margin-top:.4rem;margin-bottom:1rem;">
               <div class="d-flex">
                 <RouterLink v-for="exihibi in myTickets" :key="exihibi.exihibiNo" :to="`/ticket/${exihibi.exihibiNo}`"
                   class="pass-box d-flex text-decoration-none text-black mb-5">
@@ -29,7 +29,7 @@
                   <div class="pass-box-img">
                     <img :src="getFullImageUrl(exihibi.exihibiImgUrl)" :alt="exihibi.exihibiName">
                   </div>
-                  <div class="pass-box-info p-3" style="z-index: 3;">
+                  <div class="pass-box-info p-3" style="z-index:3;">
                     <div class="d-flex justify-content-between align-items-start">
                       <div v-if="exihibi.exihibiCateName" class="rounded-pill fw-bold ticket-cateTag" :class="{
                         'bg-primary text-white': exihibi.exihibiCateNo === 'TICPER',
@@ -40,41 +40,17 @@
                       }">
                         {{ exihibi.exihibiCateName }}
                       </div>
-
-                      <div class="dropdown" @click.prevent.stop>
-                        <button class="btn btn-sm btn-outline-secondary p-1 ms-2 calendar-btn" type="button"
-                          :id="'ticketCalendarDropdown' + exihibi.exihibiNo" data-bs-toggle="dropdown"
-                          aria-expanded="false" title="加入行事曆">
-                          <i class="fa-solid fa-calendar-plus" style="font-size: 14px;"></i>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end"
-                          :aria-labelledby="'ticketCalendarDropdown' + exihibi.exihibiNo">
-                          <li>
-                            <a class="dropdown-item" target="_blank"
-                              :href="addToCalendarUrl('google', 'ticket', exihibi)">
-                              <i class="fab fa-google me-2"></i>Google 日曆
-                            </a>
-                          </li>
-                          <li>
-                            <a class="dropdown-item" target="_blank"
-                              :href="addToCalendarUrl('outlook', 'ticket', exihibi)">
-                              <i class="fab fa-windows me-2"></i>Outlook / Office 365
-                            </a>
-                          </li>
-                        </ul>
-                      </div>
                     </div>
 
-                    <div class="text-limit-2 mt-2" style="font-size: 20px; font-weight: bold;">
+                    <div class="text-limit-2 mt-2" style="font-size:20px;font-weight:bold;">
                       {{ exihibi.exihibiName }}
                     </div>
-                    <div class="p-0 mt-2" style="font-size: 16px;">
-                      <i class="fa-solid fa-clock"
-                        style="font-size: 14px; margin-right:3px; width: 18px; height: 18px"></i>
+                    <div class="p-0 mt-2" style="font-size:16px;">
+                      <i class="fa-solid fa-clock" style="font-size:14px;margin-right:3px;width:18px;height:18px"></i>
                       {{ formatDateYDMW(exihibi.ticketDate) }}
                     </div>
-                    <div class="p-0" style="font-size: 16px;">
-                      <i class="fa-solid fa-location-dot" style="margin-right:3px; width: 18px; height: 18px"></i>
+                    <div class="p-0" style="font-size:16px;">
+                      <i class="fa-solid fa-location-dot" style="margin-right:3px;width:18px;height:18px"></i>
                       {{ exihibi.exihibiLocation }}
                     </div>
                   </div>
@@ -85,10 +61,10 @@
 
           <div v-if="myRegistrations && myRegistrations.length > 0">
             <div>
-              <h5 class="mb-2" style="margin-bottom: 0.4rem;">
+              <h5 class="mb-2" style="margin-bottom:.4rem;">
                 我的報名活動
               </h5>
-              <hr style="margin-top: 0.4rem; margin-bottom: 1rem;">
+              <hr style="margin-top:.4rem;margin-bottom:1rem;">
               <div class="d-flex flex-wrap">
                 <div v-for="reg in myRegistrations" :key="reg.registrationNo"
                   class="pass-box d-flex text-decoration-none text-black mb-5 me-4 cursor-pointer"
@@ -102,7 +78,7 @@
                     <i v-else class="fa-solid fa-calendar-star fa-2x text-white-50"></i>
                   </div>
 
-                  <div class="pass-box-info p-3" style="z-index: 3;">
+                  <div class="pass-box-info p-3" style="z-index:3;">
 
                     <div class="d-flex justify-content-between align-items-start">
                       <div class="rounded-pill fw-bold ticket-cateTag" :class="{
@@ -114,10 +90,10 @@
                       </div>
 
                       <div class="dropdown" @click.prevent.stop>
-                        <button class="btn btn-sm btn-outline-secondary p-1 ms-2 calendar-btn" type="button"
+                        <button class="btn ms-2 calendar-btn" type="button"
                           :id="'regCalendarDropdown' + reg.registrationNo" data-bs-toggle="dropdown"
                           aria-expanded="false" title="加入行事曆">
-                          <i class="fa-solid fa-calendar-plus" style="font-size: 14px;"></i>
+                          <i class="fa-solid fa-calendar-plus"></i>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end"
                           :aria-labelledby="'regCalendarDropdown' + reg.registrationNo">
@@ -127,28 +103,21 @@
                               <i class="fab fa-google me-2"></i>Google 日曆
                             </a>
                           </li>
-                          <li>
-                            <a class="dropdown-item" target="_blank"
-                              :href="addToCalendarUrl('outlook', 'registration', reg)">
-                              <i class="fab fa-windows me-2"></i>Outlook / Office 365
-                            </a>
-                          </li>
                         </ul>
                       </div>
                     </div>
 
-                    <div class="text-limit-2 mt-2" style="font-size: 20px; font-weight: bold;">
+                    <div class="text-limit-2 mt-2" style="font-size:20px;font-weight:bold;">
                       {{ reg.eventName }}
                     </div>
 
-                    <div class="p-0 mt-2" style="font-size: 16px;">
-                      <i class="fa-solid fa-clock"
-                        style="font-size: 14px; margin-right:3px; width: 18px; height: 18px"></i>
+                    <div class="p-0 mt-2" style="font-size:16px;">
+                      <i class="fa-solid fa-clock" style="font-size:14px;margin-right:3px;width:18px;height:18px"></i>
                       {{ formatDateYDMW(reg.eventTime) }}
                     </div>
 
-                    <div class="p-0" style="font-size: 16px;">
-                      <i class="fa-solid fa-users" style="margin-right:3px; width: 18px; height: 18px"></i>
+                    <div class="p-0" style="font-size:16px;">
+                      <i class="fa-solid fa-users" style="margin-right:3px;width:18px;height:18px"></i>
                       共 {{ reg.participants ? reg.participants.length : 0 }} 位參加
                       <span class="ms-3">
                         NT$ {{ reg.totalAmount?.toLocaleString() || 'N/A' }}
@@ -218,7 +187,7 @@ const getFullImageUrl = (url) => {
 };
 
 
-// ================= 加入行事曆核心邏輯=================
+// ================= 加入行事曆=================
 
 
 const formatCalendarTime = (date) => {
@@ -231,48 +200,46 @@ const formatCalendarTime = (date) => {
     .replace(/\.\d{3}/, '');
 };
 
+/**
+ * 根據項目生成 Google 日曆 URL 連結。
+ * @param {'google'} service - 行事曆服務 (固定為 'google')
+ * @param {'ticket' | 'registration'} type - 項目類型
+ * @param {object} item - 報名活動的資料物件
+ * @returns {string} 完整的 Google 日曆連結字串，或空字串
+ */
 const addToCalendarUrl = (service, type, item) => {
-  let name = '';
-  let description = '';
-  let location = '阿波羅天文館';
-  let startTime;
-  let endTime;
-
-  if (type === 'ticket') {
-    name = `【票匣】${item.exihibiName}`;
-    description = `票券編號: ${item.ticketNo || item.exihibiNo}\n\n請準時入場。`;
-    location = item.exihibiLocation || location;
-    startTime = new Date(item.ticketDate || item.exihibiTime);
-    endTime = new Date(startTime.getTime() + 2 * 60 * 60 * 1000);
-  } else if (type === 'registration') {
-    name = `【報名】${item.eventName}`;
-    description = `報名編號: ${item.registrationNo}\n\n請準時出席。`;
-    location = item.eventLocation || location;
-    startTime = new Date(item.eventTime);
-    endTime = new Date(item.eventEndTime || startTime.getTime() + 2 * 60 * 60 * 1000);
+  // 1. 檢查類型與服務 (僅處理 registration 和 google)
+  if (type !== 'registration' || service !== 'google') {
+    return '';
   }
 
-  if (isNaN(startTime.getTime())) {
-    return '#';
+  // 2. 標準化時間和內容
+  const name = `【報名】${item.eventName || '報名活動'}`;
+  const description = `報名編號: ${item.registrationNo || 'N/A'}\n\n請準時出席。`;
+  const location = item.eventLocation || '阿波羅天文館';
+  const startTime = new Date(item.eventTime);
+
+  // 預設活動時長 2 小時
+  const endTime = new Date(item.eventEndTime || startTime.getTime() + 2 * 60 * 60 * 1000);
+
+  // 3. 檢查時間有效性
+  if (isNaN(startTime.getTime()) || isNaN(endTime.getTime())) {
+    console.warn(`[Calendar Warning] 活動時間無效 (${name})，無法生成 Google 連結。`);
+    return '';
   }
 
+  // 4. 生成 URL
   const startStr = formatCalendarTime(startTime);
   const endStr = formatCalendarTime(endTime);
-
   const encodedName = encodeURIComponent(name);
   const encodedDescription = encodeURIComponent(description);
   const encodedLocation = encodeURIComponent(location);
 
-  if (service === 'google') {
-    return `https://www.google.com/calendar/render?action=TEMPLATE&text=${encodedName}&dates=${startStr}/${endStr}&details=${encodedDescription}&location=${encodedLocation}`;
-  } else if (service === 'outlook') {
-    return `https://outlook.live.com/calendar/0/action/compose?allday=false&body=${encodedDescription}&enddt=${endStr}&location=${encodedLocation}&path=/calendar/view/month&startdt=${startStr}&subject=${encodedName}`;
-  }
-
-  return '#';
+  // 5. 返回 Google 日曆連結
+  return `https://www.google.com/calendar/render?action=TEMPLATE&text=${encodedName}&dates=${startStr}/${endStr}&details=${encodedDescription}&location=${encodedLocation}`;
 };
 
-// ================= API 獲取方法=================
+// ================= API 獲取方法 =================
 
 const fetchMyTickets = async () => {
   try {
@@ -321,7 +288,7 @@ const fetchMyRegistrations = async () => {
 };
 
 
-// ================= 郵件樣式生成與 Modal 操作 =================
+// ================= 郵件樣式生成與 Modal 操作=================
 
 const generateMailLikeHtmlContent = (registration) => {
   const eventName = registration.eventName || '未知活動';
@@ -341,7 +308,7 @@ const generateMailLikeHtmlContent = (registration) => {
   const customerServiceEmail = 'service@apollo.com';
 
   return `
-        <!DOCTYPE html>
+ <!DOCTYPE html>
         <html lang="zh-Hant">
         <body style="margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans TC','PingFang TC','Microsoft JhengHei',Arial,sans-serif;color:#111827;">
 
@@ -481,6 +448,7 @@ const closeTicketModal = () => {
   ticketContent.value = { htmlContent: '' };
 }
 
+
 // ================= 通用函式=================
 
 function formatDateYDMW(DateStr) {
@@ -526,7 +494,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-
 .cursor-pointer {
   cursor: pointer;
 }
@@ -537,7 +504,7 @@ onBeforeUnmount(() => {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(0, 0, 0, .6);
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -603,7 +570,7 @@ onBeforeUnmount(() => {
   border-radius: 30px;
   overflow: hidden;
   z-index: 1;
-  transition: transform 0.3s ease;
+  transition: transform .3s ease;
 }
 
 .pass-box:hover {
@@ -655,7 +622,7 @@ onBeforeUnmount(() => {
   left: 0;
   width: 100%;
   height: 100px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0));
+  background: linear-gradient(to bottom, rgba(0, 0, 0, .3), rgba(0, 0, 0, 0));
   pointer-events: none;
   z-index: 1;
 }
@@ -667,10 +634,10 @@ onBeforeUnmount(() => {
   left: 0;
   width: 100%;
   height: 100px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.3));
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, .3));
   pointer-events: none;
   z-index: 1;
-  transition: transform 0.3 ease;
+  transition: transform .3 ease;
 }
 
 .pass-box-info {
@@ -690,7 +657,7 @@ onBeforeUnmount(() => {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: calc(1.2em * 2);
+  min-height: calc(1.2em*2);
   line-height: 1.2em;
 }
 
@@ -707,15 +674,21 @@ onBeforeUnmount(() => {
   position: fixed !important;
   background: #733db1 !important;
   color: white !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
 }
 
 .calendar-btn {
   position: relative;
   z-index: 5;
-  border: none;
-  background-color: transparent;
+  border: none !important;
+  background-color: transparent !important;
   color: #6c757d;
+  padding: 8px 10px;
+  line-height: 1;
+}
+
+.calendar-btn i {
+  font-size: 18px !important;
 }
 
 .calendar-btn:hover {
