@@ -111,7 +111,7 @@ const router = createRouter({
       component: () => import("../views/guide/GuideRules.vue"),
     },
     {
-      path: "/guide/ticket",
+      path: "/guide/tic",
       name: "guideticket",
       component: () => import("../views/guide/GuideTicket.vue"),
     },

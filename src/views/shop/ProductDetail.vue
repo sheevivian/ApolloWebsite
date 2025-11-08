@@ -1,6 +1,6 @@
 <script setup>
   import { ref, computed, onMounted, watch } from "vue";
-  import { useRoute } from "vue-router";
+  import { useRoute, useRouter } from "vue-router";
   import ShopCategory from '@/components/ShopCategory.vue';
   import ShopBreadCrumb from '@/components/ShopBreadCrumb.vue';
   import Swal from 'sweetalert2';
@@ -10,6 +10,7 @@
   const product = ref(null);
   const loading = ref(true);
   const error = ref("");
+  const router = useRouter();
 
   // ================= 登入狀態 =================
   const currentUser = ref(null);
@@ -17,7 +18,8 @@
 
   const quantity = ref(1); // 數量
 
-  const addToCart = async () => {
+  const isRedirect = ref(false);
+  async function handleSubmit() {
 
     // 沒有商品資料就不執行
     if (!product.value) return;
@@ -34,7 +36,7 @@
         title: "錯誤",
         text: "請先登入會員",
         icon: "error",
-        theme: 'dark'
+        theme: 'light'
       });
     }
     const token = localStorage.getItem('token'); // 取得 Token
@@ -50,26 +52,45 @@
       quantity: qty,
     };
 
-    try {
-      const res = await fetch(`${baseAddress}/api/Cart/AddToProductCart`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      console.log(payload)
 
-      if (res.ok) {
-        alert(`已加入購物車 ${qty} 件！`);
-      } else {
-        const errorText = await res.text();
-        console.error("加入購物車失敗:", errorText);
-        alert("加入購物車失敗，請稍後再試。");
-      }
-    } catch (err) {
-      console.error("伺服器錯誤:", err);
-      alert("伺服器錯誤，請稍後再試。");
+  try {
+    const res = await fetch(`${baseAddress}/api/Cart/AddToProductCart`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      Swal.fire({
+        title: `加入購物車失敗，請稍後再試。`,
+        icon: "error",
+        theme: "light",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+      return; // 加這行：失敗就中止執行
     }
-  };
+
+    // ✅ 成功情況下根據 isRedirect 顯示不同行為
+    if (isRedirect.value) {
+      // 如果要跳轉的按鈕 → 不顯示提示，只跳轉
+      router.push('/shop/cart');
+    } else {
+      // 如果不是跳轉按鈕 → 顯示成功提示
+      Swal.fire({
+        title: `已成功加入購物車 ${qty} 件！`,
+        icon: "success",
+        theme: "light",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+    }
+
+  } catch (err) {
+    console.error("伺服器錯誤:", err);
+    alert("伺服器錯誤，請稍後再試。");
+  }
+};
 
   onMounted(async () => {
     // 滾動回頂
@@ -86,7 +107,7 @@
       currentUser.value = null;
       isLoggedIn.value = false;
     }
-    
+
     try {
       const id = route.params.id;
       const res = await fetch(`${baseAddress}/api/Products/ProductDetail/${id}`);
@@ -264,13 +285,10 @@
 
                     <!-- 購物車鈕 -->
                     <div class="mt-5 row justify-content-between gap-2" style="padding-left: 12px; padding-right: 12px;">
-                        <RouterLink to="/shop/cart" class="fs-5 btn btnBuy col" @click="addToCart">
+                        <div class="fs-5 btn btnBuy col" @click="isRedirect = true; handleSubmit()">
                           直接購買
-                        </RouterLink>
-                        <div class="fs-5 btn btnCart col" @click="addToCart">加入購物車</div>
-                        <div class="fs-5 btn btnHeart" style="width:50px;">
-                          <i class="fa-regular fa-heart"></i>
                         </div>
+                        <div class="fs-5 btn btnCart col" @click="isRedirect = false; handleSubmit()">加入購物車</div>
                     </div>
 
                     <!-- 收合條款 -->
@@ -317,17 +335,20 @@
                 <li class="nav-item">
                     <a class="nav-link active" data-bs-toggle="tab" href="#description">商品介紹</a>
                 </li>
-                <li class="nav-item">
+                <!-- <li class="nav-item">
                     <a class="nav-link" data-bs-toggle="tab" href="#review">商品評論</a>
-                </li>
+                </li> -->
             </ul>
         </div>
         <div class="tab-content p-5">
-            <div class="tab-pane fade show active" id="description" v-html="product.productDescription">
+            <div  class="tab-pane fade show active"
+                  style="min-height: 300px;"
+                  id="description"
+                  v-html="product.productDescription">
             </div>
-            <div class="tab-pane fade" id="review">
+            <!-- <div class="tab-pane fade" id="review"> -->
                 <!-- 總評分 -->
-                <div class="d-flex flex-row">
+                <!-- <div class="d-flex flex-row">
                     <div class="col-3 d-flex flex-column align-items-center">
                         <div class="review-score">4.7</div>
                         <div>
@@ -373,9 +394,9 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </div> -->
                 <!-- 評論 -->
-                  <div class="d-flex flex-column cusReview">
+                  <!-- <div class="d-flex flex-column cusReview">
                     <div class="d-flex flex-row mb-3">
                         <div class="me-2 fw-bold">happydog</div>
                         <div>
@@ -392,7 +413,7 @@
                     <p class="ps-2">很精緻。</p>
                     <div class="review-img"></div>
                   </div>
-            </div>
+            </div> -->
         </div>
     </div>
   </div>

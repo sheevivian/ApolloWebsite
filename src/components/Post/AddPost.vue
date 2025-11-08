@@ -16,7 +16,7 @@
           <form @submit.prevent="submitPost">
             <div class="row g-4">
               <div class="col-lg-6">
-                <div class="mb-3">
+                <div class="mb-3 position-relative">
                   <label for="postContent" class="form-label">貼文內容</label>
                   <textarea
                     id="postContent"
@@ -24,7 +24,19 @@
                     class="form-control bg-secondary text-white"
                     rows="10"
                     placeholder="想說點什麼？"
-                    style="resize: none;"></textarea>
+                    style="resize: none;">
+                  </textarea>
+
+                  <!-- 按鈕放在右上角 -->
+                  <div class="position-absolute" style="right: 5px; top: -10px;">
+                    <button
+                      type="button"
+                      class="fw-bold fs-6 d-flex justify-content-center align-items-center input-btn"
+                      style="width:40px; height:40px; border-radius:50%; border: 1px solid #D0CBCB;"
+                      @click="inputText">
+                      <i class="fa-solid fa-wand-sparkles"></i>
+                    </button>
+                  </div>
                 </div>
 
                 <div class="mb-3 d-flex justify-content-between align-items-center">
@@ -142,6 +154,11 @@ watch(imageFiles, (newVal) => {
     currentImageIndex.value = newVal.length - 1;
   }
 }, { deep: true });
+
+//一鍵輸入
+function inputText(){
+  content.value = "在十月底其實才路過武嶺去花蓮玩，當時是為了試試手機的夜拍功能跟腳架，但星星的數量跟光害總讓人不是這麼的滿意，於是萌生出下次要上合歡山拍星星的念頭，剛好最近有個兩天的排休，思考了一下時間可以安排，於是就在11/08-09這兩天來趟武嶺兩天一夜了"
+}
 
 // 上傳圖片
 function onFileChange(e) {
@@ -533,6 +550,17 @@ textarea{
   font-size: 18px;
   letter-spacing: 1px;
 }
+
+.input-btn{
+  background-color: transparent;
+  color: #ffffff;
+  border: 2px solid #d0a1ff !important;
+}
+
+.input-btn:hover{
+  background-color: #a95bf760;
+}
+
 </style>
 
 <style>

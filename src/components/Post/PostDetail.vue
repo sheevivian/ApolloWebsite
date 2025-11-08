@@ -44,17 +44,17 @@
 
               <div class="info-actions text-white">
                 <div class="d-flex fs-5">
-                  <span class="me-3" @click.stop="$emit('like-post', post)">
+                  <span class="me-3 finger" @click.stop="$emit('like-post', post)">
                     <i :class="post.isLiked ? 'fa-solid fa-heart heart' : 'fa-regular fa-heart'"></i>
                     {{ post.likeCount }}
                   </span>
                   <span>
-                    <i class="fa-regular fa-comment-dots"></i>
+                    <i class="fa-regular fa-comment-dots" ></i>
                     {{ localPost.commentCount }}
                   </span>
                 </div>
                 <div class="fs-5">
-                  <span @click.stop="$emit('favorite-post', post)">
+                  <span @click.stop="$emit('favorite-post', post)" class="finger">
                     <i :class="post.isFavorited ? 'fa-solid fa-bookmark favorite' : 'fa-regular fa-bookmark'"></i>
                     {{ post.favoriteCount }}
                   </span>
@@ -404,6 +404,10 @@ hr{
 .trash-btn:hover{
   transform: translateY(-2px);
   color: #fd0909;
+}
+
+.finger{
+  cursor: pointer;
 }
 
 @media (max-width: 1000px) {

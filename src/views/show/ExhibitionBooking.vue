@@ -210,7 +210,7 @@
         title: "錯誤",
         text: "請先登入會員",
         icon: "error",
-        theme: 'dark'
+        theme: 'light'
       });
     }
 
@@ -229,11 +229,11 @@
     }
 
     // ()取得token
-    const token = localStorage.getItem('token'); // 取得 Token
-      if (!token) return alert('Token 遺失，請重新登入！');
+    // const token = localStorage.getItem('token'); // 取得 Token
+    //   if (!token) return;
 
-    const headers = { "Content-Type": "application/json" };
-      if (token) headers['Authorization'] = `Bearer ${token}`;
+    // const headers = { "Content-Type": "application/json" };
+    //   if (token) headers['Authorization'] = `Bearer ${token}`;
 
     // 組成符合後端 DTO 的物件
     const payload = {
@@ -254,11 +254,24 @@
       if (!response.ok) {
         const err = await response.json();
         console.error("加入購物車失敗:", err);
-        alert("加入購物車失敗，請稍後再試");
-        return;
+        // alert("加入購物車失敗，請稍後再試");
+        return Swal.fire({
+          title: "錯誤",
+          text: "加入購物車失敗，請稍後再試。",
+          icon: "error",
+          theme: 'light',
+          timer: 1500,
+          showConfirmButton: false,
+        });
       }
-
-      alert("✅ 已成功加入購物車！");
+      Swal.fire({
+          title: "已成功加入購物車！",
+          // text: "",
+          icon: "success",
+          theme: 'light',
+          timer: 1500,
+          showConfirmButton: false,
+      });
     } catch (error) {
       console.error("網路錯誤:", error);
       alert("加入購物車時發生錯誤，請稍後再試");
@@ -343,7 +356,15 @@
             <TicketCalendar :ticketNo="ticketWithPrices.ticket.ticketNo" @select-date="selectDate" />
           </div>
 
-          <div  id="ticketTypeBox"
+          <div v-if="!isLoggedIn"
+               id="ticketTypeBox"
+               class="mt-5 position-relative type-disappeared fs-2 fw-bold"
+               style="color: #FF5449;">
+            <i class="fa-solid fa-circle-exclamation me-1"></i>請先登入會員。
+          </div>
+
+
+          <div v-else id="ticketTypeBox"
                 class="mt-4 position-relative type-disappeared">
             <div class="">
               <!-- <div style="color:#FFFFFF; font-size: 25px;">
@@ -367,19 +388,19 @@
                   <div class="d-flex align-items-center" style="padding: 10px 8px;">
                     <div style="font-size: 20px;">$</div><div class="d-flex justify-content-end" style="font-size: 30px; width: 55px;">{{ ticket.price }}</div>
                   </div>
-                  <div  class="quanBlock d-flex align-items-center ms-auto"
-                        :class="{ 'quanBlock-Disable': quantities[index] === 0 }">
-                    <button class="btnQuanMinus" :disabled="!canDecrease[index]" @click="decreaseQty(index)">
+                  <div  class="quanBlock-tic d-flex align-items-center ms-auto"
+                        :class="{ 'quanBlock-tic-Disable': quantities[index] === 0 }">
+                    <button class="btnQuanMinus-tic" :disabled="!canDecrease[index]" @click="decreaseQty(index)">
                       <i class="fa-solid fa-minus"></i>
                     </button>
-                    <div class="inputQuan">
+                    <div class="inputQuan-tic">
                       <input  type="number"
                               v-model.number="quantities[index]"
                               :max="ticket.totalStock"
                               :disabled="ticketOptions[index].totalStock === 0"
                               @input="() => onInputQty(index)" />
                     </div>
-                    <button class="btnQuanPlus"
+                    <button class="btnQuanPlus-tic"
                             :disabled="!canIncrease[index]"
                             @click="increaseQty(index)">
                       <i class="fa-solid fa-plus"></i>
@@ -415,9 +436,9 @@
                 <span style="font-size: 40px; margin-left: 10px; margin-right: 20px;">{{ subTotal }}</span>
               </div>
             </div>
-            <RouterLink to="/shop/cart" class="btn btn-addToCard" @click="addToCart">
+            <div class="btn btn-addToCard" @click="addToCart">
               加入購物車
-            </RouterLink>
+            </div>
           </div>
         </div>
       </div>
@@ -489,7 +510,7 @@
   align-items: center;
 }
 
-.quanBlock {
+.quanBlock-tic {
       /* background: #ffffff;
       border-color: #000000;
       border-style: solid;
@@ -499,11 +520,11 @@
       justify-content: space-between;
   }
 
-  .quanBlock-Disable {
+  .quanBlock-tic-Disable {
     /* background-color: #E8E0EA !important; */
   }
 
-  .btnQuanMinus {
+  .btnQuanMinus-tic {
       display: flex;
       justify-content: center;
       align-items: center;
@@ -517,7 +538,7 @@
       border-radius: 50%;
   }
 
-  .inputQuan {
+  .inputQuan-tic {
       display: inline-flex;
       align-items: center;
       position: relative;
@@ -526,7 +547,7 @@
 
   }
 
-  .inputQuan input {
+  .inputQuan-tic input {
       all: unset;
       font-size: 30px;
       box-sizing: border-box;
@@ -536,18 +557,18 @@
   }
 
   /* 關掉input number的上下按鈕 */
-  .inputQuan input::-webkit-outer-spin-button,
-  .inputQuan input::-webkit-inner-spin-button {
+  .inputQuan-tic input::-webkit-outer-spin-button,
+  .inputQuan-tic input::-webkit-inner-spin-button {
       -webkit-appearance: none;
       margin: 0;
   }
 
   /* 關掉input number的上下按鈕-Firefox */
-  .inputQuan input[type=number] {
+  .inputQuan-tic input[type=number] {
       -moz-appearance: textfield;
   }
 
-  .btnQuanPlus {
+  .btnQuanPlus-tic {
       display: flex;
       justify-content: center;
       align-items: center;
@@ -561,8 +582,8 @@
       border-radius: 50%;
   }
 
-  .btnQuanPlus:disabled,
-  .btnQuanMinus:disabled {
+  .btnQuanPlus-tic:disabled,
+  .btnQuanMinus-tic:disabled {
     background-color: #E8E0EA !important;
   }
 

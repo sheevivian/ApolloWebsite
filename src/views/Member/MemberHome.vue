@@ -1,6 +1,5 @@
 <template>
   <div class="member-layout">
-    <MemberSidebar />
     <div class="member-content flex-grow-1">
       <div class="container-fluid p-4">
         <!-- 歡迎卡 -->
@@ -235,7 +234,6 @@ onBeforeUnmount(() => {
 
   .member-content {
     flex: 1;
-    padding: 2rem;
     padding-top: 1px;
   }
 }

@@ -17,7 +17,7 @@
             <hr>
             <li><RouterLink to="/guide/time">開館時間</RouterLink></li>
             <hr>
-            <li><RouterLink to="/guide/ticket">門票資訊</RouterLink></li>
+            <li><RouterLink to="/guide/tic">門票資訊</RouterLink></li>
             <hr>
             <li><RouterLink to="/guide/transport">來館交通</RouterLink></li>
             <hr>
