@@ -6,7 +6,7 @@
       <div class="container-fluid p-4">
         <div class="welcome-card p-4 mb-4 rounded shadow-sm">
           <h4>
-            <i class="fi fi-rr-ticket me-2"></i>
+            <i class="fi fi-sr-planet-ringed"></i>
             銀河通行證
           </h4>
           <p class="text-light mb-0">
@@ -95,18 +95,18 @@
                       {{ reg.eventName }}
                     </div>
 
-                    <div class="p-0 mt-2 info-16">
-                      <i class="fa-solid fa-clock icon-18 fs-14 me-3px"></i>
+                    <div class="p-0 mt-2 info-16 d-flex align-items-center">
+                      <i class="fa-solid fa-clock icon-18 fs-14 me-2"></i>
                       {{ formatDateYDMW(reg.eventTime) }}
                     </div>
 
-                    <div class="p-0 info-16">
-                      <i class="fa-solid fa-users icon-18 me-3px"></i>
+                    <div class="p-0 mt-1 info-16 d-flex align-items-center">
+                      <i class="fa-solid fa-users icon-18 me-2"></i>
                       參加人 {{ reg.participants ? reg.participants.length : 0 }} 位
                     </div>
 
-                    <div class="p-0 mt-1 info-16">
-                      <i class="fi fi-rr-usd-circle icon-18 me-3px"></i>
+                    <div class="p-0 mt-1 info-16 d-flex align-items-center">
+                      <i class="fi fi-rr-usd-circle icon-18 me-2"></i>
                       NT$ {{ reg.totalAmount?.toLocaleString() || 'N/A' }}
                     </div>
                   </div>
@@ -229,7 +229,7 @@ const generateMailLikeHtmlContent = (registration) => {
   const eventName = registration.eventName || '未知活動';
   const registrationNo = registration.registrationNo || 'N/A';
   const userName = currentUser.value?.Name;
-  const greeting = userName ? `${userName} 您好` : '親愛的會員 您好';
+  const greeting = userName ? `星際旅伴 ${userName} 您好` : '親愛的會員 您好';
 
   const dateObj = new Date(registration.eventTime);
   const formattedDate = dateObj.getFullYear() + '-' +
@@ -272,7 +272,7 @@ const generateMailLikeHtmlContent = (registration) => {
                       </p>
                     <p style="margin:0 0 12px 0;font-size:16px;line-height:1.7">
                         很高興通知您，您已成功報名本次活動：
-                        <strong style="color:#2B4C8C">${eventName}</strong>，報名編號為<strong style="color:#2B4C8C">${registrationNo}</strong>。
+                        <strong style="color:#2B4C8C">${eventName}</strong>，報名編號為 <strong style="color:#2B4C8C">${registrationNo}</strong>。
                       </p>
                     </td>
                   </tr>
@@ -306,7 +306,7 @@ const generateMailLikeHtmlContent = (registration) => {
                       <div style="font-size:14px;color:#6b7280;margin-bottom:6px">入場 QR Code</div>
                       <img alt="QR Code" src="${defaultQrCodePath}" width="220"
                             style="display:block;margin:0 auto;border:8px solid #f3f4f6;border-radius:12px;max-width:240px;height:auto;" />
-                      <div style="font-size:12px;color:#9ca3af;margin-top:8px">此為固定展示圖，實際報到仍需現場核對。</div>
+                      <div style="font-size:12px;color:#9ca3af;margin-top:8px">若無法顯示圖片，請攜帶此信件於現場協助核對。</div>
                     </td>
                   </tr>
 
@@ -351,8 +351,6 @@ const generateMailLikeHtmlContent = (registration) => {
                   </tr>
 
                 </table>
-
-                <div style="font-size:12px;color:#9ca3af;margin-top:12px;">此為系統信件，請勿直接回覆。</div>
 
               </td>
             </tr>
@@ -445,6 +443,7 @@ onBeforeUnmount(() => {
 
 .info-16 {
   font-size: 16px;
+
 }
 
 .fs-14 {
