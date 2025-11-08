@@ -7,6 +7,7 @@ import TicketTopBar from './components/TicketTopBar.vue'
 import BackTotop from './components/BackTotop.vue'
 import FooterBar from './components/FooterBar.vue'
 import ChatBot from './components/ChatBot.vue'
+import OurInformation from './components/OurInformation.vue'
 
 const route = useRoute()
 const isHome = ref(route.path === '/')
@@ -36,6 +37,7 @@ watch(route, (newRoute) => {
     <ChatBot v-if="showChatBot" />
     <BackTotop v-if="!isMemberPage" />
     <FooterBar v-if="!isMemberPage" />
+    <OurInformation />
   </div>
 </template>
 
