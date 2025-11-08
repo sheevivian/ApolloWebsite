@@ -15,21 +15,22 @@
         </div>
 
         <div>
+          <!-- 我的票匣 -->
           <div v-if="myTickets && myTickets.length > 0">
             <div>
-              <h5 class="mb-2" style="margin-bottom:.4rem;">
-                我的票匣
-              </h5>
-              <hr style="margin-top:.4rem;margin-bottom:1rem;">
+              <h5 class="section-title">我的票匣</h5>
+              <hr class="divider-slim">
               <div class="d-flex">
                 <RouterLink v-for="exihibi in myTickets" :key="exihibi.exihibiNo" :to="`/ticket/${exihibi.exihibiNo}`"
                   class="pass-box d-flex text-decoration-none text-black mb-5">
                   <div class="pass-circle-left"></div>
                   <div class="pass-circle-right"></div>
+
                   <div class="pass-box-img">
                     <img :src="getFullImageUrl(exihibi.exihibiImgUrl)" :alt="exihibi.exihibiName">
                   </div>
-                  <div class="pass-box-info p-3" style="z-index:3;">
+
+                  <div class="pass-box-info p-3">
                     <div class="d-flex justify-content-between align-items-start">
                       <div v-if="exihibi.exihibiCateName" class="rounded-pill fw-bold ticket-cateTag" :class="{
                         'bg-primary text-white': exihibi.exihibiCateNo === 'TICPER',
@@ -42,15 +43,17 @@
                       </div>
                     </div>
 
-                    <div class="text-limit-2 mt-2" style="font-size:20px;font-weight:bold;">
+                    <div class="text-limit-2 mt-2 title-20">
                       {{ exihibi.exihibiName }}
                     </div>
-                    <div class="p-0 mt-2" style="font-size:16px;">
-                      <i class="fa-solid fa-clock" style="font-size:14px;margin-right:3px;width:18px;height:18px"></i>
+
+                    <div class="p-0 mt-2 info-16">
+                      <i class="fa-solid fa-clock icon-18 fs-14 me-3px"></i>
                       {{ formatDateYDMW(exihibi.ticketDate) }}
                     </div>
-                    <div class="p-0" style="font-size:16px;">
-                      <i class="fa-solid fa-location-dot" style="margin-right:3px;width:18px;height:18px"></i>
+
+                    <div class="p-0 info-16">
+                      <i class="fa-solid fa-location-dot icon-18 me-3px"></i>
                       {{ exihibi.exihibiLocation }}
                     </div>
                   </div>
@@ -59,12 +62,11 @@
             </div>
           </div>
 
+          <!-- 我的報名活動 -->
           <div v-if="myRegistrations && myRegistrations.length > 0">
             <div>
-              <h5 class="mb-2" style="margin-bottom:.4rem;">
-                我的報名活動
-              </h5>
-              <hr style="margin-top:.4rem;margin-bottom:1rem;">
+              <h5 class="section-title">我的報名活動</h5>
+              <hr class="divider-slim">
               <div class="d-flex flex-wrap">
                 <div v-for="reg in myRegistrations" :key="reg.registrationNo"
                   class="pass-box d-flex text-decoration-none text-black mb-5 me-4 cursor-pointer"
@@ -78,8 +80,7 @@
                     <i v-else class="fa-solid fa-calendar-star fa-2x text-white-50"></i>
                   </div>
 
-                  <div class="pass-box-info p-3" style="z-index:3;">
-
+                  <div class="pass-box-info p-3">
                     <div class="d-flex justify-content-between align-items-start">
                       <div class="rounded-pill fw-bold ticket-cateTag" :class="{
                         'bg-success text-white': reg.status === '報名成功' || reg.status === '已付款',
@@ -88,51 +89,37 @@
                       }">
                         {{ reg.status }}
                       </div>
-
-                      <div class="dropdown" @click.prevent.stop>
-                        <button class="btn ms-2 calendar-btn" type="button"
-                          :id="'regCalendarDropdown' + reg.registrationNo" data-bs-toggle="dropdown"
-                          aria-expanded="false" title="加入行事曆">
-                          <i class="fa-solid fa-calendar-plus"></i>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end"
-                          :aria-labelledby="'regCalendarDropdown' + reg.registrationNo">
-                          <li>
-                            <a class="dropdown-item" target="_blank"
-                              :href="addToCalendarUrl('google', 'registration', reg)">
-                              <i class="fab fa-google me-2"></i>Google 日曆
-                            </a>
-                          </li>
-                        </ul>
-                      </div>
                     </div>
 
-                    <div class="text-limit-2 mt-2" style="font-size:20px;font-weight:bold;">
+                    <div class="text-limit-2 mt-2 title-20">
                       {{ reg.eventName }}
                     </div>
 
-                    <div class="p-0 mt-2" style="font-size:16px;">
-                      <i class="fa-solid fa-clock" style="font-size:14px;margin-right:3px;width:18px;height:18px"></i>
+                    <div class="p-0 mt-2 info-16">
+                      <i class="fa-solid fa-clock icon-18 fs-14 me-3px"></i>
                       {{ formatDateYDMW(reg.eventTime) }}
                     </div>
 
-                    <div class="p-0" style="font-size:16px;">
-                      <i class="fa-solid fa-users" style="margin-right:3px;width:18px;height:18px"></i>
-                      共 {{ reg.participants ? reg.participants.length : 0 }} 位參加
-                      <span class="ms-3">
-                        NT$ {{ reg.totalAmount?.toLocaleString() || 'N/A' }}
-                      </span>
+                    <div class="p-0 info-16">
+                      <i class="fa-solid fa-users icon-18 me-3px"></i>
+                      參加人 {{ reg.participants ? reg.participants.length : 0 }} 位
                     </div>
 
+                    <div class="p-0 mt-1 info-16">
+                      <i class="fi fi-rr-usd-circle icon-18 me-3px"></i>
+                      NT$ {{ reg.totalAmount?.toLocaleString() || 'N/A' }}
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
+          <!-- /我的報名活動 -->
         </div>
       </div>
     </div>
 
+    <!-- 憑證 Modal -->
     <div v-if="showTicketModal" class="modal-overlay" @click.self="closeTicketModal">
       <div class="modal-content-ticket p-4 rounded shadow-lg bg-white">
         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -141,17 +128,17 @@
         </div>
 
         <div class="ticket-display-area p-3 border rounded overflow-auto">
-
-          <div v-if="ticketContent.htmlContent" v-html="ticketContent.htmlContent" class="email-html-content">
-          </div>
+          <div v-if="ticketContent.htmlContent" v-html="ticketContent.htmlContent" class="email-html-content"></div>
           <div v-else class="text-center text-muted p-5">
             <p>憑證詳細內容正在生成中...</p>
           </div>
         </div>
       </div>
     </div>
+    <!-- /Modal -->
   </div>
 </template>
+
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
@@ -186,58 +173,6 @@ const getFullImageUrl = (url) => {
   return `${base}/${path}`;
 };
 
-
-// ================= 加入行事曆=================
-
-
-const formatCalendarTime = (date) => {
-  if (!date) return '';
-  const d = new Date(date);
-  if (isNaN(d)) return '';
-
-  return d.toISOString()
-    .replace(/[-:]/g, '')
-    .replace(/\.\d{3}/, '');
-};
-
-/**
- * 根據項目生成 Google 日曆 URL 連結。
- * @param {'google'} service - 行事曆服務 (固定為 'google')
- * @param {'ticket' | 'registration'} type - 項目類型
- * @param {object} item - 報名活動的資料物件
- * @returns {string} 完整的 Google 日曆連結字串，或空字串
- */
-const addToCalendarUrl = (service, type, item) => {
-  // 1. 檢查類型與服務 (僅處理 registration 和 google)
-  if (type !== 'registration' || service !== 'google') {
-    return '';
-  }
-
-  // 2. 標準化時間和內容
-  const name = `【報名】${item.eventName || '報名活動'}`;
-  const description = `報名編號: ${item.registrationNo || 'N/A'}\n\n請準時出席。`;
-  const location = item.eventLocation || '阿波羅天文館';
-  const startTime = new Date(item.eventTime);
-
-  // 預設活動時長 2 小時
-  const endTime = new Date(item.eventEndTime || startTime.getTime() + 2 * 60 * 60 * 1000);
-
-  // 3. 檢查時間有效性
-  if (isNaN(startTime.getTime()) || isNaN(endTime.getTime())) {
-    console.warn(`[Calendar Warning] 活動時間無效 (${name})，無法生成 Google 連結。`);
-    return '';
-  }
-
-  // 4. 生成 URL
-  const startStr = formatCalendarTime(startTime);
-  const endStr = formatCalendarTime(endTime);
-  const encodedName = encodeURIComponent(name);
-  const encodedDescription = encodeURIComponent(description);
-  const encodedLocation = encodeURIComponent(location);
-
-  // 5. 返回 Google 日曆連結
-  return `https://www.google.com/calendar/render?action=TEMPLATE&text=${encodedName}&dates=${startStr}/${endStr}&details=${encodedDescription}&location=${encodedLocation}`;
-};
 
 // ================= API 獲取方法 =================
 
@@ -308,7 +243,7 @@ const generateMailLikeHtmlContent = (registration) => {
   const customerServiceEmail = 'service@apollo.com';
 
   return `
- <!DOCTYPE html>
+<!DOCTYPE html>
         <html lang="zh-Hant">
         <body style="margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans TC','PingFang TC','Microsoft JhengHei',Arial,sans-serif;color:#111827;">
 
@@ -426,8 +361,6 @@ const generateMailLikeHtmlContent = (registration) => {
         </html>
     `;
 };
-
-
 const openTicketModal = (registration) => {
   selectedRegistration.value = registration;
 
@@ -494,6 +427,44 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+/* 語意化/工具類對應原本的行內樣式 */
+.section-title {
+  margin-bottom: .4rem;
+}
+
+.divider-slim {
+  margin-top: .4rem;
+  margin-bottom: 1rem;
+}
+
+/* 文字尺寸 */
+.title-20 {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.info-16 {
+  font-size: 16px;
+}
+
+.fs-14 {
+  font-size: 14px;
+}
+
+/* 圖示尺寸/間距（font-icon 需要 display 以落實寬高） */
+.icon-18 {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  line-height: 18px;
+  text-align: center;
+}
+
+.me-3px {
+  margin-right: 3px;
+}
+
+/* ====== 原有樣式====== */
 .cursor-pointer {
   cursor: pointer;
 }
@@ -577,10 +548,10 @@ onBeforeUnmount(() => {
   transform: scale(1.02);
 }
 
-.pass-circle-left {
+.pass-circle-left,
+.pass-circle-right {
   position: absolute;
   top: 75px;
-  left: -25px;
   width: 50px;
   height: 50px;
   background-color: #f8f9fa;
@@ -588,15 +559,12 @@ onBeforeUnmount(() => {
   z-index: 5;
 }
 
+.pass-circle-left {
+  left: -25px;
+}
+
 .pass-circle-right {
-  position: absolute;
-  top: 75px;
   right: -25px;
-  width: 50px;
-  height: 50px;
-  background-color: #f8f9fa;
-  border-radius: 50%;
-  z-index: 5;
 }
 
 .pass-box-img {
@@ -637,11 +605,12 @@ onBeforeUnmount(() => {
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, .3));
   pointer-events: none;
   z-index: 1;
-  transition: transform .3 ease;
+  transition: transform .3s ease;
 }
 
 .pass-box-info {
   width: 255px;
+  z-index: 3;
 }
 
 .ticket-cateTag {
@@ -657,7 +626,7 @@ onBeforeUnmount(() => {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: calc(1.2em*2);
+  min-height: calc(1.2em * 2);
   line-height: 1.2em;
 }
 
@@ -675,28 +644,5 @@ onBeforeUnmount(() => {
   background: #733db1 !important;
   color: white !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
-}
-
-.calendar-btn {
-  position: relative;
-  z-index: 5;
-  border: none !important;
-  background-color: transparent !important;
-  color: #6c757d;
-  padding: 8px 10px;
-  line-height: 1;
-}
-
-.calendar-btn i {
-  font-size: 18px !important;
-}
-
-.calendar-btn:hover {
-  color: #495057;
-  background-color: #e9ecef;
-}
-
-.dropdown-menu {
-  z-index: 1060;
 }
 </style>
