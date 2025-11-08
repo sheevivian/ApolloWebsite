@@ -60,7 +60,7 @@
         <RouterLink
           to="/member"
           class="member-link text-white text-decoration-none"
-        >
+        />
         <img
           v-if="userAvatar"
           :src="userAvatar"
@@ -68,8 +68,9 @@
           class="member-avatar"
         />
         <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
-      </RouterLink>
-      <!-- 下拉選單 -->
+        <span class="member-name">{{ userName }}</span>
+
+        <!-- 下拉選單 -->
       <ul class="member-dropdown">
         <li><RouterLink to="/member">會員中心</RouterLink></li>
         <li><RouterLink to="/member/profile">個人資料</RouterLink></li>
@@ -111,6 +112,7 @@ export default {
     // ==================== 會員相關 ====================
     const isLoggedIn = ref(!!localStorage.getItem('token'))
     const userAvatar = ref(null)
+    const userName = ref('')
 
     // 載入會員頭貼
     const loadUserAvatar = () => {
@@ -122,10 +124,11 @@ export default {
               userAvatar.value = `/img/avatars/avatar${user.AvatarOption}.png`
             } else {
               userAvatar.value = `/img/avatars/avatar1.png` // 預設頭像
-}
-        } catch (e) {
-          console.error('解析會員資料失敗', e)
-        }
+              }
+                    // 🔹 取得名稱或帳號
+      userName.value = user.Name || user.Account || '會員'
+    } catch (e) {
+      console.error('解析會員資料失敗', e)}
       }
     }
 
@@ -262,7 +265,8 @@ export default {
       goToLogin,
       logout,
       isLoggedIn,
-      userAvatar
+      userAvatar,
+      userName,
     };
   }
 }
@@ -329,8 +333,8 @@ export default {
 /* ================= 會員頭貼樣式 ================= */
 /* 頭貼樣式 */
 .member-avatar {
-  width: 35px;
-  height: 35px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   object-fit: cover;
   transition: all 0.3s ease;
@@ -341,6 +345,14 @@ export default {
   border-color: #ffb84d;
   box-shadow: 0 0 10px rgba(255, 184, 77, 0.6);
 }
+
+.member-name {
+  font-size: 18px;
+  font-weight: 500;
+  color: #fff;
+   white-space: nowrap; /* 防止名稱換行 */
+}
+
 /* ================= 會員中心下拉選單 ================= */
 .member {
   position: relative;
@@ -359,7 +371,9 @@ export default {
 }
 
 .member-link {
-  display: inline-block;
+  display: flex;
+  align-items: center; /* 垂直置中頭貼與文字 */
+  gap: 8px; /* 控制頭貼與名稱之間的距離 */
 }
 
 .member-dropdown {
