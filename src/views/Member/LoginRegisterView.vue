@@ -72,6 +72,7 @@
                       placeholder="密碼"
                       v-model="registerData.password"
                       class="cosmic-input"
+                      style="border-radius: 12px;"
                       @input="checkPasswordStrength"
                     />
                     <i
@@ -79,11 +80,12 @@
                       :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"
                       @click="togglePasswordVisibility"
                     ></i>
-                    <div class="password-strength">
-                      <div class="strength-bar" :class="strengthClass"></div>
-                      <small class="text-muted">{{ strengthMessage }}</small>
-                    </div>
                   </div>
+                  <div class="password-strength ms-2" style="margin-top: -15px; margin-bottom: 10px;" v-if="registerData.password" >
+                      <div class="strength-bar" :class="strengthClass"></div>
+                      <small class="text-white" style="">{{ strengthMessage }}</small>
+                    </div>
+
 
                   <!-- 再次輸入密碼 -->
                   <div class="input-group password-group">
@@ -91,6 +93,7 @@
                       :type="showConfirmPassword ? 'text' : 'password'"
                       placeholder="再次輸入密碼"
                       v-model="confirmPassword"
+                      style="border-radius: 12px;"
                       class="cosmic-input"
                     />
                     <i
@@ -333,8 +336,12 @@ import Swal from 'sweetalert2'
           // 登入
           const login = async () => {
             if (!loginData.account || !loginData.password) {
-              Swal("請輸入帳號與密碼","warning");
-              return
+              Swal.fire({
+                    title: '請輸入帳號與密碼',
+                    icon: 'warning',
+                    confirmButtonText: '確定'
+                  })
+                    return
             }
 
             loading.value = true
