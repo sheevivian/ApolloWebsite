@@ -30,7 +30,7 @@ onMounted(()=>{
   position: relative;
   width: 100%;
   height: 450px;
-  background: url("/img/eventcover.jpg")center bottom/cover no-repeat;
+  background-image: url("https://images.pexels.com/photos/1025469/pexels-photo-1025469.jpeg?cs=srgb&dl=pexels-faikackmerd-1025469.jpg&fm=jpg");
   background-repeat: no-repeat;
   background-position: center bottom; /* 水平置中，底部對齊 */
   background-size: cover;             /* 填滿容器 */

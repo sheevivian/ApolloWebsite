@@ -4,19 +4,11 @@
     <hr style="border: 3px solid; width: 500px;" />
     <div id="paypal-button-container"></div>
 
-    <button
-      :class="['ecpay-btn', { disabled }]"
-      :disabled="disabled"
-      @click="payEcpaySafe"
-      aria-label="以綠界付款 (ECPay)"
-      type="button"
-    >
+    <button :class="['ecpay-btn', { disabled }]" :disabled="disabled" @click="payEcpaySafe" aria-label="以綠界付款 (ECPay)"
+      type="button">
       <span class="text-wrap">
-        <img
-          src="https://www.ecpay.com.tw/Content/themes/service/SearchIntegration/images/ecpay_logo.svg"
-          alt=""
-          width="100px"
-        />
+        <img src="https://www.ecpay.com.tw/Content/themes/service/SearchIntegration/images/ecpay_logo.svg" alt=""
+          width="100px" />
       </span>
     </button>
   </div>
@@ -126,19 +118,20 @@ const payEcpaySafe = async () => {
 </script>
 
 <style scoped>
-.paybox{
+.paybox {
 
   color: #7f26ae;
 
- margin: 0 auto;
-width: 200px;
- margin-top: 25px;
- padding: 20px;
+  margin: 0 auto;
+  width: 200px;
+  margin-top: 25px;
+  padding: 20px;
   border-radius: 10px;
- margin-right: 80%;
+  margin-right: 80%;
 
 }
-.payway{
+
+.payway {
   display: flex;
   justify-content: center;
   gap: 40px;
@@ -180,7 +173,7 @@ width: 200px;
   height: 36px;
   flex-shrink: 0;
   border-radius: 6px;
-  background: rgba(255,255,255,0.06);
+  background: rgba(255, 255, 255, 0.06);
   padding: 2px;
 }
 
@@ -197,6 +190,7 @@ width: 200px;
   font-size: 14px;
   letter-spacing: 0.4px;
 }
+
 .text-wrap .en {
   font-size: 11px;
   opacity: .92;
@@ -210,8 +204,9 @@ width: 200px;
   scale: 1.02;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
 }
+
 .ecpay-btn:not(.disabled):active {
   transform: translateY(0);
-  box-shadow: 0 6px 12px rgba(0,0,0,0.12);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
 }
 </style>
