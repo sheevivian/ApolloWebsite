@@ -9,8 +9,48 @@
         <p class="mb-3">請輸入您的新密碼</p>
 
         <form @submit.prevent="reset" class="reset-form">
-          <input type="password" v-model="p1" placeholder="新密碼" required />
-          <input type="password" v-model="p2" placeholder="再次輸入新密碼" required />
+
+          <!-- 🔹 新密碼輸入 -->
+              <!-- 🔹 新密碼 -->
+              <div class="password-group">
+                <div class="input-wrapper">
+                  <input
+                    :type="showPassword ? 'text' : 'password'"
+                    v-model="p1"
+                    placeholder="新密碼"
+                    required
+                    @input="checkPasswordStrength"
+                  />
+                  <i
+                    class="fas"
+                    :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"
+                    @click="togglePasswordVisibility"
+                  ></i>
+                </div>
+
+                <div class="password-strength" v-if="p1">
+                  <div class="strength-bar" :class="strengthClass"></div>
+                  <small class="strength-message">{{ strengthMessage }}</small>
+                </div>
+              </div>
+
+              <!-- 🔹 再次輸入 -->
+              <div class="password-group">
+                <div class="input-wrapper">
+                  <input
+                    :type="showConfirmPassword ? 'text' : 'password'"
+                    v-model="p2"
+                    placeholder="再次輸入新密碼"
+                    required
+                  />
+                  <i
+                    class="fas"
+                    :class="showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'"
+                    @click="toggleConfirmPasswordVisibility"
+                  ></i>
+                </div>
+              </div>
+
           <button type="submit" class="reset-btn">確認重設</button>
         </form>
 
@@ -35,23 +75,62 @@ const p1 = ref('')
 const p2 = ref('')
 const msg = ref('')
 
+// 👁 顯示/隱藏密碼控制
+const showPassword = ref(false)
+const showConfirmPassword = ref(false)
+
+const togglePasswordVisibility = () => {
+  showPassword.value = !showPassword.value
+}
+const toggleConfirmPasswordVisibility = () => {
+  showConfirmPassword.value = !showConfirmPassword.value
+}
+
+// 💪 密碼強度檢查
+const strengthMessage = ref('')
+const strengthClass = ref('weak')
+const checkPasswordStrength = () => {
+  const pwd = p1.value
+  const hasUpper = /[A-Z]/.test(pwd)
+  const hasLower = /[a-z]/.test(pwd)
+  const hasNumber = /\d/.test(pwd)
+  const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(pwd)
+
+  if (pwd.length < 8) {
+    strengthMessage.value = '密碼長度需至少 8 碼'
+    strengthClass.value = 'weak'
+  } else if (hasUpper && hasLower && hasNumber && hasSpecial) {
+    strengthMessage.value = '密碼強度：強 💪'
+    strengthClass.value = 'strong'
+  } else if ((hasUpper || hasLower) && hasNumber) {
+    strengthMessage.value = '密碼強度：中 ⚡'
+    strengthClass.value = 'medium'
+  } else {
+    strengthMessage.value = '密碼強度：弱 🪶'
+    strengthClass.value = 'weak'
+  }
+}
+
+// 🚀 初始化：清除舊登入資訊
 onMounted(() => {
-  // ✅ 清除舊的登入狀態，避免路由守衛誤判
   localStorage.removeItem('token')
   localStorage.removeItem('user')
-
   email.value = route.query.email || ''
   token.value = route.query.token || ''
 })
 
-// ✅ 只定義一次 reset 函數
+// 🔐 提交重設
 const reset = async () => {
   if (p1.value !== p2.value) {
     msg.value = '兩次密碼不一致'
     return
   }
 
-  // 呼叫 API
+  if (strengthClass.value === 'weak') {
+    msg.value = '請設定更強的密碼（至少8碼，含大小寫、數字與符號）'
+    return
+  }
+
   const res = await fetch('https://localhost:7231/api/Auth/ResetPassword', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -66,13 +145,11 @@ const reset = async () => {
   msg.value = data.message
 
   if (data.success) {
-    // ✅ 清除登入資料（避免舊 token 還存在）
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     msg.value = '密碼已重設成功，請重新登入'
     setTimeout(() => router.push('/login'), 1500)
   } else {
-    // ✅ 如果重設失敗（連結過期/無效），也清除舊 token
     localStorage.removeItem('token')
     localStorage.removeItem('user')
   }
@@ -205,4 +282,89 @@ const reset = async () => {
 .login-link:hover {
   text-decoration: underline;
 }
+
+/* 密碼強度條樣式 */
+/* === 統一輸入框結構 === */
+.password-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+/* 包含 input + 眼睛 icon 的外層 */
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+/* 確保輸入框與眼睛不打架 */
+.input-wrapper input {
+  width: 100%;
+  padding-right: 40px; /* 預留給眼睛空間 */
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.input-wrapper input:focus {
+  border-color: #733DB1;
+}
+
+/* 眼睛 icon 統一樣式 */
+.input-wrapper i {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-90%); /* 原本是 -50%，往上提一點 */
+  color: #888;
+  font-size: 17px;
+  cursor: pointer;
+  transition: color 0.3s, transform 0.2s;
+}
+
+.input-wrapper i:hover {
+  color: #733DB1;
+  transform: translateY(-55%) scale(1.1); /* 滑過時微放大 */
+}
+
+
+/* === 密碼強度條 === */
+.password-strength {
+  margin-top: 6px;
+  text-align: left;
+}
+
+.strength-bar {
+  height: 6px;
+  border-radius: 4px;
+  margin-bottom: 4px;
+  transition: all 0.4s ease;
+}
+
+.strength-bar.weak {
+  background-color: #ef4444;
+  width: 33%;
+}
+
+.strength-bar.medium {
+  background-color: #f59e0b;
+  width: 66%;
+}
+
+.strength-bar.strong {
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  width: 100%;
+}
+
+.strength-message {
+  font-size: 13px;
+  color: #555;
+  font-weight: 500;
+}
+
 </style>

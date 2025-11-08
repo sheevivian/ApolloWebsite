@@ -16,9 +16,13 @@
     <div v-if="loadingLevel" class="loading-level">⏳ 載入會員資料中...</div>
     <div v-else-if="errorLevel" class="error-level">{{ errorLevel }}</div>
 
+
     <!-- 顯示內容 -->
     <div v-else class="level-summary text-center mt-3">
 
+      <p class="upgrade-rule text-muted small mb-2">
+  ✨ 升級條件：需同時達成「消費金額」與「活動次數」兩項目標
+</p>
       <!-- 消費進度條 -->
       <div class="progress-section mt-3">
         <p class="progress-label">💰 消費進度</p>
@@ -63,10 +67,19 @@
           </template>
         </p>
       </div>
+      <div class="requirement-summary mt-3">
+</div>
 
-<p class="text-muted small mt-2">
-  ※ 會員等級將於每年 12 月 31 日結算，並於 1 月 1 日自動升級。
+
+<p class="text-muted small mt-3">
+  🗓️ 等級結算日：每年 <strong>12 月 31 日</strong><br />
+  🚀 升級生效日：<strong>1 月 1 日</strong>
 </p>
+<p v-if="nextLevel && (nextLevel.remainingSpend === 0 || nextLevel.remainingActivity === 0)" class="text-warning small mt-2">
+  ⚠️ 尚須完成另一項條件才能升級！
+</p>
+
+
 
       <!-- 底部提示 -->
       <p class="text-muted small mt-4 mb-0">🪐 點擊查看詳情</p>

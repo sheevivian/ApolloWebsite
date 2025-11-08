@@ -57,7 +57,8 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
+import Swal from 'sweetalert2'
 import MemberProfileCard from '@/components/Member/MemberProfileCard.vue'
 import MemberLevelCard from '@/components/Member/MemberLevelCard.vue'
 import AstronomyCards from '@/components/Member/AstronomyCards.vue'
@@ -65,6 +66,7 @@ import AstronomyCards from '@/components/Member/AstronomyCards.vue'
 /* ============= 基礎變數 ============= */
 const user = ref(null)
 const router = useRouter()
+const route = useRoute()
 
 /* ============= API Base ============= */
 const API_BASE = 'https://localhost:7231/api'
@@ -81,8 +83,12 @@ async function fetchMemberLevel() {
     if (!userData) return router.push('/login')
     user.value = JSON.parse(userData)
 
+    console.log('🔍 route.query.fromPayment =', route.query.fromPayment)
+
     const res = await fetch(`${API_BASE}/MemberLevel/user-level/${user.value.No}`)
     const result = await res.json()
+
+    console.log('🔍 API 回傳結果 =', result)
 
     if (!result.success) {
       errorLevel.value = result.message || '查詢失敗'
@@ -90,6 +96,15 @@ async function fetchMemberLevel() {
     }
 
     memberLevelData.value = result.data
+
+    // ✅ 儲存舊等級資料（用於比較是否升級）
+    const oldLevel = user.value.MemberLevel || '星塵會員'
+    const oldSpending = user.value.TotalSpending || 0
+    const oldActivity = user.value.ActivityCount || 0
+
+    console.log('🔍 舊資料 =', { oldLevel, oldSpending, oldActivity })  // ✅ 加入這行
+    console.log('🔍 新資料 =', result.data)  // ✅ 加入這行
+
 
     const updatedUser = {
       ...user.value,
@@ -100,6 +115,53 @@ async function fetchMemberLevel() {
 
     localStorage.setItem('user', JSON.stringify(updatedUser))
     user.value = updatedUser
+
+    // ✅ 檢查是否從付款頁面跳轉過來
+    const fromPayment = route.query.fromPayment === 'true'
+
+    console.log('🔍 fromPayment =', fromPayment)
+
+    if (fromPayment) {
+      // ✅ 判斷是否升級
+      const hasLevelUp = oldLevel !== result.data.memberLevel
+      const spendingChanged = oldSpending !== result.data.totalSpending
+      const activityChanged = oldActivity !== result.data.activityCount
+
+      if (hasLevelUp) {
+        console.log('🎉 準備顯示升級通知')
+        // 🎉 等級提升了！
+        Swal.fire({
+          title: "🎉 恭喜升級！",
+          html: `
+            <p>您已從 <strong>${oldLevel}</strong> 升級為 <strong>${result.data.memberLevel}</strong>！</p>
+            <p>累積消費：${result.data.totalSpending} 元</p>
+            <p>活動次數：${result.data.activityCount} 場</p>
+          `,
+          icon: "success",
+          confirmButtonText: "太棒了！",
+          confirmButtonColor: "#733db1",
+        })
+      } else if (spendingChanged || activityChanged) {
+
+        console.log('🌟 準備顯示更新通知')
+
+        // 🌟 沒升級，但數據有更新
+        Swal.fire({
+          title: "🌟 會員資料已更新！",
+          html: `
+            <p>目前等級：<strong>${result.data.memberLevel}</strong></p>
+            <p>累積消費：${result.data.totalSpending} 元 ${spendingChanged ? '✨' : ''}</p>
+            <p>活動次數：${result.data.activityCount} 場 ${activityChanged ? '✨' : ''}</p>
+          `,
+          icon: "success",
+          timer: 3000,
+          showConfirmButton: false,
+        })
+      }
+
+      // ✅ 清除 query 參數（避免重複觸發）
+      router.replace({ name: 'member' })
+    }
 
   } catch (err) {
     console.error('❌ fetchMemberLevel 錯誤:', err)
