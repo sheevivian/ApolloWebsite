@@ -86,7 +86,7 @@ function initPayPal() {
               text: "您的報名狀態已更新為已付款，入場憑證信件已寄送。",
               footer: `交易編號: ${orderId}`
             }).then(() => {
-              router.push("/memberShows");
+              router.push("/member/showPass");
             });
 
           } else {

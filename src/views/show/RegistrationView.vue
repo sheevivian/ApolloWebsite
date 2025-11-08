@@ -23,14 +23,11 @@ const formatEventDate = (startDateStr, endDateStr) => {
   const startTime = startDate.toLocaleTimeString([], timeOptions);
   const endTime = endDate.toLocaleTimeString([], timeOptions);
 
-  // 檢查是否為同一天
   const isSameDay = startDate.toLocaleDateString() === endDate.toLocaleDateString();
 
   if (isSameDay) {
-    // 同一天：只顯示一次日期 + 時間範圍
     return `${startDate.toLocaleDateString()} ${startTime} - ${endTime}`;
   } else {
-    // 跨日：顯示完整的日期時間範圍
     const startFull = `${startDate.toLocaleDateString()} ${startTime}`;
     const endFull = `${endDate.toLocaleDateString()} ${endTime}`;
     return `${startFull} - ${endFull}`;
@@ -58,7 +55,7 @@ const apiClient = {
     const memberId = user.No || user.no || user.MemberNo || user.memberNo || null;
 
     if (!memberId || String(memberId).trim() === '') {
-      console.warn("localStorage 中 'user' 物件缺少 member ID 欄位 (No, no, MemberNo, memberNo)");
+      console.warn("localStorage 中 'user' 物件缺少 member ID 欄位");
       return null;
     }
 
@@ -143,7 +140,7 @@ const eventDetails = ref({});
 const isDataLoading = ref(true);
 const loadingMessage = ref('載入活動及會員資料中...');
 const currentStep = ref(1);
-const quantity = ref(1); // 初始值會在 onMounted 後被 fetchInitialData 調整
+const quantity = ref(1);
 const eventCountOptions = [1, 2, 3, 4, 5];
 const contactPerson = ref({ name: '', phone: '', email: '', age: '' });
 const attendees = ref([]);
@@ -153,45 +150,44 @@ const modalAccount = ref('');
 const modalPassword = ref('');
 const isLoginLoading = ref(false);
 
-// 🎯 示範資料
 const demoData = {
-  // 未登入時使用的聯絡人資料
   unloggedContact: {
-    name: '王小明',
-    phone: '0912345678',
+    name: '請登入',
+    phone: '請登入會員',
     email: 'wang.xiaoming@demo.com',
   },
-  // 未登入時使用的參加人 1 資料 (會覆蓋)
   unloggedAttendee1: {
     name: '林小星',
     phone: '0922888999',
     email: 'lin.star@demo.com'
   },
-  // 參加人 2 資料 (始終覆蓋)
   attendee2: {
-    name: '陳小空',
+    name: '黎深深',
     phone: '0933777666',
-    email: 'chen.space@demo.com'
+    email: 'chc72281xyz@gmail.com'
   }
 };
 
 /**
- * 🎯 一鍵填入示範資料
+ * 一鍵填入示範資料
+ * 修正：手動調用 initializeAttendees，確保資料結構已準備好，避免非同步問題。
  */
 const fillDemoData = () => {
   // 1. 設定報名人數為 2
-  quantity.value = 2; // 這會觸發 watch(quantity) -> initializeAttendees，確保 attendees 有 2 個元素
+  quantity.value = 2;
 
-  // 2. 聯絡人資料：若未登入則覆蓋
+  // 2. 立即重新初始化 attendees 數組，確保其長度為 2。
+  initializeAttendees();
+
+  // 3. 聯絡人資料：若未登入則覆蓋
   if (!isLoggedIn.value) {
     contactPerson.value.name = demoData.unloggedContact.name;
     contactPerson.value.phone = demoData.unloggedContact.phone;
     contactPerson.value.email = demoData.unloggedContact.email;
   }
 
-  // 3. 填入參加人資料
+  // 4. 填入參加人資料
 
-  // 參加人 1 (attendees[0]) 的處理邏輯:
   if (attendees.value.length >= 1) {
     if (!isLoggedIn.value) {
       // 未登入狀態：參加人 1 用示範資料
@@ -199,17 +195,15 @@ const fillDemoData = () => {
       attendees.value[0].phone = demoData.unloggedAttendee1.phone;
       attendees.value[0].email = demoData.unloggedAttendee1.email;
     }
-    // 已登入狀態：參加人 1 保持為會員資料 (initializeAttendees 已經處理過了，這裡不做任何變動)
   }
 
-  // 參加人 2 (attendees[1]) 的處理邏輯: 始終覆蓋
   if (attendees.value.length >= 2) {
     attendees.value[1].name = demoData.attendee2.name;
     attendees.value[1].phone = demoData.attendee2.phone;
     attendees.value[1].email = demoData.attendee2.email;
   }
 
-  // 4. 同意條款
+  // 5. 同意條款
   isAgreePolicy.value = true;
 };
 
@@ -219,12 +213,10 @@ const totalAmount = computed(() => quantity.value * (eventDetails.value.unitPric
 
 
 const isSubmitDisabled = computed(() => {
-
   return isDataLoading.value || !isAgreePolicy.value || !isLoggedIn.value;
 });
 
 const isDisabledDueToPolicy = computed(() => {
-
   return !isDataLoading.value && isLoggedIn.value && !isAgreePolicy.value;
 });
 
@@ -232,7 +224,6 @@ const setMemberData = async () => {
   const memberData = await apiClient.fetchUserProfile();
   if (memberData && memberData.memberId) {
     currentUser.value = memberData;
-    // 登入成功時，聯絡人資料會自動帶入會員資料，且為唯讀
     contactPerson.value.name = memberData.name;
     contactPerson.value.phone = memberData.phone;
     contactPerson.value.email = memberData.email;
@@ -256,9 +247,8 @@ const fetchInitialData = async () => {
       isLoginModalVisible.value = true;
     }
 
-    // 🎯 確保初始人數為 2
-    if (quantity.value !== 2) {
-      quantity.value = 2;
+    if (quantity.value !== 1) {
+      quantity.value = 1;
     } else {
       initializeAttendees();
     }
@@ -279,7 +269,6 @@ const initializeAttendees = () => {
     const savedAttendee = currentAttendees[i];
 
     if (i === 0 && member && member.memberId) {
-      // 參加人 1 且已登入：使用會員資料
       attendees.value.push({
         name: member.name,
         phone: member.phone,
@@ -287,7 +276,6 @@ const initializeAttendees = () => {
         relation: '參加人 1',
       });
     } else {
-      // 參加人 1 未登入 或 參加人 > 1：使用舊資料或空值
       attendees.value.push({
         name: savedAttendee?.name || '',
         phone: savedAttendee?.phone || '',
@@ -312,7 +300,7 @@ const handleInAppLogin = async () => {
       const u = data.user;
 
       const normalizedUser = {
-        No: u.No || u.no, // 確保這裡取到會員編號
+        No: u.No || u.no,
         Account: u.Account || u.account,
         Email: u.Email || u.email,
         Name: u.Name || u.name,
@@ -321,11 +309,9 @@ const handleInAppLogin = async () => {
         Address: u.Address || u.address
       };
 
-      // 步驟 1: 將登入資訊寫入 localStorage
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(normalizedUser));
 
-      // 步驟 2: 更新當前頁面資料 (RegistrationView)
       const loggedIn = await setMemberData();
 
       if (loggedIn) {
@@ -368,7 +354,6 @@ const validateForm = () => {
   let isValid = true;
   const requiredFields = ['name', 'phone', 'email'];
 
-  // 驗證聯絡人
   for (const field of requiredFields) {
     if (!contactPerson.value[field]) {
       alert(`聯絡人資料 [${field}] 不可為空！`);
@@ -378,7 +363,6 @@ const validateForm = () => {
   }
   if (!isValid) return false;
 
-  // 驗證參加人
   for (let i = 0; i < attendees.value.length; i++) {
     for (const field of requiredFields) {
       if (!attendees.value[i][field]) {
@@ -400,7 +384,6 @@ const handleSubmit = async () => {
   isDataLoading.value = true;
   loadingMessage.value = '提交報名資料中...';
 
-  // 取得 GUID 格式的會員編號
   const applicantUserGuid = currentUser.value?.memberId;
   const rawEventNo = eventDetails.value?.eventNo;
 
@@ -415,7 +398,6 @@ const handleSubmit = async () => {
     return;
   }
 
-  // EventNo (活動編號) 仍然轉為 int (因為 DTO 裡它是 int)
   const eventNoInt = parseInt(String(rawEventNo), 10);
   if (isNaN(eventNoInt)) {
     alert('活動編號格式錯誤，請聯絡客服。');
@@ -423,15 +405,11 @@ const handleSubmit = async () => {
     return;
   }
 
-  // ⭐️ 核心修正：正確處理 participants 的 UsersNo 欄位
   const registrationData = {
-    // 傳遞 GUID 格式的會員編號給主報名 DTO
     applicantUsersNo: applicantUserGuid,
-    // 傳遞數字格式的活動編號
     eventNo: eventNoInt,
-    contactEmail: contactPerson.value.email, // 聯絡人 Email
+    contactEmail: contactPerson.value.email,
 
-    // 參加人資料映射
     participants: attendees.value.map((att, index) => {
 
       const participantPayload = {
@@ -448,10 +426,9 @@ const handleSubmit = async () => {
     })
   };
 
-  // 傳送裸露的 DTO 內容
   const payload = registrationData;
 
-  console.log("Final Payload Sent (No Wrapper, Corrected UsersNo):", JSON.stringify(payload));
+  console.log("Final Payload Sent:", JSON.stringify(payload));
 
   try {
     const result = await apiClient.submitRegistration(payload);
@@ -465,7 +442,6 @@ const handleSubmit = async () => {
       alert('報名提交失敗，請重新報名。');
     }
   } catch (error) {
-    // 顯示後端傳回的具體錯誤，或預設錯誤訊息
     console.error("提交錯誤:", error.message);
     alert(`報名發生錯誤: ${error.message}，請聯絡本館客服。`);
   } finally {
@@ -545,13 +521,13 @@ onMounted(async () => {
           <h2>{{ currentStep }}. 報名資料填寫</h2>
           <p>報名資料僅用於本館安排活動，活動票券相關資訊將同步寄至聯絡人及參加人信箱</p>
 
-          <button class="btn-secondary" @click="fillDemoData" style="width: 100%; margin-bottom: 20px; padding: 10px;">
-            <i class="fa-solid fa-wand-magic-sparkles"></i> 一鍵寫入示範資料 (人數: 2)
-          </button>
           <div v-if="!isLoggedIn" class="alert-warning">⚠️ 目前為未登入狀態，請先完成登入。</div>
           <div v-else class="alert-success">✅ 會員已登入，預設聯絡人資料為此會員。星際旅伴歡迎登艙！</div>
           <div class="form-section">
-            <h4><i class="fa-brands fa-space-awesome"></i> 聯絡人資訊</h4>
+            <h4><i class="fa-brands fa-space-awesome"></i> 聯絡人資料</h4>
+            <button class="btn-secondary" @click="fillDemoData" style="width: 50px;padding: 10px;margin-left: 785px;">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </button>
             <div class="form-group"><label>姓名</label><input type="text" v-model="contactPerson.name" placeholder="請輸入姓名"
                 required :readonly="isLoggedIn" /></div>
             <div class="form-group"><label>行動電話</label><input type="tel" v-model="contactPerson.phone"
@@ -615,8 +591,6 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-/* 樣式部分保持不變 */
-/* ... (樣式部分與您提供的程式碼一致) ... */
 .registration-page {
   font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
   background-color: transparent

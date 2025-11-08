@@ -15,21 +15,17 @@ const formatEventDate = (startDateStr, endDateStr) => {
   const startTime = startDate.toLocaleTimeString([], timeOptions);
   const endTime = endDate.toLocaleTimeString([], timeOptions);
 
-  // 檢查是否為同一天 (只比較日期部分)
   const isSameDay = startDate.toLocaleDateString() === endDate.toLocaleDateString();
 
   if (isSameDay) {
-    // 同一天：只顯示一次日期 + 時間範圍
     return `${startDate.toLocaleDateString()} ${startTime} - ${endTime}`;
   } else {
-    // 跨日：顯示完整的日期時間範圍
     const startFull = `${startDate.toLocaleDateString()} ${startTime}`;
     const endFull = `${endDate.toLocaleDateString()} ${endTime}`;
     return `${startFull} - ${endFull}`;
   }
 };
 
-// --- 1. 路由相關設定 ---
 const router = useRouter();
 const route = useRoute();
 
@@ -39,14 +35,10 @@ if (!registrationNo.value) {
   console.warn('⚠️ 缺少報名編號 (route.params.No)。無法載入訂單詳情。');
 }
 
-// --- 2. 外部 API 客戶端定義 (可考慮移到獨立檔案) ---
 const apiClient = {
   getAuthToken: () => localStorage.getItem('token'),
   baseUrl: 'https://localhost:7231',
 
-  /**
-   * 取得報名與活動詳情
-   */
   async fetchRegistrationDetails(regNo) {
     if (!regNo) {
       throw new Error('API 呼叫失敗：報名編號為空。');
@@ -74,10 +66,8 @@ const apiClient = {
       const quantity = regData.participants ? regData.participants.length : 1;
       const eventData = regData.event || {};
 
-      // 應用新的日期格式化函式
       const formattedDate = formatEventDate(eventData.startDate, eventData.endDate);
 
-      // 模擬金流組件所需的 groupedItems 格式
       const groupedItemsData = [{
         items: [{
           product: {
@@ -95,7 +85,7 @@ const apiClient = {
         unitPrice: eventData.fee || 0,
         quantity: quantity,
         totalAmount: regData.totalAmount || regData.finalAmount || 0,
-        date: formattedDate, // 使用格式化後的日期
+        date: formattedDate,
         location: eventData.location || '地點資訊未提供',
         image: eventData.image || 'https://images.pexels.com/photos/1761279/pexels-photo-1761279.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2',
         contactName: (regData.participants && regData.participants[0]) ? regData.participants[0].name : '未提供',
@@ -139,38 +129,30 @@ const apiClient = {
     }
 
     try {
-      await response.json(); // 嘗試解析 JSON，但如果後端返回空 (200 OK 沒內容) 則會失敗
+      await response.json();
       return { success: true, message: '提交成功並收到回應。', action: 'redirect_success' };
     } catch (e) {
-      // 捕獲 JSON 解析失敗，但 HTTP 狀態碼是 OK 的情況
       console.warn("API 回應格式警告 (200 OK but bad body):", e);
       return { success: true, message: 'API 回應格式警告，但視為成功。', action: 'redirect_success' };
     }
   }
 };
 
-// --- 3. 狀態管理 ---
 const eventDetails = ref({});
 const isDataLoading = ref(true);
 const loadingMessage = ref('載入訂單與活動詳情中...');
-const currentStep = ref(2); // 報名流程步驟
-const selectedPaymentMethod = ref('onsite'); // 預設選擇現場繳費
+const currentStep = ref(2);
+const selectedPaymentMethod = ref('onsite');
 
 const paymentMethods = ref([
   { id: 'online', name: '線上支付 (信用卡 / PayPal)', provider: '綠界科技 ECPay & PayPal', icon: 'fa-solid fa-wallet', category: '線上付款' },
   { id: 'onsite', name: '現場繳費', provider: '活動當天繳費', icon: 'fa-solid fa-money-bill-wave', category: '線下付款' },
 ]);
 
-// --- 4. 計算屬性 ---
 const finalEventTitle = computed(() => eventDetails.value.title ? `${eventDetails.value.title}` : '活動確認與付款');
 const totalAmount = computed(() => eventDetails.value.totalAmount || 0);
 const isPayboxWrapperVisible = computed(() => selectedPaymentMethod.value === 'online');
 
-// --- 5. 函數邏輯 ---
-
-/**
- * 載入訂單初始資料
- */
 const fetchInitialData = async () => {
   if (!registrationNo.value) {
     return;
@@ -190,9 +172,6 @@ const fetchInitialData = async () => {
   }
 };
 
-/**
- * 處理來自 YCreditPayboxWrapper 的線上支付成功回調
- */
 const handlePaymentSuccessFromPaypal = async (detail) => {
   isDataLoading.value = true;
   loadingMessage.value = '線上支付成功，正在更新訂單狀態...';
@@ -209,11 +188,12 @@ const handlePaymentSuccessFromPaypal = async (detail) => {
       registrationNo.value,
       'online',
       transactionId,
-      JSON.stringify(detail) // 將完整的 PayPal 細節 JSON 化後傳遞給後端 PaymentDetails
+      JSON.stringify(detail)
     );
 
+    // 🎯 修正點 1: 線上支付成功，導向 memberShowPass
     if (result.action === 'redirect_success') {
-      router.push({ name: 'memberShowPass', params: { no: registrationNo.value } });
+      router.push({ name: "member" });
     }
   } catch (error) {
     console.error("線上繳費狀態更新錯誤:", error.message);
@@ -223,34 +203,29 @@ const handlePaymentSuccessFromPaypal = async (detail) => {
   }
 };
 
-/**
- * 處理付款提交 (僅處理 'onsite' 選項)
- */
 const handlePaymentSubmit = async () => {
   if (totalAmount.value === 0) {
     alert('訂單金額為零，無需支付。將自動確認報名。');
-    // 零元訂單，直接導向成功頁面
-    router.push({ name: 'registration-success', params: { no: registrationNo.value } });
+    // 🎯 修正點 2: 零元訂單，導向 memberShowPass
+    router.push({ name: "member" });
     return;
   }
 
-  // 線上支付：提示使用者點擊金流元件按鈕
   if (selectedPaymentMethod.value === 'online') {
     alert('請點擊您選擇的線上金流服務商提供的按鈕來完成付款。');
     return;
   }
 
-  // 處理現場繳費 (onsite)
   if (selectedPaymentMethod.value === 'onsite') {
     isDataLoading.value = true;
     loadingMessage.value = '處理現場繳費提交中...';
 
     try {
-      // 現場繳費，不傳遞 transactionId 或 paymentDetails
       const result = await apiClient.submitPayment(registrationNo.value, selectedPaymentMethod.value);
 
+      // 🎯 修正點 3: 現場繳費成功，導向 memberShowPass
       if (result.action === 'redirect_success') {
-        router.push({ name: 'registration-success', params: { no: registrationNo.value } });
+        router.push({ name: "member" });
       }
     } catch (error) {
       console.error("現場繳費提交錯誤:", error.message);
@@ -358,7 +333,7 @@ onMounted(async () => {
                 <div class="summary-item">
                   <span>{{ eventDetails.title || '活動項目' }}</span>
                   <span>{{ eventDetails.quantity || 0 }} x NT$ {{ (eventDetails.unitPrice || 0).toLocaleString()
-                  }}</span>
+                    }}</span>
                 </div>
                 <hr class="detail-hr" />
                 <div class="summary-item total-amount">
@@ -791,7 +766,8 @@ hr {
   border-top: 1px solid #eee;
   padding-top: 15px
 }
-.payment-section p{
+
+.payment-section p {
   font-size: 14px;
   color: gray;
   text-align: right;

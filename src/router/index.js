@@ -325,13 +325,6 @@ const router = createRouter({
       name: "ResetPassword",
       component: () => import("@/views/Member/ResetPasswordView.vue"),
     },
-    //yy加我的票券活動
-    {
-      path: "/member/tickets",
-      name: "MyShows",
-      component: () => import("@/views/show/MyShowsView.vue"),
-    },
-
   ],
 });
 
