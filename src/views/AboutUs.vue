@@ -39,10 +39,15 @@
     </div>
 
     <!-- 圖片彈窗覆蓋層 -->
-    <div v-if="currentDetailImage" class="image-overlay" @click="closeDetailImage">
+    <div v-if="currentDetailImages.length" class="image-overlay" @click="closeDetailImage">
       <div class="image-container" @click.stop>
-        <img :src="currentDetailImage" alt="Detail" />
-        <button class="close-overlay" @click="closeDetailImage">×</button>
+        <img :src="currentDetailImages[currentIndex]" alt="Detail" />
+
+        <!-- 左右箭頭 -->
+        <button v-if="currentDetailImages.length > 1" class="arrow left-arrow" @click="prevImage">&#10094;</button>
+        <button v-if="currentDetailImages.length > 1" class="arrow right-arrow" @click="nextImage">&#10095;</button>
+
+        <button class="close-overlay" @click="closeDetailImage"><i class="fa-solid fa-xmark"></i></button>
       </div>
     </div>
   </div>
@@ -52,54 +57,76 @@
 import { ref } from 'vue';
 import BreadCrumb from "../components/BreadCrumb.vue";
 
-// 彈窗狀態
-const currentDetailImage = ref('');
+// 彈窗目前顯示的圖片索引與陣列
+const currentDetailImages = ref([]);
+const currentIndex = ref(0);
 
 // 開啟彈窗
-const openDetailImage = (imageUrl) => {
-  currentDetailImage.value = imageUrl;
+const openDetailImage = (image) => {
+  if (Array.isArray(image)) {
+    currentDetailImages.value = image; // 多張
+  } else {
+    currentDetailImages.value = [image]; // 單張也包成陣列
+  }
+  currentIndex.value = 0; // 每次打開從第一張開始
+};
+
+// 左右切換
+const prevImage = () => {
+  currentIndex.value =
+    (currentIndex.value - 1 + currentDetailImages.value.length) %
+    currentDetailImages.value.length;
+};
+
+const nextImage = () => {
+  currentIndex.value =
+    (currentIndex.value + 1) % currentDetailImages.value.length;
 };
 
 // 關閉彈窗
 const closeDetailImage = () => {
-  currentDetailImage.value = '';
+  currentDetailImages.value = [];
+  currentIndex.value = 0;
 };
 
 const teamMembers = [
   {
     name: "徐采薇",
-    photo: "https://img.gogoshop.cloud/972b1b66/kl7AMvknsrZ.jpg",
-    role: "前端工程師",
-    description: "Alice 是我們的前端工程師，專注於 Vue 3 與 UI/UX 設計，熱愛打造流暢的使用者體驗。",
-    detailImage: "https://img.cooljapan-videos.com/files/articles/epe0y86g/thumbnail/89df613616394ce26ec06ced91cad8dae465aba2.jpg.webp"
+    photo: "../../public/img/AboutUs/徐采薇.jpg",
+    role: "組長",
+    description: "負責天文館官網整體設計與開發，包括首頁、最新消息、參觀指南、科普文章、星際論壇、服務中心及關於我們的資訊內容與客服功能。",
+    detailImage: "../../public/img/AboutUs/徐采薇.png"
   },
   {
     name: "李澐",
-    photo: "https://img.gogoshop.cloud/972b1b66/kl7AMvknsrZ.jpg",
-    role: "後端高手",
-    description: "Bob 是後端高手，熟悉 Node.js 與 .NET，負責 API 與資料庫設計，確保系統穩定運作。",
-    detailImage: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSlLRd466n5SY8P8rNg4MGIjm6JhBU096tl-Q&s"
+    photo: "../../public/img/AboutUs/李澐.jpg",
+    role: "組員",
+    description: "負責會員系統的完整開發與維護，包括帳號註冊、登入功能、會員中心介面、會員等級管理，以及與第三方社群平台的登入系統整合。",
+    detailImage: "../../public/img/AboutUs/李澐.png"
   },
   {
     name: "洪懿萱",
-    photo: "https://img.gogoshop.cloud/972b1b66/kl7AMvknsrZ.jpg",
-    role: "全端開發",
-    description: "Carol 擅長全端開發與雲端部署，能快速解決各種技術問題，並提升專案效率。",
-    detailImage: "https://img.cooljapan-videos.com/files/articles/epe0y86g/thumbnail/89df613616394ce26ec06ced91cad8dae465aba2.jpg.webp"
+    photo: "../../public/img/AboutUs/洪懿萱.jpg",
+    role: "技術長",
+    description: "負責活動模組開負責活動模組的完整開發與維護，包括活動總覽、活動詳情、活動回顧、報名系統、個人化的我的活動頁面。",
+    detailImage: "../../public/img/AboutUs/洪懿萱.png"
   },
   {
     name: "李潔",
-    photo: "https://img.gogoshop.cloud/972b1b66/kl7AMvknsrZ.jpg",
-    role: "後端高手",
-    description: "David 負責資料庫架構與伺服器優化，是穩定系統的幕後功臣。",
-    detailImage: "https://img.cooljapan-videos.com/files/articles/epe0y86g/thumbnail/89df613616394ce26ec06ced91cad8dae465aba2.jpg.webp"
+    photo: "../../public/img/AboutUs/李潔.jpg",
+    role: "組員",
+    description: "負責線上商城與訂票系統的開發與維護，涵蓋商品展示、促銷活動、展覽介紹，以及票務訂購功能、個人化的票券頁面。",
+    detailImage: "../../public/img/AboutUs/李潔.png"
   },
   {
     name: "蔡愷芳",
-    photo: "https://img.gogoshop.cloud/972b1b66/kl7AMvknsrZ.jpg",
-    role: "專案經理",
-    description: "Eve 擅長跨部門溝通與專案管理，確保每個環節順利進行。",
-    detailImage: "https://img.cooljapan-videos.com/files/articles/epe0y86g/thumbnail/89df613616394ce26ec06ced91cad8dae465aba2.jpg.webp"
+    photo: "../../public/img/AboutUs/蔡愷芳.jpg",
+    role: "組員",
+    description: "負責線上商城的結帳系統開發，包括結帳總覽介面、購物明細管理、優惠活動設計與套用，以及金流串接與支付流程整合。",
+    detailImage: [
+      "../../public/img/AboutUs/蔡愷芳.png",
+      "../../public/img/AboutUs/蔡愷芳-2.png"
+    ]
   }
 ];
 </script>
@@ -185,9 +212,10 @@ const teamMembers = [
 .astro-member-photo-wrapper img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background-color: #FFFFFF;
   border-radius: 50%;
-  border: 2px solid #b294ff;
+  border: 3px solid #b294ff;
   transition: border-color 0.3s ease;
 }
 
@@ -252,15 +280,15 @@ const teamMembers = [
   justify-content: center;
   align-items: center;
   z-index: 9999;
-  overflow: hidden; /* 避免滾動條 */
+  overflow: hidden;
 }
 
 .image-container {
   position: relative;
-  width: 100vw;       /* 固定寬度，統一大小 */
-  max-width: 1400px;  /* 最大寬度 */
+  width: 100vw;
+  max-width: 1600px;
   height: auto;
-  max-height: 90vh;  /* 高度不超過視窗 */
+  max-height: 90vh;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -269,33 +297,60 @@ const teamMembers = [
 .image-container img {
   width: 100%;
   height: auto;
-  object-fit: contain; /* 保持比例，不拉伸 */
+  object-fit: contain;
   border-radius: 10px;
   box-shadow: 0 0 30px rgba(178, 148, 255, 0.5);
 }
 
-/* 關閉按鈕 */
-.close-overlay {
+/* 左右箭頭 */
+.arrow {
   position: absolute;
-  top: -10px;
-  right: -10px;
-  width: 40px;
-  height: 40px;
-  font-size: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 40px;
   color: #fff;
-  background: #b294ff;
+  background: rgba(0,0,0,0.3);
   border: none;
   border-radius: 50%;
+  width: 50px;
+  height: 50px;
   cursor: pointer;
   display: flex;
   justify-content: center;
   align-items: center;
   transition: 0.2s;
+  user-select: none;
+}
+
+.arrow:hover {
+  background: rgba(178, 148, 255, 0.7);
+  color: #000;
+}
+
+.left-arrow {
+  left: 10px;
+}
+
+.right-arrow {
+  right: 10px;
+}
+
+/* 關閉按鈕 */
+.close-overlay {
+  position: absolute;
+  top: -40px;
+  right: -130px;
+  width: 40px;
+  height: 40px;
+  font-size: 32px;
+  color: #bebebe;
+  background: transparent;
+  border: none;
+  cursor: pointer;
 }
 
 .close-overlay:hover {
-  background: #fff;
-  color: #b294ff;
+  color: #FFFFFF;
   transform: scale(1.1);
 }
 
