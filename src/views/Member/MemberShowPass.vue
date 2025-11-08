@@ -64,9 +64,9 @@
                     </div> -->
                   </div>
                   <div  v-for="ticket in exihibi.ticketsDto"
-                      :key="ticket.ticketNo"
-                      class="d-flex justify-content-center align-items-center"
-                      style="position: absolute; right: 0px; bottom: 0px;">
+                        :key="ticket.ticketNo"
+                        class="d-flex justify-content-center align-items-center"
+                        style="position: absolute; right: 0px; bottom: 0px;">
                     <div  class="d-flex justify-content-center align-items-center daysUntil">
                       <div style="margin-right: 2px; font-size: 16px;">倒數</div>
                       <div style="font-size: 22px;">{{ daysUntil(exihibi.ticketDate) }}</div>
@@ -77,18 +77,7 @@
               </div>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
 
-    <div v-if="showExhibiModal" class="modal-overlay" @click.self="closeExihibiModal">
-      <div class="modal-content-ticket p-4 rounded shadow-lg bg-white">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h4 class="mb-0">{{ selectedExhibi.exihibiName}}</h4>
-          <button type="button" class="btn-close" @click="closeExihibiModal"></button>
-        </div>
-
-        <div>
           <!-- 我的報名活動 -->
           <div v-if="myRegistrations && myRegistrations.length > 0">
             <div>
@@ -600,9 +589,6 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   background: rgba(0, 0, 0, .6);
-}
-
-.member-layout {
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -610,16 +596,6 @@ onBeforeUnmount(() => {
   z-index: 1050;
 }
 
-/* 表頭 */
-.welcome-card {
-  background: linear-gradient(135deg, #733db1, #9b59d0);
-  color: white;
-  border-radius: 16px;
-}
-
-/* ===============================
-   通行證樣式
-   =================*/
 .modal-content-ticket {
   width: 100%;
   max-width: 750px;
@@ -699,11 +675,11 @@ onBeforeUnmount(() => {
 .pass-circle-left {
   left: -25px;
 }
+
 .pass-circle-right {
   right: -25px;
 }
 
-/* 通行證圖片區 */
 .pass-box-img {
   position: relative;
   display: flex;
@@ -750,22 +726,12 @@ onBeforeUnmount(() => {
   z-index: 3;
 }
 
-/* 展覽內容物 */
 .ticket-cateTag {
   width: fit-content;
   font-size: 14px;
   height: fit-content;
   padding: 3px 8px;
   z-index: 2;
-}
-/* 展覽內容物 */
-.text-limit-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;   /* 顯示 2 行 */
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  min-height: calc(1.2em * 2); /* 固定高度為 2 行（依字體行高調整） */
-  line-height: 1.2em;
 }
 
 .text-limit-2 {
