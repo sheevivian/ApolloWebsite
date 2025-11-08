@@ -550,7 +550,7 @@ onMounted(async () => {
                 required /><label for="agree-policy">我已閱讀並同意阿波羅天文館活動報名須知及退票規則條款</label></div>
           </div>
           <div class="form-navigation">
-            <button class="btn-secondary" @click="router.go(-1)">
+            <button class="btn-secondary" @click="router.push({name: 'event-detail', params:{no:eventNo || '123'}})">
               <i class="fa-solid fa-hand-point-left"></i> 返回活動詳情
             </button>
 

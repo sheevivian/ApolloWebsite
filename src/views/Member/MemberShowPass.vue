@@ -217,6 +217,8 @@ const fetchMyRegistrations = async () => {
     const data = await response.json();
 
     myRegistrations.value = data.data || data;
+
+    console.log(myRegistrations.value)
   } catch (error) {
     console.error('取得我的報名活動失敗:', error);
   }
@@ -360,6 +362,9 @@ const generateMailLikeHtmlContent = (registration) => {
     `;
 };
 const openTicketModal = (registration) => {
+  if (registration.status === '待付款') {
+    return;
+  }
   selectedRegistration.value = registration;
 
   const htmlContent = generateMailLikeHtmlContent(
