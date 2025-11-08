@@ -6,12 +6,16 @@ import ShopTopBar from './components/ShopTopBar.vue'
 import TicketTopBar from './components/TicketTopBar.vue'
 import BackTotop from './components/BackTotop.vue'
 import FooterBar from './components/FooterBar.vue'
+import ChatBot from './components/ChatBot.vue'
 
 const route = useRoute()
 const isHome = ref(route.path === '/')
 
 // 當前是否在會員中心頁面
 const isMemberPage = computed(() => route.path.startsWith('/member'))
+
+// 是否顯示 ChatBot
+const showChatBot = computed(() => !isHome.value && !isMemberPage.value)
 
 watch(route, (newRoute) => {
   isHome.value = newRoute.path === '/'
@@ -29,6 +33,7 @@ watch(route, (newRoute) => {
       <RouterView />
     </main>
 
+    <ChatBot v-if="showChatBot" />
     <BackTotop v-if="!isMemberPage" />
     <FooterBar v-if="!isMemberPage" />
   </div>

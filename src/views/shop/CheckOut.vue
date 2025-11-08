@@ -191,7 +191,7 @@
 </template>
 
 <script setup>
-import { ref, watch, computed } from "vue";
+import { ref, watch, computed, onMounted } from "vue";
 import axios from "axios";
 import Swal from "sweetalert2";
 import { useCheckoutStore } from "@/store";
@@ -222,6 +222,10 @@ const showPaybox = ref(false);
 
 
 
+
+// ()==== 登入狀態 =====
+const currentUser = ref(null);
+const isLoggedIn = ref(false);
 
 const city = ref("");
 const district = ref("");
@@ -303,7 +307,15 @@ const totalAmount = computed(() =>
 async function goToPay() {
   console.log("🧩 選中項目（raw）:", JSON.parse(JSON.stringify(checkoutStore.selectedItems)));
 
+    // ()取得token
+  const token = localStorage.getItem('token'); // 取得 Token
+    if (!token) return alert('Token 遺失，請重新登入！');
+
+  const headers = { "Content-Type": "application/json" };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
   checkoutStore.setRecipientInfo({
+    userNo: currentUser.value.No, // ()取得成功後存入userNo
     name: recipientName.value,
     tel: recipientTel.value,
     address: recipientAddress.value,
@@ -313,9 +325,11 @@ async function goToPay() {
   const orderItemsForStore = checkoutStore.selectedItems.map(item => {
     const ProductNo = item.productId ?? item.ProductNo ?? item.product?.no ?? null;
     const TicketNo = item.ticketId ?? item.TicketNo ?? item.ticket?.no ?? null;
+    const TicketDate = item.ticket?.ticketDate ?? null;
     return {
       ProductNo,
       TicketNo,
+      TicketDate,
       Name: item.product?.name || item.ticket?.name || "",
       Category: item.product?.category || item.ticket?.category || "",
       UnitPrice: parseFloat((item.product?.price ?? item.ticket?.price ?? 0).toFixed(2)),
@@ -343,18 +357,21 @@ async function goToPay() {
   checkoutStore.setTotalAmount(totalAmount);
 
   const payload = {
+    UserNo : currentUser.value.No,
     CouponCode: checkoutStore.couponName || "",
     DiscountAmount: parseFloat(discount.toFixed(2)),
     DeliveryFee: parseFloat(shippingFee.toFixed(2)),
     Items: cleaned.map(i => ({
       ProductNo: i.ProductNo,
       TicketNo: i.TicketNo,
+      TicketDate: i.TicketDate,
       Name: i.Name,
       UnitPrice: i.UnitPrice,
       Quantity: i.Quantity,
       Type: i.Type
     })),
     Delivery: {
+      UserNo: checkoutStore.recipientInfo.userNo,
       RecipientName: checkoutStore.recipientInfo.name || "",
       RecipientAddress: checkoutStore.recipientInfo.address || "",
       RecipientPhone: checkoutStore.recipientInfo.tel || "",
@@ -389,6 +406,23 @@ async function goToPay() {
     });
   }
 }
+
+onMounted(async () => {
+  // ()滾動回頂
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  // ()讀登入資訊
+  const token = localStorage.getItem('token');
+  const userData = localStorage.getItem('user');
+
+  if (token && userData) {
+    currentUser.value = JSON.parse(userData);
+    isLoggedIn.value = true;
+  } else {
+    currentUser.value = null;
+    isLoggedIn.value = false;
+  }
+});
 </script>
 
 <style scoped>
