@@ -245,6 +245,7 @@
 import { ref, reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { DotLottieVue } from '@lottiefiles/dotlottie-vue'
+import Swal from 'sweetalert2'
 
           const router = useRouter()
           const loading = ref(false)
@@ -256,6 +257,7 @@ import { DotLottieVue } from '@lottiefiles/dotlottie-vue'
           const strengthMessage = ref('')
           const strengthClass = ref('weak')
           const isSendingEmail = ref(false)
+
 
           const loginData = reactive({
             account: '',
@@ -331,7 +333,7 @@ import { DotLottieVue } from '@lottiefiles/dotlottie-vue'
           // 登入
           const login = async () => {
             if (!loginData.account || !loginData.password) {
-              alert('請輸入帳號與密碼')
+              Swal("請輸入帳號與密碼","warning");
               return
             }
 
