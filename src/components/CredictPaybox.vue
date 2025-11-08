@@ -13,7 +13,7 @@
     >
       <span class="text-wrap">
         <img
-          src="https://www.ecpay.com.tw/Content/themes/service/SearchIntegration/images/ecpay_logo.svg"
+          src="/public/img/ecpay_logo.svg"
           alt=""
           width="100px"
         />
