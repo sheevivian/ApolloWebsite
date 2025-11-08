@@ -2,6 +2,7 @@
   <div id="app">
     <header class="cart-header">
       <h1>線上購物管理 Galactic Shopping Cart</h1>
+      <p style="font-size: 16px; text-align: center;">Welcome to Galactic Shopping Cart — where shopping goes beyond the stars.</p>
     </header>
 
     <!-- 時間軸 -->
@@ -84,7 +85,7 @@
               :disabled="loading"
               @click="goToPay"
             >
-              {{ loading ? '處理中...' : '確認寄送資訊' }}
+              {{ loading ? '處理中...' : '下一步' }}
             </button>
           </form>
         </div>
@@ -98,65 +99,102 @@
           <p>運費：{{ groupedItems.reduce((sum, c) => sum + (c.shipping==='delivery'?60:0), 0) }}</p>
           <p><strong>應付 {{ totalAmount.toLocaleString() }} 元</strong></p>
           <hr style="border: 3px solid;">
-          <CredictPaybox :totalAmount="totalAmount" :groupedItems="groupedItems" />
+         <CredictPaybox
+  v-if="showPaybox"
+  :totalAmount="totalAmount"
+  :groupedItems="groupedItems"
+/>
+
         </div>
       </div>
 
-      <!-- 右欄：Ready to pay -->
-      <div class="right-section">
-        <div v-for="category in groupedItems" :key="category.category" class="product-list">
-          <div class="text-center mb-4">
-            <i class="fa-solid fa-bag-shopping" style="font-size:48px;color:#733DB1;"></i>
-            <h2 style="text-decoration:underline;"><strong>購買明細</strong></h2>
+<!-- 右欄：Ready to pay -->
+<!-- 右欄：Ready to pay -->
+<div class="right-section">
+  <div class="product-list">
+  <div class="text-center mb-4">
+    <i class="fa-solid fa-bag-shopping" style="font-size:48px;color:#733DB1;"></i>
+    <h2 style="text-decoration:underline;"><strong>購買明細</strong></h2>
+  </div>
+
+
+    <!-- ✅ 用 template 包住 v-if / v-else -->
+    <transition name="fade" mode="out-in">
+      <template v-if="isEmpty">
+        <div class="empty-state text-center py-5">
+          <i class="fa-solid fa-circle-info floating-icon"></i>
+          <p class="mt-3 mb-0 fs-5 text-muted" style="color:black;">尚未有結帳明細</p>
+        </div>
+      </template>
+
+      <template v-else>
+        <div>
+          <div v-for="category in groupedItems" :key="category.category">
+            <h3>商品</h3>
+            <table class="table table-bordered">
+              <thead>
+                <tr class="column-header">
+                  <th>圖片</th>
+                  <th>名稱</th>
+                  <th>數量</th>
+                  <th>單價</th>
+                  <th>小計</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in category.items.filter(i => i.product)" :key="item.cartItemId">
+                  <td><img :src="item.product?.image" width="80" /></td>
+                  <td>{{ item.product?.name }}</td>
+                  <td>{{ item.quantity }}</td>
+                  <td>{{ item.product?.price }}</td>
+                  <td>{{ (item.quantity * item.product?.price).toLocaleString() }}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h3>票券</h3>
+            <table class="table table-bordered">
+              <thead>
+                <tr class="column-header">
+                  <th>圖片</th>
+                  <th>名稱</th>
+                  <th>數量</th>
+                  <th>單價</th>
+                  <th>小計</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in category.items.filter(i => i.ticket)" :key="item.cartItemId">
+                  <td><img :src="item.ticket?.image" width="80" /></td>
+                  <td>{{ item.ticket?.name }}</td>
+                  <td>{{ item.quantity }}</td>
+                  <td>{{ item.ticket?.price }}</td>
+                  <td>{{ (item.quantity * item.ticket?.price).toLocaleString() }}</td>
+                </tr>
+              </tbody>
+             </table>
+<div style="text-align: center;">
+  <RouterLink
+    to="/shop/cart"
+    class="btn btn-primary"
+    style="background-color: #7f26ae; border-style: none; width: 600px; margin-top: 10px;">
+    回到購物車
+  </RouterLink>
+</div>
+
           </div>
-
-          <!-- 商品區塊 -->
-          <h3>商品</h3>
-          <table class="table table-bordered">
-            <thead>
-              <tr class="column-header">
-                <th>圖片</th>
-                <th>名稱</th>
-                <th>數量</th>
-                <th>單價</th>
-                <th>小計</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="item in category.items.filter(i => i.product)" :key="item.cartItemId">
-                <td><img :src="item.product?.image" width="80"/></td>
-                <td>{{ item.product?.name }}</td>
-                <td>{{ item.quantity }}</td>
-                <td>{{ item.product?.price }}</td>
-                <td>{{ (item.quantity * item.product?.price).toLocaleString() }}</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <!-- 票券區塊 -->
-          <h3>票券</h3>
-          <table class="table table-bordered">
-            <thead>
-              <tr class="column-header">
-                <th>圖片</th>
-                <th>名稱</th>
-                <th>數量</th>
-                <th>單價</th>
-                <th>小計</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="item in category.items.filter(i => i.ticket)" :key="item.cartItemId">
-                <td><img :src="item.ticket?.image" width="80"/></td>
-                <td>{{ item.ticket?.name }}</td>
-                <td>{{ item.quantity }}</td>
-                <td>{{ item.ticket?.price }}</td>
-                <td>{{ (item.quantity * item.ticket?.price).toLocaleString() }}</td>
-              </tr>
-            </tbody>
-          </table>
         </div>
-      </div>
+      </template>
+    </transition>
+  </div>
+</div>
+
+
+
+
+
+
+
     </main>
   </div>
 </template>
@@ -175,10 +213,24 @@ const router = useRouter();
 const steps = ["選擇商品", "準備結帳", "購買完成"];
 const currentStep = 1;
 
+
+const isEmpty = computed(() =>
+  groupedItems.value.length === 0 ||
+  groupedItems.value.every(c =>
+    !c.items || c.items.length === 0 ||
+    (c.items.filter(i => i.product).length === 0 &&
+     c.items.filter(i => i.ticket).length === 0)
+  )
+);
+
 const recipientName = ref("");
 const recipientTel = ref("");
 const orderNote = ref("");
 const loading = ref(false);
+const showPaybox = ref(false);
+
+
+
 
 // ()==== 登入狀態 =====
 const currentUser = ref(null);
@@ -282,9 +334,11 @@ async function goToPay() {
   const orderItemsForStore = checkoutStore.selectedItems.map(item => {
     const ProductNo = item.productId ?? item.ProductNo ?? item.product?.no ?? null;
     const TicketNo = item.ticketId ?? item.TicketNo ?? item.ticket?.no ?? null;
+    const TicketDate = item.ticket?.ticketDate ?? null;
     return {
       ProductNo,
       TicketNo,
+      TicketDate,
       Name: item.product?.name || item.ticket?.name || "",
       Category: item.product?.category || item.ticket?.category || "",
       UnitPrice: parseFloat((item.product?.price ?? item.ticket?.price ?? 0).toFixed(2)),
@@ -301,7 +355,7 @@ async function goToPay() {
     await Swal.fire({ icon: "warning", title: "沒有可結帳的項目", text: "商品或票券編號皆為空。" });
     return;
   }
-
+ showPaybox.value = true;
   const totalPrice = cleaned.reduce((sum, i) => sum + i.UnitPrice * i.Quantity, 0);
   const totalQuantity = cleaned.reduce((sum, i) => sum + i.Quantity, 0);
   const discount = checkoutStore.discount ?? 0;
@@ -319,6 +373,7 @@ async function goToPay() {
     Items: cleaned.map(i => ({
       ProductNo: i.ProductNo,
       TicketNo: i.TicketNo,
+      TicketDate: i.TicketDate,
       Name: i.Name,
       UnitPrice: i.UnitPrice,
       Quantity: i.Quantity,
@@ -382,7 +437,45 @@ onMounted(async () => {
 <style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Elsie Swash Caps&display=swap');
 body { font-family: 'Poppins', sans-serif; } /* ===== 背景與主架構 ===== */
-#app { min-height: 100vh; background-color: white; background-size: cover; background-position: center; background-attachment: fixed; color: #fff; } .cart-header { position: sticky; top: 0; z-index: 10; /* 避免被其他元素蓋住 */ margin-top: 2%; background: linear-gradient(135deg, black , #51208e ); color: white; padding: 60px 10px; text-align: center; border-bottom: 5px solid #cfc2ff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15); } .cart-header h1 { font-size: 2rem; font-weight: bold; margin-bottom: 8px; } .cart-header p { font-size: 15px; opacity: 0.9; } /* === 時間軸 === */ .progress-container { display: flex; flex-direction: column; align-items: flex-start; /* ⭐ 改成靠左 */ width: 70%; margin: 20px 0 -550px 0; margin-left: 5%; /* ⭐ 想往左多少就調這裡 */ position: relative; } .progress-container::before { content: ""; position: absolute; left: 28px; /* ⭐線的位置，越小越靠左 */ top: 80px; bottom: 20px; width: 3px; height: 450px; background-color: #7f26ae; /* ✅線顏色回來 */ z-index: 0; } .step-wrapper { display: flex; align-items: center; margin: 75px 0; position: relative; z-index: 1; /* ⭐讓星星浮在線上面，不被吃掉 */ } .progress-step { z-index: 1; width: 60px; height: 60px; background: linear-gradient(to top, #e4d4ff, #c3a6ff); color: #fff; display: flex; justify-content: center; align-items: center; font-weight: bold; transition: 0.3s ease; clip-path: polygon( 50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35% ); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); padding: 10px; } .progress-step.active { background: linear-gradient(to top, #6f43b9, #b06dfc); } .progress-label { margin-top: 10px; font-size: 0.95rem; color: #4a2c7a; } /* ===== 表格樣式 ===== */ h2 { text-align: center; color: #4a2c7a; margin-bottom: 15px; } .product-container { display: flex; flex-direction:column; gap: 30px; /* 控制商品與票券之間距離 */ } .product-list { margin-bottom: 0; /* 由 main gap 控制上下間距 */ margin: 0 auto; width: 700px; flex: 3.5; margin-left: 8%; background-color:#ececed; border-radius: 1px; border: #250368f9 5px; padding: 20px; box-shadow: 0 6px 20px rgba(0,0,0,0.1); color: #333; } .column-header th { background-color: #AE97C7 !important; border-radius: 2px; color: white !important; text-align: center; } .table td, .table th { text-align: center; vertical-align: middle; } .profile-card { width: 100%; background: #fff; padding: 28px 32px; border-radius: 16px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); } .profile-card input , .profile-card textarea { font-weight: 600; color: #4a2c7a; position: relative; /* 保證 th 內的 label 在正確層級 */ z-index: 2; } .profile-card h2 { font-weight: bold; color: #333; } .profile-card .form-label i { color: #733DB1; } .checkout-btn { background-color: #7f26ae; color: white; width: 100%; padding: 10px; border: none; border-radius: 8px; font-size: 16px; margin-top: 15px; transition: 0.3s; } .checkout-btn:hover { background-color: #c4b5cd; } .main-layout { display: flex; justify-content: space-between; align-items: flex-start; padding: 30px; gap: 30px; } .main-layout { display: flex; /* 啟用 Flex 讓左右排版 */ align-items: stretch; gap: 1px; padding-left:20%; padding-right: 25%; } /* 左右欄比例 */ .left-section { flex: 5; /* height: 300px; ❌ 移除固定高度 */ min-height: 300px; /* ✅ 改成最小高度，避免內容溢出 */ display: flex; flex-direction: column; }
+#app { min-height: 100vh; background-color: white; background-size: cover; background-position: center; background-attachment: fixed; color: #fff; } .cart-header { position: sticky; top: 0; z-index: 10; /* 避免被其他元素蓋住 */ margin-top: 2%; background: linear-gradient(135deg, black , #51208e ); color: white; padding: 20px 10px; text-align: center; border-bottom: 5px solid #cfc2ff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15); } .cart-header h1 { font-size: 2rem; font-weight: bold; margin-bottom: 8px; } .cart-header p { font-size: 15px; opacity: 0.9; } /* === 時間軸 === */ .progress-container { display: flex; flex-direction: column; align-items: flex-start; /* ⭐ 改成靠左 */ width: 70%; margin: 20px 0 -550px 0; margin-left: 5%; /* ⭐ 想往左多少就調這裡 */ position: relative; } .progress-container::before { content: ""; position: absolute; left: 28px; /* ⭐線的位置，越小越靠左 */ top: 80px; bottom: 20px; width: 3px; height: 450px; background-color: #7f26ae; /* ✅線顏色回來 */ z-index: 0; } .step-wrapper { display: flex; align-items: center; margin: 75px 0; position: relative; z-index: 1; /* ⭐讓星星浮在線上面，不被吃掉 */ } .progress-step { z-index: 1; width: 60px; height: 60px; background: linear-gradient(to top, #e4d4ff, #c3a6ff); color: #fff; display: flex; justify-content: center; align-items: center; font-weight: bold; transition: 0.3s ease; clip-path: polygon( 50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35% ); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); padding: 10px; } .progress-step.active { background: linear-gradient(to top, #6f43b9, #b06dfc); } .progress-label { margin-top: 10px; font-size: 0.95rem; color: #4a2c7a; } /* ===== 表格樣式 ===== */ h2 { text-align: center; color: #4a2c7a; margin-bottom: 15px; } .product-container { display: flex; flex-direction:column; gap: 30px; /* 控制商品與票券之間距離 */ } .product-list { margin-bottom: 0; /* 由 main gap 控制上下間距 */ margin: 0 auto; width: 700px; flex: 3.5; margin-left: 8%; background-color:#ececed; border-radius: 1px; border: #250368f9 5px; padding: 20px; box-shadow: 0 6px 20px rgba(0,0,0,0.1); color: #333; } .column-header th { background-color: #AE97C7 !important; border-radius: 2px; color: white !important; text-align: center; } .table td, .table th { text-align: center; vertical-align: middle; } .profile-card { width: 100%; background: #fff; padding: 28px 32px; border-radius: 16px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); } .profile-card input , .profile-card textarea { font-weight: 600; color: #4a2c7a; position: relative; /* 保證 th 內的 label 在正確層級 */ z-index: 2; } .profile-card h2 { font-weight: bold; color: #333; } .profile-card .form-label i { color: #733DB1; } .checkout-btn { background-color: #7f26ae; color: white; width: 100%; padding: 10px; border: none; border-radius: 8px; font-size: 16px; margin-top: 15px; transition: 0.3s; } .checkout-btn:hover { background-color: #c4b5cd; } .main-layout { display: flex; justify-content: space-between; align-items: flex-start; padding: 30px; gap: 30px; } .main-layout { display: flex; /* 啟用 Flex 讓左右排版 */ align-items: stretch; gap: 1px; padding-left:20%; padding-right: 25%; } /* 左右欄比例 */ .left-section { flex: 5; /* height: 300px; ❌ 移除固定高度 */ min-height: 300px; /* ✅ 改成最小高度，避免內容溢出 */ display: flex; flex-direction: column; }
 .right-section { flex: 5; /* height: 300px; ❌ 移除固定高度 */ min-height: 300px; display: flex; flex-direction: column; justify-content: space-between; /* 讓 summary 貼底 */ } /* 小計區塊置底 */
 .right-section .summary { margin-top: 20px; background-color: #d8d7d7; padding: 15px; border-radius: 8px; color: #4a2c7a; }
-.checkout-btn { width: 100%; margin-top: 10px; padding: 10px; background-color: #7f26ae; color: white; border: none; border-radius: 8px; cursor: pointer; transition: 0.3s; } .checkout-btn:hover { background-color:#8e63a5; scale: 1.05; } .form-control { border: 2px solid #ccc; border-radius: 5px; padding: 10px; font-size: 16px; width: 100%; box-sizing: border-box; transition: border-color 0.3s; } .column-header{ background-color: #AE97C7 !important; border-radius: 2px; color: white !important; text-align: center; } .summary{ margin-top: 15px; text-align: left; font-size: 16px; color: #4a2c7a; background-color:#d3d3d3; border-radius: 5px; padding: 12px 16px; margin-top: 15px; width: 580px; height: 100%; } .summary-card input, .summary-card textarea { margin-top: 5px; font-size: 16px; position: relative; /* 保證 th 內的 label 在正確層級 */ z-index: 2; } .mb-3{ position: relative !important; /* 保證 th 內的 label 在正確層級 */ z-index: 2 !important; } /* 文字 */ .text-wrap { display: flex; flex-direction: column; line-height: 1; text-align: left; margin-left: 2px; } .text-wrap .zh { font-size: 14px; letter-spacing: 0.4px; } .text-wrap .en { font-size: 11px; opacity: .92; font-weight: 600; margin-top: -2px; } </style>
+.checkout-btn { width: 100%; margin-top: 10px; padding: 10px; background-color: #7f26ae; color: white; border: none; border-radius: 8px; cursor: pointer; transition: 0.3s; } .checkout-btn:hover { background-color:#8e63a5; scale: 1.05; } .form-control { border: 2px solid #ccc; border-radius: 5px; padding: 10px; font-size: 16px; width: 100%; box-sizing: border-box; transition: border-color 0.3s; } .column-header{ background-color: #AE97C7 !important; border-radius: 2px; color: white !important; text-align: center; } .summary{ margin-top: 15px; text-align: left; font-size: 16px; color: #4a2c7a; background-color:#d3d3d3; border-radius: 5px; padding: 12px 16px; margin-top: 15px; width: 580px; height: 100%; } .summary-card input, .summary-card textarea { margin-top: 5px; font-size: 16px; position: relative; /* 保證 th 內的 label 在正確層級 */ z-index: 2; } .mb-3{ position: relative !important; /* 保證 th 內的 label 在正確層級 */ z-index: 2 !important; } /* 文字 */ .text-wrap { display: flex; flex-direction: column; line-height: 1; text-align: left; margin-left: 2px; } .text-wrap .zh { font-size: 14px; letter-spacing: 0.4px; } .text-wrap .en { font-size: 11px; opacity: .92; font-weight: 600; margin-top: -2px; }
+
+
+/* 淡入動畫 */
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 0.6s ease;
+}
+.fade-enter-from, .fade-leave-to {
+  opacity: 0;
+}
+
+/* 空狀態容器 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+}
+
+/* icon 緩慢上下飄動 */
+.floating-icon {
+  font-size: 42px;
+  color: #888;
+  animation: floatUpDown 2.8s ease-in-out infinite;
+}
+
+@keyframes floatUpDown {
+  0%   { transform: translateY(0); }
+  50%  { transform: translateY(-10px); }
+  100% { transform: translateY(0); }
+}
+
+
+
+
+
+
+</style>

@@ -394,6 +394,45 @@ function formatDateYDMW(DateStr) {
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} (${days[d.getDay()]})`;
 }
 
+
+// ================= 登入狀態 =================
+const currentUser = ref(null);
+const isLoggedIn = ref(false);
+
+const baseAddress = 'https://localhost:7231';
+const myTickets = ref([]);
+
+// 取得我的票券資料API
+const fetchMyTickets = async () => {
+  try {
+    const token = localStorage.getItem('token'); // 取得 Token
+      if (!token) return alert('Token 遺失，請重新登入！');
+
+    const headers = { "Content-Type": "application/json" };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    const userNo = currentUser.value.No;
+    console.log(userNo);
+
+    const response = await fetch(`${ baseAddress }/api/Order/GetTicOrdersByUserNo/${ userNo }`);
+    if (!response.ok) throw new Error('API 取得失敗');
+    const data = await response.json();
+    myTickets.value = data; // 將資料存入 ref
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+  // 日期格式化(不含時間)
+  function formatDateYDMW(DateStr) {
+    // 保持不變
+    if (!DateStr) return '';
+    const d = new Date(DateStr);
+    const days = ['日','一','二','三','四','五','六'];
+    return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${days[d.getDay()]})`;
+  }
+
+
 onMounted(() => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 
