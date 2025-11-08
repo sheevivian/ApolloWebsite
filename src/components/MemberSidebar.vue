@@ -21,7 +21,7 @@
         <div
           class="sidebar-header d-none d-lg-block text-center mb-3"
         >
-          <RouterLink to="/" class="member-logo text-white text-decoration-none" data-bs-toggle="tooltip" data-bs-placement="bottom" title="請先登入會員">
+          <RouterLink to="/" class="member-logo text-white text-decoration-none" data-bs-toggle="tooltip" data-bs-placement="bottom" title="官網首頁">
             <h3 class="train m-0">APOLLO</h3>
           </RouterLink>
         </div>
