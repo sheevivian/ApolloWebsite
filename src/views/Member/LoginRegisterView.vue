@@ -79,8 +79,8 @@
                   @click="register"
                   :disabled="loading"
                 >
-                  <span v-if="!loading">建立帳號</span>
-                  <span v-else>建立中...</span>
+                  <span v-if="!loading">下一步：填寫個人資料</span>
+                  <span v-else>處理中...</span>
                 </button>
 
                 <div class="form-links">
@@ -225,12 +225,12 @@ const registerData = reactive({
   password: ''
 })
 
-// 計算滑動位置 - 調整順序：註冊(左) 登入(中) 忘記密碼(右)
+// 計算滑動位置
 const sliderTransform = computed(() => {
   const positions = {
-    register: 0,        // 註冊在最左邊
-    login: -33.333,     // 登入在中間
-    forgot: -66.666     // 忘記密碼在最右邊
+    register: 0,
+    login: -33.333,
+    forgot: -66.666
   }
   return `translateX(${positions[currentMode.value]}%)`
 })
@@ -279,9 +279,9 @@ const login = async () => {
         Name: u.Name || u.name,
         Phone: u.Phone || u.phone,
         Provider: u.Provider || u.provider,
-        Address: u.Address || u.address
+        Address: u.Address || u.address,
+        AvatarOption: u.AvatarOption || u.avatarOption || 1 // ✅ 加這行
       }
-
       localStorage.setItem('token', data.token)
       localStorage.setItem('user', JSON.stringify(normalizedUser))
 
@@ -299,7 +299,8 @@ const login = async () => {
   }
 }
 
-// 註冊
+// 🔥 修改：註冊改為儲存臨時資料後導向編輯頁面
+// 🔥 修改：註冊改為儲存臨時資料後導向編輯頁面
 const register = async () => {
   if (!registerData.account || !registerData.email || !registerData.password) {
     alert('請完整輸入資料')
@@ -308,27 +309,35 @@ const register = async () => {
 
   loading.value = true
   try {
-    const res = await fetch('https://localhost:7231/api/Auth/Register', {
+    // 🔹 先驗證帳號和 Email 是否已存在
+    const checkRes = await fetch('https://localhost:7231/api/Auth/CheckAvailability', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         Account: registerData.account,
-        Email: registerData.email,
-        Password: registerData.password
+        Email: registerData.email
       })
     })
 
-    const data = await res.json()
+    const checkData = await checkRes.json()
 
-    if (res.ok && data.success) {
-      alert(data.message || '註冊成功！請登入')
-      switchTo('login')
-      registerData.account = ''
-      registerData.email = ''
-      registerData.password = ''
-    } else {
-      alert('註冊失敗：' + (data.message || '未知錯誤'))
+    if (!checkRes.ok || !checkData.success) {
+      alert('註冊失敗：' + (checkData.message || '帳號或 Email 已被使用'))
+      loading.value = false
+      return
     }
+
+    // 🔹 驗證通過，儲存臨時註冊資料到 localStorage
+    localStorage.setItem('tempRegister', JSON.stringify({
+      account: registerData.account,
+      email: registerData.email,
+      password: registerData.password
+    }))
+
+    alert('基本資料已驗證，請繼續填寫個人資料')
+
+    // 🔹 導向資料編輯頁面
+router.push({ name: 'registerProfile' })
   } catch (err) {
     console.error(err)
     alert('伺服器連線失敗')

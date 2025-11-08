@@ -158,6 +158,37 @@ onMounted(async () => {
       items: res.data.items || [],
       delivery: res.data.delivery || [],
     };
+
+     if (currentUser.value?.No) {
+      const levelRes = await axios.get(
+        `https://localhost:7231/api/MemberLevel/user-level/${currentUser.value.No}`
+      );
+      console.log("✅ 最新會員等級資料：", levelRes.data);
+
+      // 你可以視情況做處理，例如：
+      // - 顯示一個提示
+      // - 更新 localStorage
+      // - 或傳給會員中心頁面使用
+
+      // 例：更新 localStorage 內的 user
+      const updatedUser = {
+        ...currentUser.value,
+        MemberLevel: levelRes.data.data.memberLevel,
+        TotalSpending: levelRes.data.data.totalSpending,
+        ActivityCount: levelRes.data.data.activityCount,
+      };
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+
+      // 也可以顯示提示通知
+      Swal.fire({
+        title: "🌟 會員等級已更新！",
+        text: `目前等級：${updatedUser.MemberLevel}\n累積消費：${updatedUser.TotalSpending} 元`,
+        icon: "success",
+        timer: 2500,
+      });
+    }
+
+
   } catch (err) {
     console.error("❌ 查詢訂單失敗:", err);
     await Swal.fire("查詢失敗", "無法取得訂單資料，請稍後再試", "error");

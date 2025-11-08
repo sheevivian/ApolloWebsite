@@ -30,6 +30,7 @@
     "jquery": "^3.7.1",
     "pinia": "^3.0.4",
     "slick-carousel": "^1.8.1",
+    "sweetalert": "^2.1.2",
     "sweetalert2": "^11.26.3",
     "vue": "^3.5.22",
     "vue-router": "^4.5.1",

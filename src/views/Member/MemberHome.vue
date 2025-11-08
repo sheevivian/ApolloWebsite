@@ -194,7 +194,7 @@ onBeforeUnmount(() => {
    歡迎區塊
 ================================*/
 .welcome-card {
-  background: linear-gradient(135deg, #733db1, #9b59d0);
+  background: linear-gradient(10deg, #733db1, #D4EBFF );
   color: white;
   border-radius: 16px;
 }
