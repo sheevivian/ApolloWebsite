@@ -74,6 +74,7 @@
 /* global bootstrap */
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import Swal from 'sweetalert2'
 
 const route = useRoute()
 const router = useRouter()
@@ -124,12 +125,34 @@ const handleLinkClick = () => {
   if (window.innerWidth < 992) closeMenu()
 }
 
-// 登出功能
-const logout = () => {
-  if (confirm('確定要登出嗎？')) {
+// 登出功能（使用 SweetAlert2）
+const logout = async () => {
+  const result = await Swal.fire({
+    icon: 'question',
+    title: '確定要登出嗎？',
+    text: '登出後需要重新登入才能進入會員中心。',
+    showCancelButton: true,
+    confirmButtonText: '登出',
+    cancelButtonText: '取消',
+    confirmButtonColor: '#733DB1',
+    cancelButtonColor: '#6c757d'
+  })
+
+  // ✅ 如果使用者按下「登出」
+  if (result.isConfirmed) {
+    // 清除登入資料
     localStorage.removeItem('token')
     localStorage.removeItem('user')
-    alert('已登出')
+
+    await Swal.fire({
+      icon: 'success',
+      title: '已登出 🌙',
+      text: '期待下次再見！',
+      confirmButtonText: '確定',
+      confirmButtonColor: '#733DB1'
+    })
+
+    // 導回首頁並關閉選單
     router.push('/')
     closeMenu()
     window.dispatchEvent(new Event('user-updated'))
