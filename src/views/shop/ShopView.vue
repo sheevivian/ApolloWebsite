@@ -2,7 +2,7 @@
   /* global bootstrap, $ */
   import { ref, onMounted, computed, watch, nextTick, onBeforeUnmount } from 'vue';
   import ShopCategory from '@/components/ShopCategory.vue';
-import { RouterLink } from 'vue-router';
+  import { RouterLink } from 'vue-router';
 
   const baseAddress = 'https://localhost:7231';
   const latestProducts = ref([]);
@@ -110,7 +110,7 @@ import { RouterLink } from 'vue-router';
 
 <template>
   <ShopCategory/>
-  <div class="bg-white" style="margin-top: -45px; padding-bottom: 30px; overflow: hidden;">
+  <div class="bg-white" style="margin-top: -45px; padding-bottom: 30px; width: 100%; overflow: hidden;">
     <!-- 輪播Banner -->
     <div id="carouselExampleIndicators" class="carousel slide custom-carousel mx-auto">
       <div class="carousel-indicators">
