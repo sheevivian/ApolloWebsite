@@ -54,14 +54,23 @@
         </RouterLink>
       </li>
       <li v-if="isLoggedIn" class="me-1">
-        <RouterLink to="/shop/cart" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
-          data-bs-title="購物車" data-bs-trigger="hover">
-            <i class="fi fi-ts-shopping-cart" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
-        </RouterLink>
+        <a @click="onCartClick" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
+          data-bs-title="購物車" data-bs-trigger="hover" style="cursor: pointer;">
+          <div class="position-relative">
+            <i class="fi fi-ts-shopping-cart" style="display:flex; align-items: center; width: 42px; height: 42px;">
+            </i>
+            <div class="position-absolute rounded-circle d-flex justify-content-center align-items-center"
+                  style="width: 25px; height: 25px; background-color: #FFA500; top: -3px; right: 0;">
+              <div class="text-center" style="font-size: 14px; line-height: 1.1rem; padding: 1px;">
+                {{ cartCount }}
+              </div>
+            </div>
+          </div>
+        </a>
       </li>
       <li v-else class="me-1">
         <a @click="showLoginAlert" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
-          data-bs-title="購物車" data-bs-trigger="hover">
+          data-bs-title="請先登入會員" data-bs-trigger="hover" style="cursor: pointer;">
             <i class="fi fi-ts-shopping-cart" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
         </a>
       </li>
@@ -111,66 +120,82 @@
 
 <script setup>
   /* global bootstrap, $ */
-  import { ref, watch, watchEffect, onMounted, onBeforeUnmount } from 'vue';
+  import { defineProps, defineEmits, ref, watch, watchEffect, onMounted, onBeforeUnmount } from 'vue';
   import { useRoute, useRouter, RouterLink } from 'vue-router';
   import Swal from 'sweetalert2';
 
   const route = useRoute();
   const router = useRouter();
 
+  const props = defineProps({
+    cartCount: { type: Number, default: 0 }
+  });
+  const emit = defineEmits(['refresh-cart']);
 
-    // ==================== 會員相關 ====================
-    const isLoggedIn = ref(!!localStorage.getItem('token'))
-    const userAvatar = ref(null)
+  const onCartClick = async () => {
+    try {
+      // 先呼叫父元件方法更新購物車數量
+      emit('refresh-cart') // 假設父元件有 fetchCartCount 方法
+      // 等待更新完成後再導向購物車頁
+      router.push('/shop/cart')
+    } catch (err) {
+      console.error('更新購物車數量失敗', err)
+    }
+  }
 
-    // 載入會員頭貼
-    const loadUserAvatar = () => {
-      const userData = localStorage.getItem('user')
-      if (userData) {
-        try {
-          const user = JSON.parse(userData)
-            if (user.AvatarOption) {
-              userAvatar.value = `/img/avatars/avatar${user.AvatarOption}.png`
-            } else {
-              userAvatar.value = `/img/avatars/avatar1.png` // 預設頭像
-            }
-        } catch (e) {
-          console.error('解析會員資料失敗', e)
-        }
+  // ==================== 會員相關 ====================
+  const isLoggedIn = ref(!!localStorage.getItem('token'))
+  const userAvatar = ref(null)
+
+  // 載入會員頭貼
+  const loadUserAvatar = () => {
+    const userData = localStorage.getItem('user')
+    if (userData) {
+      try {
+        const user = JSON.parse(userData)
+          if (user.AvatarOption) {
+            userAvatar.value = `/img/avatars/avatar${user.AvatarOption}.png`
+          } else {
+            userAvatar.value = `/img/avatars/avatar1.png` // 預設頭像
+          }
+      } catch (e) {
+        console.error('解析會員資料失敗', e)
       }
     }
+  }
 
-    // 當使用者登入或登出時更新狀態
-    watchEffect(() => {
-      isLoggedIn.value = !!localStorage.getItem('token')
-      if (isLoggedIn.value) {
-        loadUserAvatar()
-      } else {
-        userAvatar.value = null
-      }
-    })
-
-    // 監聽會員資料更新事件
-    const handleUserUpdate = () => {
+  // 當使用者登入或登出時
+  watchEffect(() => {
+    // 更新會員頭貼狀態
+    isLoggedIn.value = !!localStorage.getItem('token')
+    if (isLoggedIn.value) {
       loadUserAvatar()
-    }
-
-    const goToLogin = () => {
-      const isLoggedIn = localStorage.getItem('token')
-      if (isLoggedIn) {
-        router.push('/member')
-      } else {
-        router.push('/login')
-      }
-    }
-
-    const logout = () => {
-      localStorage.removeItem('token')
-      localStorage.removeItem('user')
+    } else {
       userAvatar.value = null
-      alert('已登出')
+    }
+  })
+
+  // 監聽會員資料更新事件
+  const handleUserUpdate = () => {
+    loadUserAvatar()
+  }
+
+  const goToLogin = () => {
+    const isLoggedIn = localStorage.getItem('token')
+    if (isLoggedIn) {
+      router.push('/member')
+    } else {
       router.push('/login')
     }
+  }
+
+  const logout = () => {
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+    userAvatar.value = null
+    alert('已登出')
+    router.push('/login')
+  }
 
   // ================= 響應式漢堡選單 =================
   const isMobile = ref(window.innerWidth < 1300);
@@ -198,7 +223,7 @@
     }
   };
 
-  // ================= 滾動控制 shopTopbar 顏色 =================
+  // ============ 滾動控制 shopTopbar 顏色 ==============
   const handleScroll = () => {
     if (route.path.includes('/shop')) {
       $(".shopTopbar").addClass("display fixed");
@@ -207,21 +232,22 @@
     }
   };
 
-const showLoginAlert = () => {
-  Swal.fire({
-    title: "錯誤",
-    text: "請先登入會員",
-    icon: "error",
-    confirmButtonText: "前往登入",
-    confirmButtonColor: "#733DB1",
-  })
-};
-watch(isLoggedIn, () => {
-  // 每次登入狀態改變，重新初始化 tooltip
-  setTimeout(() => {
-    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
-  }, 100);
-});
+  // 購物車沒登入跳出提醒
+  const showLoginAlert = () => {
+    Swal.fire({
+      title: "錯誤",
+      text: "請先登入會員",
+      icon: "error",
+    })
+  };
+
+  // 登入後頭貼就沒有"請先登入"的tooltip
+  watch(isLoggedIn, () => {
+    // 每次登入狀態改變，重新初始化 tooltip
+    setTimeout(() => {
+      document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+    }, 100);
+  });
 
   // ================= 搜尋功能 =================
 
@@ -249,7 +275,7 @@ watch(isLoggedIn, () => {
     });
   };
 
-  // -------------------- 分類選單事件 --------------------
+  // --------------- 分類選單事件 ----------------
   const handleCategorySelect = (event) => {
     const text = event.target.textContent.trim();
     const value = event.target.dataset.value;
@@ -260,7 +286,7 @@ watch(isLoggedIn, () => {
     if (categoryBtn) categoryBtn.textContent = text;
   };
 
-  // -------------------- 初始化 dropdown --------------------
+  // -------------- 初始化 dropdown --------------
   onMounted(() => {
     document.querySelectorAll('.search-menu .dropdown-item').forEach(item => {
       item.addEventListener('click', handleCategorySelect);

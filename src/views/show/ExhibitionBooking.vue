@@ -1,6 +1,6 @@
 <script setup>
   /* global $ */
-  import { ref, onMounted, computed, watch } from 'vue';
+  import { ref, onMounted, computed, watch, defineEmits } from 'vue';
   import { RouterLink, useRoute } from "vue-router";
   import TicketCalendar from '../../components/TicketCalendar.vue';
   import Swal from 'sweetalert2';
@@ -15,6 +15,9 @@
   // ()==== 登入狀態 =====
   const currentUser = ref(null);
   const isLoggedIn = ref(false);
+
+  // ================= 購物車數量 ================
+  const emit = defineEmits(['refresh-cart']);
 
   // 日期格式化
   function formatDate(DateStr) {
@@ -272,6 +275,7 @@
           timer: 1500,
           showConfirmButton: false,
       });
+      emit('refresh-cart');
     } catch (error) {
       console.error("網路錯誤:", error);
       alert("加入購物車時發生錯誤，請稍後再試");

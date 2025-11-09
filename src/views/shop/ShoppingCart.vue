@@ -173,7 +173,7 @@
 
 
 <script setup>
-import { ref, onMounted, computed } from "vue";
+import { ref, onMounted, computed, defineEmits } from "vue";
 import axios from "axios";
 import Swal from 'sweetalert2';
 import { useCheckoutStore } from '@/store';
@@ -192,6 +192,8 @@ const isLoggedIn = ref(false);
 // ()===== 購物車資料 =====
 const carts = ref([]);
 // const userNo = "11";
+// 更新購物車數量
+const emit = defineEmits(['refresh-cart']);
 
 // ===== 優惠券相關 =====
 const promotions = ref([]);
@@ -304,6 +306,7 @@ async function removeSelected(category) {
 
     category.cartItems = category.cartItems.filter(item => !item.selected);
     Swal.fire({ icon: 'success', title: `✅ 已刪除 ${res.data.deletedItemsCount} 項`, showConfirmButton: false, timer: 1200 });
+    emit('refresh-cart');
   } catch (err) {
     console.error('❌ 批次刪除失敗:', err);
     Swal.fire({ icon: 'error', title: '刪除失敗', text: '請稍後再試' });
@@ -335,6 +338,7 @@ async function removeItem(category, item) {
 
     category.cartItems = category.cartItems.filter(ci => ci.cartItemId !== item.cartItemId);
     Swal.fire({ icon: 'success', title: '✅ 刪除成功', showConfirmButton: false, timer: 1200 });
+    emit('refresh-cart');
   } catch (err) {
     console.error('❌ 刪除失敗:', err);
     Swal.fire({ icon: 'error', title: '刪除失敗', text: '請稍後再試' });
