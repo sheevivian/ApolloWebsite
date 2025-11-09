@@ -55,7 +55,7 @@
           <li class="nav-item nav-divider">
             <RouterLink to="/" class="nav-link nav-link-home">
               <i class="fi fi-rr-globe"></i>
-              <span>回到官網</span>
+              <span>官方網站</span>
             </RouterLink>
           </li>
 
