@@ -598,7 +598,7 @@ function formatDate(DateStr) {
   position: sticky;
   top: 0;
   z-index: 10;      /* 避免被其他元素蓋住 */
-  margin-top: 2%;
+  /* margin-top: 2%; 李潔註解margin */ 
   background: linear-gradient(135deg, black , #51208e );
   color: white;
   padding: 15px 10px;

@@ -1,10 +1,13 @@
 <template>
   <header class="shopTopbar" id="shopping">
-    <RouterLink to="/shop" class="title-link">
+    <RouterLink v-if="isCartPage" to="/" class="title-link">
+      <h3 class="m-0 train mx-5">APOLLO</h3>
+    </RouterLink>
+    <RouterLink v-else  to="/shop" class="title-link">
       <h3 class="m-0 train mx-5">APOLLO<i class="fi fi-ts-gift mx-1"></i>SHOP</h3>
     </RouterLink>
 
-    <div class="d-flex flex-row search-group mx-5">
+    <div v-if="!isCartPage" class="d-flex flex-row search-group mx-5" :class="d-none">
       <div class="dropdown">
         <button id="categoryBtn"
                 class="search-category rounded-start dropdown-toggle"
@@ -46,16 +49,23 @@
 
 
     <div class="d-flex flex-row justify-content-center align-items-center" style="list-style: none;">
-      <li class="me-1">
-        <RouterLink to="/"  class="text-white text-decoration-none fs-3"
-          data-bs-toggle="tooltip" data-bs-placement="bottom"
+      <li v-if="isCartPage" class="me-1" data-bs-toggle="tooltip" data-bs-placement="bottom"
+          data-bs-title="線上商城" data-bs-trigger="hover">
+        <RouterLink to="/shop"  class="text-white text-decoration-none fs-3">
+            <i class="fi fi-ts-shopping-bag" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
+        </RouterLink>
+      </li>
+      <li v-else class="me-1" data-bs-toggle="tooltip" data-bs-placement="bottom"
           data-bs-title="官方網站" data-bs-trigger="hover">
+        <RouterLink to="/"  class="text-white text-decoration-none fs-3">
             <i class="fi fi-tr-globe" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
         </RouterLink>
       </li>
-      <li v-if="isLoggedIn" class="me-1">
-        <a @click="onCartClick" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
-          data-bs-title="購物車" data-bs-trigger="hover" style="cursor: pointer;">
+      <li v-if="isCartPage" class="me-1" style="display: none;">
+      </li>
+      <li v-else-if="isLoggedIn" class="me-1" data-bs-toggle="tooltip" data-bs-placement="bottom"
+          data-bs-title="購物車" data-bs-trigger="hover">
+        <a @click="onCartClick" class="text-white text-decoration-none fs-3" style="cursor: pointer;">
           <div class="position-relative">
             <i class="fi fi-ts-shopping-cart" style="display:flex; align-items: center; width: 42px; height: 42px;">
             </i>
@@ -68,9 +78,9 @@
           </div>
         </a>
       </li>
-      <li v-else class="me-1">
-        <a @click="showLoginAlert" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
-          data-bs-title="請先登入會員" data-bs-trigger="hover" style="cursor: pointer;">
+      <li v-else class="me-1" data-bs-toggle="tooltip" data-bs-placement="bottom"
+          data-bs-title="請先登入會員" data-bs-trigger="hover">
+        <a @click="showLoginAlert" class="text-white text-decoration-none fs-3" style="cursor: pointer;">
             <i class="fi fi-ts-shopping-cart" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
         </a>
       </li>
@@ -120,13 +130,14 @@
 
 <script setup>
   /* global bootstrap, $ */
-  import { defineProps, defineEmits, ref, watch, watchEffect, onMounted, onBeforeUnmount } from 'vue';
+  import { defineProps, defineEmits, ref, watch, computed, watchEffect, onMounted, onBeforeUnmount, nextTick } from 'vue';
   import { useRoute, useRouter, RouterLink } from 'vue-router';
   import Swal from 'sweetalert2';
 
   const route = useRoute();
   const router = useRouter();
 
+  // ======更新購物車======
   const props = defineProps({
     cartCount: { type: Number, default: 0 }
   });
@@ -142,6 +153,13 @@
       console.error('更新購物車數量失敗', err)
     }
   }
+
+  const isCartPage = computed(() =>
+    route.path === '/shop/cart' ||
+    route.path === '/shop/checkout' ||
+    route.path === '/shop/paydone' ||
+    route.path === '/shop/ordercheck'
+  )
 
   // ==================== 會員相關 ====================
   const isLoggedIn = ref(!!localStorage.getItem('token'))
@@ -193,6 +211,7 @@
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     userAvatar.value = null
+    isLoggedIn.value = false;
     alert('已登出')
     router.push('/login')
   }
@@ -226,9 +245,16 @@
   // ============ 滾動控制 shopTopbar 顏色 ==============
   const handleScroll = () => {
     if (route.path.includes('/shop')) {
-      $(".shopTopbar").addClass("display fixed");
+      $(".shopTopbar").addClass("display color-style fixed");
     } else {
-      $(".shopTopbar").removeClass("display fixed");
+      $(".shopTopbar").removeClass("display color-style fixed");
+    }
+    if (route.path.includes('/shop/cart') ||
+        route.path.includes('/shop/checkout') ||
+        route.path.includes('/shop/paydone') ||
+        route.path.includes('/shop/ordercheck')
+    ){
+      $(".shopTopbar").removeClass("color-style");
     }
   };
 
@@ -294,6 +320,33 @@
   });
 
 
+let tooltipInstances = []
+
+const disposeTooltips = () => {
+  tooltipInstances.forEach(t => t.dispose())
+  tooltipInstances = []
+}
+
+const initTooltips = async () => {
+  await nextTick()  // 等 Vue DOM 更新完成
+  disposeTooltips()
+
+  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+    const tooltip = new bootstrap.Tooltip(el)
+    tooltipInstances.push(tooltip)
+  })
+}
+
+// 初次掛載
+onMounted(() => {
+  initTooltips()
+})
+
+// 當 route、登入狀態或 cartPage 改變時
+watch([() => route.path, isLoggedIn, isCartPage], () => {
+  initTooltips()
+})
+
 
   // ================= 生命週期 =================
   onMounted(() => {
@@ -306,6 +359,10 @@
     // 滾動事件
     $(window).on("scroll.shopTopbar", handleScroll);
     handleScroll();
+
+    // 更新登入狀態，11/10加的
+    const token = localStorage.getItem('token')
+    isLoggedIn.value = !!token
 
 
     // 啟用 Bootstrap tooltip
@@ -357,6 +414,7 @@
       menuOpen.value = false; // 手機時換頁自動收合漢堡選單
     }
 
+
     // ✅ 如果不是 /shop/search 頁面，就清空搜尋欄與分類
     if (!newPath.includes('/shop/search')) {
       searchKeyword.value = '';
@@ -365,6 +423,7 @@
       if (categoryBtn) categoryBtn.textContent = '全站';
     }
   });
+
 
   // 監聽關鍵字變化，即時搜尋
   watch(searchKeyword, () => {
@@ -401,11 +460,14 @@
     transition: background-color 0.5s ease, color 0.5s ease, opacity 0.5s ease;
   }
 
-  .shopTopbar.fixed {
-    position: fixed;
+  .shopTopbar.color-style {
     background: #733DB1;
     color: white;
     opacity: 1;
+  }
+
+  .shopTopbar.fixed {
+    position: fixed;
   }
 
   .shopTopbar.display {
@@ -773,11 +835,6 @@
   justify-content: center;
   width: 42px;
   height: 42px;
-}
-
-.member-item-guest:hover .login-tooltip {
-  opacity: 1;
-  visibility: visible;
 }
 
 .member {
