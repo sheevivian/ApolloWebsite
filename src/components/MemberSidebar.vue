@@ -37,9 +37,9 @@
           <p class="mb-0 fw-bold">{{ user.Name || user.Account }}</p>
           <small class="text-white-50">{{ user.Email }}</small>
         </div>
-
         <!-- 導覽選單 -->
-        <ul class="nav nav-pills flex-column mb-auto">
+        <ul class="nav nav-pills flex-column mb-auto d-flex flex-column h-100">
+          <!-- 主要連結 -->
           <li v-for="link in links" :key="link.path" class="nav-item">
             <RouterLink
               :to="link.path"
@@ -51,14 +51,22 @@
               <span>{{ link.label }}</span>
             </RouterLink>
           </li>
-          <li class="nav-item">
+          <!-- 回到官網 (有上方分隔線) -->
+          <li class="nav-item nav-divider">
+            <RouterLink to="/" class="nav-link nav-link-home">
+              <i class="fi fi-rr-globe"></i>
+              <span>回到官網</span>
+            </RouterLink>
+          </li>
+
+          <li class="nav-item mt-auto">
             <a href="#" @click.prevent="logout" class="nav-link nav-link-logout">
               <i class="fi fi-rr-sign-out-alt"></i>
               <span>登出</span>
             </a>
           </li>
         </ul>
-      </div>
+       </div>
     </nav>
 
     <!-- 🔹 背景遮罩 (只在手機版 + menu 開啟時顯示) -->
@@ -300,6 +308,11 @@ watch(
   list-style: none;
   margin: 0;
   padding: 0;
+}
+.nav-divider {
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  margin-top: 10px;
+  padding-top: 10px;
 }
 
 .nav-link {
