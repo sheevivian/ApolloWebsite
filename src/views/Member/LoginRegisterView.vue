@@ -376,112 +376,187 @@ import Swal from 'sweetalert2'
                 await showLoginAnimation()
                 router.push('/member')
               } else {
-                alert('登入失敗：' + (data.message || '帳號或密碼錯誤'))
+               Swal.fire({
+                icon: 'error',                // 錯誤圖示，可換成 'success', 'warning', 'info'
+                title: '登入失敗',           // 主標題
+                text: data.message || '帳號或密碼錯誤', // 顯示訊息
+                confirmButtonText: '確定',    // 按鈕文字
+                confirmButtonColor: '#733DB1'
+              })
+              loading.value = false
+              }
+             } catch (err) {
+                Swal.fire({
+                  icon: 'error',
+                  title: '伺服器錯誤',
+                  text: err.message || '請稍後再試',
+                  confirmButtonText: '確定',
+                  confirmButtonColor: '#733DB1'
+                })
                 loading.value = false
               }
-            } catch (err) {
-              console.error(err)
-              alert('伺服器連線失敗')
-              loading.value = false
-            }
-          }
+          } // <--- `login` 函式的閉合大括號
 
           // 🔥 修改：註冊改為儲存臨時資料後導向編輯頁面
           const register = async () => {
             if (!registerData.account || !registerData.email || !registerData.password) {
-              alert('請完整輸入資料')
-              return
-            }
-
-            if (registerData.password !== confirmPassword.value) {
-            alert('兩次輸入的密碼不一致')
-            return
-          }
-
-          if (strengthClass.value === 'weak') {
-            alert('請設定更強的密碼（至少8碼，含大小寫、數字與符號）')
-            return
-          }
-
-
-            loading.value = true
-            try {
-              // 🔹 先驗證帳號和 Email 是否已存在
-              const checkRes = await fetch('https://localhost:7231/api/Auth/CheckAvailability', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  Account: registerData.account,
-                  Email: registerData.email
-                })
+              Swal.fire({
+                icon: 'warning',
+                title: '請完整輸入資料',
+                text: '帳號、Email 與密碼都必填喔！',
+                confirmButtonText: '確定',
+                confirmButtonColor: '#733DB1'
               })
-
-              const checkData = await checkRes.json()
-
-              if (!checkRes.ok || !checkData.success) {
-                alert('註冊失敗：' + (checkData.message || '帳號或 Email 已被使用'))
-                loading.value = false
-                return
-              }
-
-              // 🔹 驗證通過，儲存臨時註冊資料到 localStorage
-              localStorage.setItem('tempRegister', JSON.stringify({
-                account: registerData.account,
-                email: registerData.email,
-                password: registerData.password
-              }))
-
-              alert('基本資料已驗證，請繼續填寫個人資料')
-
-              // 🔹 導向資料編輯頁面
-          router.push({ name: 'registerProfile' })
-            } catch (err) {
-              console.error(err)
-              alert('伺服器連線失敗')
-            } finally {
-              loading.value = false
-            }
-          }
-
-          // 忘記密碼
-          const submitForgotPassword = async () => {
-            if (!forgotEmail.value) {
-              alert('請輸入 Email 地址')
               return
-            }
-             isSendingEmail.value = true  // 👉 顯示動畫
-
-            try {
-              const res = await fetch('https://localhost:7231/api/Auth/ForgotPassword', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: forgotEmail.value })
-              })
-
-              const text = await res.text()
-              let data = {}
-
-              try {
-                data = JSON.parse(text || '{}')
-              } catch {
-                data.message = res.ok ? '成功寄送' : '伺服器返回了無效內容'
               }
 
-              if (!res.ok) {
-                alert(data.message || '伺服器錯誤，無法送出信件。')
-                return
-              }
 
-              alert(data.message || '重設密碼連結已送出，請檢查您的 Email！')
-              switchTo('login')
-              forgotEmail.value = ''
-            }catch (err) {
-                console.error(err)
-                alert(`寄信失敗：${err.message}`)
-              } finally {
-                isSendingEmail.value = false  // 👉 結束動畫
-              }
-          }
+              if (registerData.password !== confirmPassword.value) {
+                  Swal.fire({
+                    icon: 'error',
+                    title: '密碼不一致',
+                    text: '兩次輸入的密碼不相同，請重新確認！',
+                    confirmButtonText: '確定',
+                    confirmButtonColor: '#733DB1'
+                  })
+                  return
+                }
+              if (strengthClass.value === 'weak') {
+                  Swal.fire({
+                    icon: 'warning',
+                    title: '密碼強度不足',
+                    text: '請設定更強的密碼（至少8碼，含大小寫、數字與符號）',
+                    confirmButtonText: '確定',
+                    confirmButtonColor: '#733DB1'
+                  })
+                  return
+                }
+
+loading.value = true
+try {
+  // 🔹 先驗證帳號和 Email 是否已存在
+  const checkRes = await fetch('https://localhost:7231/api/Auth/CheckAvailability', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      Account: registerData.account,
+      Email: registerData.email
+    })
+  })
+
+  const checkData = await checkRes.json()
+
+  if (!checkRes.ok || !checkData.success) {
+    Swal.fire({
+      icon: 'error',
+      title: '註冊失敗',
+      text: checkData.message || '帳號或 Email 已被使用',
+      confirmButtonText: '確定',
+      confirmButtonColor: '#733DB1'
+    })
+    loading.value = false
+    return
+  }
+
+  // 🔹 驗證通過，儲存臨時註冊資料到 localStorage
+  localStorage.setItem('tempRegister', JSON.stringify({
+    account: registerData.account,
+    email: registerData.email,
+    password: registerData.password
+  }))
+
+  // ✅ SweetAlert 提示成功
+  await Swal.fire({
+    icon: 'success',
+    title: '驗證成功',
+    text: '基本資料已驗證，請繼續填寫個人資料！',
+    confirmButtonText: '前往下一步',
+    confirmButtonColor: '#733DB1'
+  })
+
+  // 🔹 導向資料編輯頁面
+  router.push({ name: 'registerProfile' })
+
+} catch (err) {
+  console.error(err)
+  Swal.fire({
+    icon: 'error',
+    title: '伺服器連線失敗',
+    text: err.message || '請稍後再試',
+    confirmButtonText: '確定',
+    confirmButtonColor: '#733DB1'
+  })
+} finally {
+  loading.value = false
+}
+}
+
+// 忘記密碼
+const submitForgotPassword = async () => {
+  if (!forgotEmail.value) {
+    Swal.fire({
+      icon: 'warning',
+      title: '請輸入 Email 地址',
+      confirmButtonText: '確定',
+      confirmButtonColor: '#733DB1'
+    })
+    return
+  }
+
+  isSendingEmail.value = true  // 👉 顯示動畫
+
+  try {
+    const res = await fetch('https://localhost:7231/api/Auth/ForgotPassword', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: forgotEmail.value })
+    })
+
+    const text = await res.text()
+    let data = {}
+
+    try {
+      data = JSON.parse(text || '{}')
+    } catch {
+      data.message = res.ok ? '成功寄送' : '伺服器返回了無效內容'
+    }
+
+    if (!res.ok) {
+      Swal.fire({
+        icon: 'error',
+        title: '寄送失敗',
+        text: data.message || '伺服器錯誤，無法送出信件。',
+        confirmButtonText: '確定',
+        confirmButtonColor: '#733DB1'
+      })
+      return
+    }
+
+    await Swal.fire({
+      icon: 'success',
+      title: '寄信成功 ✨',
+      text: data.message || '重設密碼連結已送出，請檢查您的 Email！',
+      confirmButtonText: '好的',
+      confirmButtonColor: '#733DB1'
+    })
+
+    // ✅ 成功後導回登入頁
+    switchTo('login')
+    forgotEmail.value = ''
+
+  } catch (err) {
+    console.error(err)
+    Swal.fire({
+      icon: 'error',
+      title: '寄信失敗',
+      text: err.message || '伺服器連線失敗，請稍後再試。',
+      confirmButtonText: '確定',
+      confirmButtonColor: '#733DB1'
+    })
+  } finally {
+    isSendingEmail.value = false  // 👉 結束動畫
+  }
+}
 
           // Google 登入
           const loginWithGoogle = () => {
@@ -519,7 +594,7 @@ import Swal from 'sweetalert2'
 
             window.location.href = lineAuthUrl
           }
-          </script>
+     </script>
 
           <style scoped>
           @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
