@@ -195,7 +195,8 @@ onMounted(async () => {
 
   const orderNo = route.query.orderNo || localStorage.getItem("latestOrderNo");
   if (!orderNo) {
-    await Swal.fire("錯誤", "缺少 orderNo 參數", "error");
+    await Swal.fire("錯誤", "結帳失敗，請重新嘗試", "error");
+    console.log("缺少 orderNo 參數");
     loading.value = false;
     return;
   }
@@ -272,7 +273,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 10;
-  /* margin-top: 2%; 李潔註解margin */ 
+  /* margin-top: 2%; 李潔註解margin */
   background: linear-gradient(135deg, black, #51208e);
   color: white;
   padding: 15px 10px;
