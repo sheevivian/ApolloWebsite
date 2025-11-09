@@ -32,6 +32,20 @@
       </div>
     </transition>
 
+<!-- 一鍵填入按鈕區 -->
+    <div class="quick-fill-buttons">
+      <button class="quick-btn login" @click="fillLoginDemo" title="一鍵登入">
+        <i class="fa-solid fa-wand-sparkles"></i>
+      </button>
+      <button class="quick-btn register" @click="fillRegisterDemo" title="一鍵註冊">
+        <i class="fa-solid fa-registered"></i>
+      </button>
+      <button class="quick-btn forgot" @click="fillForgotDemo" title="一鍵忘記密碼">
+        <i class="fa-solid fa-lock"></i>
+      </button>
+    </div>
+
+
     <!-- 登入卡片容器 -->
     <div class="auth-container">
       <div class="auth-card">
@@ -261,6 +275,25 @@ import Swal from 'sweetalert2'
           const strengthClass = ref('weak')
           const isSendingEmail = ref(false)
 
+const fillLoginDemo = () => {
+  currentMode.value = 'login' // 切換到登入表單
+  loginData.account = 'apolloUser'
+  loginData.password = 'Galaxy123!'
+}
+
+const fillRegisterDemo = () => {
+  currentMode.value = 'register' // 切換到註冊表單
+  registerData.account = 'apolloUser'
+  registerData.email = 'newstar@example.com'
+  registerData.password = 'Galaxy123!'
+  confirmPassword.value = 'Galaxy123!'
+  checkPasswordStrength() // 觸發密碼強度檢查
+}
+
+const fillForgotDemo = () => {
+  currentMode.value = 'forgot' // 切換到忘記密碼表單
+  forgotEmail.value = 'forgot@example.com'
+}
 
           const loginData = reactive({
             account: '',
@@ -598,6 +631,44 @@ const submitForgotPassword = async () => {
 
           <style scoped>
           @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
+
+            /* ========== 一鍵填入按鈕 ========== */
+            .quick-fill-buttons {
+              position: fixed;
+              bottom: 20px;
+              right: 20px;
+              display: flex;
+              gap: 10px;
+              z-index: 100;
+            }
+
+            .quick-btn {
+              width: 50px;
+              height: 50px;
+              border-radius: 50%;
+              border: 2px solid rgba(255, 255, 255, 0.2);
+              background: rgba(139, 92, 246, 0.3);
+              backdrop-filter: blur(10px);
+              color: white;
+              font-size: 20px;
+              cursor: pointer;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            }
+
+            .quick-btn.login {
+              border-color: white;
+            }
+
+            .quick-btn.register {
+              border-color: white;
+            }
+
+            .quick-btn.forgot {
+              border-color: white;
+            }
 
           /* ========== 宇宙背景 ========== */
           .cosmic-auth-page {

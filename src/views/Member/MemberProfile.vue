@@ -94,25 +94,20 @@
                         </button>
                     </div>
                 </form>
+                <!-- 🌟 一鍵填入按鈕 -->
+                <div class="quick-fill-buttons">
+                  <button type="button" class="quick-btn register" @click="quickFill">
+                    ⚡
+                </button>
+              </div>
+
             </div>
         </div>
-
-        <transition name="slide-up">
-            <div v-if="showToast" class="custom-toast">
-                <div class="toast-icon">
-                    <i class="fi fi-rr-check"></i>
-                </div>
-                <div class="toast-text">
-                    <strong>{{ toastTitle }}</strong>
-                    <p>{{ toastMessage }}</p>
-                </div>
-            </div>
-        </transition>
     </div>
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import Swal from 'sweetalert2'
 
@@ -163,6 +158,20 @@ const cityDistrictMap = {
 }
 
 const districts = computed(() => cityDistrictMap[city.value] || [])
+
+// 🌟 一鍵填入功能
+const quickFill = async () => {
+  name.value = '星際旅人'
+  phone.value = '0912345678'
+  city.value = '台北市'
+  postalCode.value = '106'
+  street.value = '宇宙大道88號'
+  selectedAvatar.value = 3
+  hasUnsavedChanges.value = true
+
+  await nextTick()
+  district.value = '大安區'
+}
 
 // 🔥 頁面載入時判斷模式
 
@@ -295,69 +304,69 @@ const submitProfile = async () => {
         })
       }
     } else {
-      // 🔹 編輯模式：更新現有會員資料
-      const token = localStorage.getItem('token')
-      const user = JSON.parse(localStorage.getItem('user') || '{}')
+// 🔹 編輯模式：更新現有會員資料
+const token = localStorage.getItem('token')
+const user = JSON.parse(localStorage.getItem('user') || '{}')
 
-      if (!token || !user.No) {
-        await Swal.fire({
-          icon: 'warning',
-          title: '登入資訊異常',
-          text: '請重新登入後再試。',
-          confirmButtonText: '前往登入',
-          confirmButtonColor: '#733DB1'
-        })
-        router.push('/login')
-        return
-      }
+if (!token || !user.No) {
+  await Swal.fire({
+    icon: 'warning',
+    title: '登入資訊異常',
+    text: '請重新登入後再試。',
+    confirmButtonText: '前往登入',
+    confirmButtonColor: '#733DB1'
+  })
+  router.push('/login')
+  return
+}
 
-      // 🔹 呼叫 API 更新會員資料
-      const res = await fetch('https://localhost:7231/api/Member/UpdateProfile', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          Name: name.value,
-          Phone: phone.value,
-          Address: fullAddress,
-          AvatarOption: selectedAvatar.value
-        })
-      })
+// 🔹 呼叫 API 更新會員資料
+const res = await fetch('https://localhost:7231/api/Auth/CompleteProfile', {
+    method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`
+  },
+  body: JSON.stringify({
+    Name: name.value,
+    Phone: phone.value,
+    Address: fullAddress,
+    AvatarOption: selectedAvatar.value
+  })
+})
 
-      const data = await res.json()
+const data = await res.json()
 
-      if (res.ok && data.success) {
-        // 更新 localStorage
-        user.Name = name.value
-        user.Phone = phone.value
-        user.Address = fullAddress
-        user.AvatarOption = selectedAvatar.value
-        localStorage.setItem('user', JSON.stringify(user))
-        window.dispatchEvent(new Event('user-updated'))
+if (res.ok && data.success) {
+  // 更新 localStorage
+  user.Name = name.value
+  user.Phone = phone.value
+  user.Address = fullAddress
+  user.AvatarOption = selectedAvatar.value
+  localStorage.setItem('user', JSON.stringify(user))
+  window.dispatchEvent(new Event('user-updated'))
 
-        await Swal.fire({
-          icon: 'success',
-          title: '更新成功 ✨',
-          text: '您的資料已成功儲存,將返回會員中心!',
-          confirmButtonText: '確定',
-          confirmButtonColor: '#733DB1'
-        })
+  // ✅ 改成 SweetAlert 成功提示
+  await Swal.fire({
+    icon: 'success',
+    title: '更新成功 ✨',
+    text: '您的資料已成功儲存，將返回會員中心！',
+    confirmButtonText: '確定',
+    confirmButtonColor: '#733DB1'
+  })
 
-        // 🔹 清除暫存變數並導回會員中心
-        hasUnsavedChanges.value = false
-        router.push('/member')
-      } else {
-        // ❌ 更新失敗提示
-        await Swal.fire({
-          icon: 'error',
-          title: '更新失敗',
-          text: data.message || '伺服器未回應,請稍後再試。',
-          confirmButtonText: '確定',
-          confirmButtonColor: '#733DB1'
-        })
-      }
+  hasUnsavedChanges.value = false
+  router.push('/member')
+} else {
+  await Swal.fire({
+    icon: 'error',
+    title: '更新失敗',
+    text: data.message || '伺服器未回應，請稍後再試。',
+    confirmButtonText: '確定',
+    confirmButtonColor: '#733DB1'
+  })
+}
+
     }
   } catch (err) {
     console.error(err)
@@ -464,6 +473,43 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnl
     max-height: none;
     overflow: visible;
 }
+
+/* ========== 一鍵填入按鈕 ========== */
+.quick-fill-buttons {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 10px;
+  z-index: 100;
+}
+
+.quick-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  background: rgba(139, 92, 246, 0.3);
+  backdrop-filter: blur(10px);
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+.quick-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 15px rgba(139, 92, 246, 0.6);
+}
+
+.quick-btn.register {
+  border-color: white;
+}
+
 
 /* 📝 標題樣式 */
 .page-title {
@@ -656,97 +702,5 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnl
     background: #f8fafc;
     border-color: #cbd5e1;
     transform: translateY(-2px);
-}
-
-/* 🎊 成功提示 */
-.custom-toast {
-    position: fixed;
-    top: 100px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    background: radial-gradient(circle at 30% 30%, rgba(60, 40, 130, 0.9), rgba(20, 10, 60, 0.95));    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 18px;
-    padding: 20px 32px;
-    box-shadow: 0 0 16px rgba(115, 61, 177, 0.35), 0 0 30px rgba(90, 0, 180, 0.25);    color: #fff;
-    font-weight: 500;
-    z-index: 3000;
-    animation: glow-pulse 4s ease-in-out infinite;
-
-    @keyframes glow-pulse {
-      0%, 100% { box-shadow: 0 0 16px rgba(115, 61, 177, 0.35), 0 0 30px rgba(90, 0, 180, 0.25); }
-      50% { box-shadow: 0 0 22px rgba(140, 90, 255, 0.6), 0 0 45px rgba(115, 61, 177, 0.4); }
-    }
-
-    .slide-up-enter-active, .slide-up-leave-active {
-        transition: all 0.5s ease;
-    }
-
-    .slide-up-enter-from, .slide-up-leave-to {
-        transform: translate(-50%, -100px);
-        opacity: 0;
-    }
-
-    /* 🌟 小圖示的外框 */
-    .toast-icon {
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 50%;
-        width: 48px;
-        height: 48px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        font-size: 22px;
-        margin-right: 16px;
-        box-shadow: 0 0 10px rgba(150, 120, 255, 0.2);
-    }
-
-    .toast-icon i {
-      color: #f2dfff;
-      text-shadow: 0 0 6px rgba(200, 170, 255, 0.4);
-    }
-
-    /* ✨ 文字內容 */
-    .toast-text strong {
-        font-size: 18px;
-        display: block;
-        margin-bottom: 4px;
-        color: #fff;
-        letter-spacing: 0.5px;
-    }
-
-    .toast-text p {
-        margin: 0;
-        opacity: 0.9;
-        font-size: 14px;
-        color: #dcdcff;
-    }
-/* 📱 響應式設計 */
-@media (max-width: 768px) {
-    .profile-card {
-        padding: 30px 20px;
-        margin: 0 15px;
-    }
-
-    .avatar-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 12px;
-    }
-
-    .button-group {
-        flex-direction: column;
-    }
-
-    .btn-space-primary,
-    .btn-space-secondary {
-        width: 100%;
-        min-width: unset;
-    }
-
-    .page-title {
-        font-size: 24px;
-    }
-}
 }
 </style>
