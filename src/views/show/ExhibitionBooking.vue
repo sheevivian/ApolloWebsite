@@ -35,7 +35,7 @@
     const selected = new Date(selectedDate.value);
     today.setHours(0,0,0,0);     // 只比年月日
     selected.setHours(0,0,0,0);
-    return selected >= today;
+    return selected > today;
   });
 
   // 取得API-展覽資訊
@@ -362,6 +362,16 @@
             </div>
             <div style="color: #FF5449;">
               <i class="fa-solid fa-circle-exclamation me-1"></i>購買優待票、免費入場者，【務必備妥相關證件】入場前供工作人員查驗。
+            </div>
+          </div>
+
+          <div class="d-flex mt-4">
+            <div style="margin: 6px 0; border: 6px solid #733DB1"></div>
+            <div class="fs-3 ms-2">購票說明</div>
+          </div>
+          <div class="py-2 pe-3" style="padding-left: 20px;">
+            <div>
+              當日票券恕無法於網路上訂票，請至臨櫃購買。另僅開放購買兩個月內的票券。
             </div>
           </div>
         </div>
