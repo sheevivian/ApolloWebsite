@@ -54,7 +54,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import BreadCrumb from "../components/BreadCrumb.vue";
 
 // 彈窗目前顯示的圖片索引與陣列
@@ -129,6 +129,10 @@ const teamMembers = [
     ]
   }
 ];
+
+onMounted(()=>{
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
 </script>
 
 <style scoped>

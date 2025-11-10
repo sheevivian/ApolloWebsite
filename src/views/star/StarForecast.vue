@@ -316,6 +316,7 @@ const moonPhase = {
   "NEW_MOON": "新月",
   "FULL_MOON": "滿月",
   "WANING_GIBBOUS": "虧凸月",
+  "LAST_QUARTER": "下弦月",
   "THIRD_QUARTER": "下弦月",
   "WANING_CRESCENT": "殘月",
 };
@@ -328,6 +329,7 @@ function getMoonPhaseIcon(phase) {
     "WAXING_GIBBOUS": "🌔",
     "FULL_MOON": "🌕",
     "WANING_GIBBOUS": "🌖",
+    "LAST_QUARTER": "🌗",
     "THIRD_QUARTER": "🌗",
     "WANING_CRESCENT": "🌘",
   };
