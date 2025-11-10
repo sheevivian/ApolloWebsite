@@ -6,7 +6,7 @@
     <!-- 標題 -->
     <div class="d-flex align-items-center justify-content-between mb-2">
       <h5 class="m-0 d-flex align-items-center">
-        <i class="fi fi-rr-diamond me-2"></i>{{ currentLevel.name }}
+        <i class="fi fi-rr-diamond me-2"></i>會員等級
       </h5>
       <i class="fi fi-rr-angle-small-right text-muted"></i>
     </div>
@@ -19,10 +19,6 @@
 
     <!-- 顯示內容 -->
     <div v-else class="level-summary text-center mt-3">
-
-      <p class="upgrade-rule text-muted small mb-2">
-  ✨ 升級條件：需同時達成「消費金額」與「活動次數」兩項目標
-</p>
       <!-- 消費進度條 -->
       <div class="progress-section mt-3">
         <p class="progress-label">💰 消費進度</p>
@@ -79,10 +75,6 @@
   ⚠️ 尚須完成另一項條件才能升級！
 </p>
 
-
-
-      <!-- 底部提示 -->
-      <p class="text-muted small mt-4 mb-0">🪐 點擊查看詳情</p>
     </div>
   </div>
 </template>

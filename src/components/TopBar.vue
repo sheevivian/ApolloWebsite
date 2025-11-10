@@ -59,25 +59,27 @@
       <li class="member-item" v-if="isLoggedIn">
         <RouterLink
           to="/member"
-          class="member-link text-white text-decoration-none"
-        />
+          class="member-link text-white text-decoration-none d-flex justify-content-center align-items-center"
+        >
         <img
           v-if="userAvatar"
           :src="userAvatar"
           alt="會員頭貼"
           class="member-avatar"
         />
-        <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
-        <span class="member-name">{{ userName }}</span>
 
+        <!-- <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i> -->
+
+        <div class="member-name" style="width: 120px; overflow: hidden;">{{ userName }}</div>
+</RouterLink>
         <!-- 下拉選單 -->
       <ul class="member-dropdown">
         <li><RouterLink to="/member">會員中心</RouterLink></li>
-        <li><RouterLink to="/member/profile">個人資料</RouterLink></li>
-        <li><RouterLink to="/member/vip">會員等級</RouterLink></li>
+        <li><RouterLink to="/member/profile">編輯資料</RouterLink></li>
+        <li><RouterLink to="/member/level">會員等級</RouterLink></li>
+        <li><RouterLink to="/member/showPass">銀河通行證</RouterLink></li>
+        <li><RouterLink to="/member/favorite">星際收藏艙</RouterLink></li>
         <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
-        <li><RouterLink to="/member/like">收藏</RouterLink></li>
-        <li><a href="#" @click.prevent="logout">登出</a></li>
       </ul>
     </li>
 
