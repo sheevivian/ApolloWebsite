@@ -118,7 +118,8 @@ onMounted(async () => {
         Provider: u.Provider || u.provider,
         Address: u.Address || u.address || '',
         AvatarOption: u.AvatarOption || 1,
-        Status: u.Status ?? 0      }
+Status: u.Status ?? u.status ?? 0
+       }
 
       // ✅ 寫入 localStorage
       localStorage.setItem('token', data.token)

@@ -1,7 +1,8 @@
 <template>
   <div class="member-layout">
-    <div class="member-content flex-grow-1">
-      <div class="container-fluid p-4">
+    <!-- ⭐ 和收藏艙一致：p-4 放在 member-content 層 -->
+    <div class="member-content flex-grow-1 p-4">
+      <div class="container-fluid">
         <!-- 歡迎卡 -->
         <div v-if="user" class="welcome-card p-4 mb-4 rounded shadow-sm">
           <h4>
@@ -27,26 +28,11 @@
 
           <!-- 右欄 -->
           <div class="col-lg-7 col-md-6">
-            <div class="info-card astronomy-wrapper p-4 rounded shadow-sm">
+            <div class="info-card p-4 rounded shadow-sm">
               <h5 class="mb-3">
-                <i class="fi fi-rr-moon-stars me-2"></i>即時天文資訊
+                <i class="fi fi-rr-moon-stars me-2"></i>今日星象
               </h5>
-              <div class="astronomy-scroll-container">
-                <AstronomyCards
-                  :loadingSun="loadingSun"
-                  :sunData="sunData"
-                  :errorSun="errorSun"
-                  :loadingISS="loadingISS"
-                  :issData="issData"
-                  :errorISS="errorISS"
-                  :loadingAstronauts="loadingAstronauts"
-                  :astronautData="astronautData"
-                  :errorAstronauts="errorAstronauts"
-                  :loadingMoon="loadingMoon"
-                  :moonData="moonData"
-                  :errorMoon="errorMoon"
-                />
-              </div>
+              <AstronomyCards :data="astroData" :loading="loadingAstro" />
             </div>
           </div>
         </div>
@@ -56,7 +42,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount, onUnmounted } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import Swal from 'sweetalert2'
 import MemberProfileCard from '@/components/Member/MemberProfileCard.vue'
@@ -70,7 +56,20 @@ const route = useRoute()
 
 /* ============= API Base ============= */
 const API_BASE = 'https://localhost:7231/api'
-const ASTRO_API_BASE = `${API_BASE}/Astronomy`
+
+/* ============= 今日星象資料 ============= */
+const astroData = ref(null)
+const loadingAstro = ref(true)
+
+async function fetchAstronomyDashboard() {
+  loadingAstro.value = true
+  try {
+    const res = await fetch(`${API_BASE}/Astronomy/Dashboard`)
+    astroData.value = await res.json()
+  } finally {
+    loadingAstro.value = false
+  }
+}
 
 /* ============= 會員等級資料 ============= */
 const memberLevelData = ref(null)
@@ -83,12 +82,8 @@ async function fetchMemberLevel() {
     if (!userData) return router.push('/login')
     user.value = JSON.parse(userData)
 
-    console.log('🔍 route.query.fromPayment =', route.query.fromPayment)
-
     const res = await fetch(`${API_BASE}/MemberLevel/user-level/${user.value.No}`)
     const result = await res.json()
-
-    console.log('🔍 API 回傳結果 =', result)
 
     if (!result.success) {
       errorLevel.value = result.message || '查詢失敗'
@@ -97,14 +92,10 @@ async function fetchMemberLevel() {
 
     memberLevelData.value = result.data
 
-    // ✅ 儲存舊等級資料（用於比較是否升級）
+    // 舊資料比較
     const oldLevel = user.value.MemberLevel || '星塵會員'
     const oldSpending = user.value.TotalSpending || 0
     const oldActivity = user.value.ActivityCount || 0
-
-    console.log('🔍 舊資料 =', { oldLevel, oldSpending, oldActivity })  // ✅ 加入這行
-    console.log('🔍 新資料 =', result.data)  // ✅ 加入這行
-
 
     const updatedUser = {
       ...user.value,
@@ -116,53 +107,41 @@ async function fetchMemberLevel() {
     localStorage.setItem('user', JSON.stringify(updatedUser))
     user.value = updatedUser
 
-    // ✅ 檢查是否從付款頁面跳轉過來
+    // 付款後提示
     const fromPayment = route.query.fromPayment === 'true'
-
-    console.log('🔍 fromPayment =', fromPayment)
-
     if (fromPayment) {
-      // ✅ 判斷是否升級
       const hasLevelUp = oldLevel !== result.data.memberLevel
       const spendingChanged = oldSpending !== result.data.totalSpending
       const activityChanged = oldActivity !== result.data.activityCount
 
       if (hasLevelUp) {
-        console.log('🎉 準備顯示升級通知')
-        // 🎉 等級提升了！
         Swal.fire({
-          title: "🎉 恭喜升級！",
+          title: '🎉 恭喜升級！',
           html: `
             <p>您已從 <strong>${oldLevel}</strong> 升級為 <strong>${result.data.memberLevel}</strong>！</p>
             <p>累積消費：${result.data.totalSpending} 元</p>
             <p>活動次數：${result.data.activityCount} 場</p>
           `,
-          icon: "success",
-          confirmButtonText: "太棒了！",
-          confirmButtonColor: "#733db1",
+          icon: 'success',
+          confirmButtonText: '太棒了！',
+          confirmButtonColor: '#733db1'
         })
       } else if (spendingChanged || activityChanged) {
-
-        console.log('🌟 準備顯示更新通知')
-
-        // 🌟 沒升級，但數據有更新
         Swal.fire({
-          title: "🌟 會員資料已更新！",
+          title: '🌟 會員資料已更新！',
           html: `
             <p>目前等級：<strong>${result.data.memberLevel}</strong></p>
             <p>累積消費：${result.data.totalSpending} 元 ${spendingChanged ? '✨' : ''}</p>
             <p>活動次數：${result.data.activityCount} 場 ${activityChanged ? '✨' : ''}</p>
           `,
-          icon: "success",
+          icon: 'success',
           timer: 3000,
-          showConfirmButton: false,
+          showConfirmButton: false
         })
       }
 
-      // ✅ 清除 query 參數（避免重複觸發）
       router.replace({ name: 'member' })
     }
-
   } catch (err) {
     console.error('❌ fetchMemberLevel 錯誤:', err)
     errorLevel.value = '伺服器連線異常'
@@ -171,47 +150,10 @@ async function fetchMemberLevel() {
   }
 }
 
-/* ============= 天文資料區 ============= */
-const sunData = ref(null)
-const issData = ref(null)
-const astronautData = ref(null)
-const moonData = ref(null)
-const loadingSun = ref(true)
-const loadingISS = ref(true)
-const loadingAstronauts = ref(true)
-const loadingMoon = ref(true)
-const errorSun = ref('')
-const errorISS = ref('')
-const errorAstronauts = ref('')
-const errorMoon = ref('')
-
-async function fetchData(endpoint, dataRef, errorRef, loadingRef) {
-  loadingRef.value = true
-  try {
-    const res = await fetch(`${ASTRO_API_BASE}/${endpoint}`)
-    if (!res.ok) throw new Error(`API 錯誤: ${endpoint}`)
-    dataRef.value = await res.json()
-  } catch (err) {
-    errorRef.value = '無法取得資料'
-    console.error(`${endpoint} 錯誤:`, err)
-  } finally {
-    loadingRef.value = false
-  }
-}
-
-async function refreshAstronomy() {
-  await Promise.all([
-    fetchData('SunriseSunset', sunData, errorSun, loadingSun),
-    fetchData('ISSLocation', issData, errorISS, loadingISS),
-    fetchData('Astronauts', astronautData, errorAstronauts, loadingAstronauts),
-    fetchData('MoonPhase', moonData, errorMoon, loadingMoon)
-  ])
-}
-
 /* ============= 生命週期 ============= */
 onMounted(async () => {
   await fetchMemberLevel()
-  await refreshAstronomy()
+  await fetchAstronomyDashboard()
   document.querySelector('.topbar')?.classList.add('member-topbar')
 })
 
@@ -224,41 +166,36 @@ onBeforeUnmount(() => {
 /* ===============================
    Layout 基礎架構
 ================================*/
-/* 🖥️ 桌機版 Layout */
 @media (min-width: 992px) {
   .member-layout {
     display: flex;
     background: #f8f9fa;
     min-height: 100vh;
   }
-
   .member-content {
     flex: 1;
-    padding-top: 1px;
   }
 }
 
-/* 📱 手機版 Layout */
 @media (max-width: 991px) {
   .member-layout {
     background: #f8f9fa;
     min-height: 100vh;
   }
-
   .member-content {
     width: 100%;
-    padding: 1rem;
     padding-top: 75px;
   }
 }
 
 /* ===============================
-   歡迎區塊
+   ⭐ 歡迎卡片對齊星際收藏艙
 ================================*/
 .welcome-card {
-  background: linear-gradient(10deg, #733db1, #D4EBFF );
+  background: linear-gradient(10deg, #733db1, #D4EBFF);
   color: white;
   border-radius: 16px;
+  height: 110px;
 }
 
 /* ===============================
@@ -275,32 +212,6 @@ onBeforeUnmount(() => {
 .info-card:hover {
   transform: translateY(-3px);
   box-shadow: 0 6px 20px rgba(115, 61, 177, 0.1);
-}
-
-/* ===============================
-   天文資訊樣式
-================================*/
-.astronomy-wrapper {
-  max-height: 600px;
-  display: flex;
-  flex-direction: column;
-}
-.astronomy-scroll-container {
-  flex: 1;
-  overflow-y: auto;
-  padding-right: 8px;
-}
-
-/* Scrollbar */
-.astronomy-scroll-container::-webkit-scrollbar {
-  width: 6px;
-}
-.astronomy-scroll-container::-webkit-scrollbar-thumb {
-  background: #733db1;
-  border-radius: 10px;
-}
-.astronomy-scroll-container::-webkit-scrollbar-thumb:hover {
-  background: #9b59d0;
 }
 
 /* ===============================

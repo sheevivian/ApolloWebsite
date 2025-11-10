@@ -75,7 +75,7 @@ body {
 
 .cart-header {
   position: sticky;
-  margin-top: 2%;
+  /* margin-top: 2%; 李潔註解margin */ 
   background: linear-gradient(135deg, black , #51208e );
   color: white;
   padding: 20px 20px;

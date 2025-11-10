@@ -10,8 +10,7 @@
           <p class="subtitle">探索屬於你的星際旅程 ✨</p>
         </div>
         <!-- 進度條 -->
-        <ProgressBar />
-
+        <ProgressBar :currentLevelName="currentLevelName" />
         <!-- ✨ 三張會員卡 -->
         <div class="row g-3 justify-content-center mb-3">
           <div v-for="level in levels" :key="level.name" class="col-lg-4 col-md-6 col-sm-10">

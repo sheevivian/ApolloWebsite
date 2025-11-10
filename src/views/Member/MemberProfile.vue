@@ -94,26 +94,25 @@
                         </button>
                     </div>
                 </form>
+                <!-- 🌟 一鍵填入按鈕 -->
+                <div class="quick-fill-buttons">
+                 <button type="button" class="quick-btn register" @click="quickFill">
+                    <i class="fa-solid fa-star"></i>
+                </button>
+                  <button type="button" class="quick-btn register" @click="quickFillright">
+                    <i class="fa-solid fa-shuttle-space"></i>
+                </button>
+              </div>
+
             </div>
         </div>
-
-        <transition name="slide-up">
-            <div v-if="showToast" class="custom-toast">
-                <div class="toast-icon">
-                    <i class="fi fi-rr-check"></i>
-                </div>
-                <div class="toast-text">
-                    <strong>{{ toastTitle }}</strong>
-                    <p>{{ toastMessage }}</p>
-                </div>
-            </div>
-        </transition>
     </div>
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
+import Swal from 'sweetalert2'
 
 const router = useRouter()
 const name = ref('')
@@ -163,49 +162,86 @@ const cityDistrictMap = {
 
 const districts = computed(() => cityDistrictMap[city.value] || [])
 
-// 🔥 頁面載入時判斷模式
-onMounted(() => {
-    // 🔹 檢查是否為註冊流程
-    const tempRegister = localStorage.getItem('tempRegister')
+// 🌟 一鍵填入功能
+const quickFill = async () => {
+  name.value = '徐布栗'
+  phone.value = '0912885678'
+  city.value = '台北市'
+  postalCode.value = '106'
+  street.value = '大安路一段101巷3號'
+  selectedAvatar.value = 3
+  hasUnsavedChanges.value = true
 
-     // ✅ 如果進的是 /register/profile 但沒有暫存資料
+  await nextTick()
+  district.value = '大安區'
+}
+const quickFillright = async () => {
+  name.value = '李吉二'
+  phone.value = '0934846982'
+  city.value = '台南市'
+  postalCode.value = '717'
+  street.value = '仁德區義林路105號'
+  selectedAvatar.value = 2
+  hasUnsavedChanges.value = true
+
+  await nextTick()
+  district.value = '仁德區'
+}
+
+// 🔥 頁面載入時判斷模式
+
+onMounted(async () => {
+  // 🔹 檢查是否為註冊流程
+  const tempRegister = localStorage.getItem('tempRegister')
+
+  // ✅ 如果進的是 /register/profile 但沒有暫存資料
   if (window.location.pathname === '/register/profile' && !tempRegister) {
-    alert('請先從註冊頁開始')
+    await Swal.fire({
+      icon: 'warning',
+      title: '請先從註冊頁開始',
+      confirmButtonText: '確定',
+      confirmButtonColor: '#733DB1'
+    })
     router.push('/login')
     return
   }
 
-    if (tempRegister) {
-        // 註冊模式
-        isRegistering.value = true
-        console.log('📝 進入註冊模式')
-    } else {
-        // 編輯模式：載入現有會員資料
-        const userData = localStorage.getItem('user')
-        if (!userData) {
-            alert('請先登入')
-            router.push('/login')
-            return
-        }
-
-        const user = JSON.parse(userData)
-        name.value = user.Name || ''
-        phone.value = user.Phone || ''
-        selectedAvatar.value = user.AvatarOption || 1
-
-        if (user.Address) {
-            const parts = user.Address.split('|')
-            city.value = parts[0] || ''
-            district.value = parts[1] || ''
-            postalCode.value = parts[2] || ''
-            street.value = parts[3] || ''
-        }
+  if (tempRegister) {
+    // 註冊模式
+    isRegistering.value = true
+    console.log('📝 進入註冊模式')
+  } else {
+    // 編輯模式：載入現有會員資料
+    const userData = localStorage.getItem('user')
+    if (!userData) {
+      await Swal.fire({
+        icon: 'warning',
+        title: '請先登入',
+        confirmButtonText: '前往登入',
+        confirmButtonColor: '#733DB1'
+      })
+      router.push('/login')
+      return
     }
 
-    hasUnsavedChanges.value = false
-    setTimeout(() => {
-        isInitialLoad.value = false
-    }, 100)
+    const user = JSON.parse(userData)
+    name.value = user.Name || ''
+    phone.value = user.Phone || ''
+    selectedAvatar.value = user.AvatarOption || 1
+
+    if (user.Address) {
+      const parts = user.Address.split('|')
+      city.value = parts[0] || ''
+      district.value = parts[1] || ''
+      postalCode.value = parts[2] || ''
+      street.value = parts[3] || ''
+    }
+  }
+
+  hasUnsavedChanges.value = false
+  setTimeout(() => {
+    isInitialLoad.value = false
+  }, 100)
 })
 
 // 欄位變更檢測
@@ -222,119 +258,153 @@ watch(city, (newCity, oldCity) => {
     }
 })
 
-// 🔥 修改：提交資料（支援註冊與編輯兩種模式）
-// 🔥 完整的 submitProfile 函數（支援註冊與編輯）
+// 🔥 修正後的 submitProfile 函數（支援註冊與編輯）
 const submitProfile = async () => {
-    if (!name.value || !phone.value) {
-        alert('請填寫姓名和手機號碼')
-        return
+  if (!name.value || !phone.value) {
+    await Swal.fire({
+      icon: 'warning',
+      title: '請填寫完整資料',
+      text: '姓名和手機號碼都必填喔！',
+      confirmButtonText: '確定',
+      confirmButtonColor: '#733DB1'
+    })
+    return
+  }
+  loading.value = true
+
+  try {
+    const fullAddress = `${city.value || ''}|${district.value || ''}|${postalCode.value || ''}|${street.value || ''}`
+
+    if (isRegistering.value) {
+      // 🔹 註冊模式：完整註冊流程
+      const tempRegister = JSON.parse(localStorage.getItem('tempRegister') || '{}')
+
+      const res = await fetch('https://localhost:7231/api/Auth/CompleteRegister', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          Account: tempRegister.account,
+          Email: tempRegister.email,
+          Password: tempRegister.password,
+          Name: name.value,
+          Phone: phone.value,
+          Address: fullAddress,
+          AvatarOption: selectedAvatar.value
+        })
+      })
+
+      const data = await res.json()
+
+      if (res.ok && data.success) {
+        // 清除臨時資料
+        localStorage.removeItem('tempRegister')
+
+        // 顯示成功提示
+        toastTitle.value = '註冊成功!'
+        toastMessage.value = '您的帳號已建立完成,正在前往登入...'
+        showToast.value = true
+        hasUnsavedChanges.value = false
+
+        Swal.fire({
+          icon: 'success',
+          title: '註冊成功!',
+          text: '您的帳號已建立完成,請重新登入',
+          confirmButtonText: '確定',
+          confirmButtonColor: '#733DB1'
+        });
+
+        setTimeout(() => {
+          showToast.value = false
+          router.push('/login')
+        }, 2500)
+      } else {
+        await Swal.fire({
+          icon: 'error',
+          title: '註冊失敗',
+          text: data.message || '伺服器未回應,請稍後再試',
+          confirmButtonText: '確定',
+          confirmButtonColor: '#733DB1'
+        })
+      }
+    } else {
+// 🔹 編輯模式：更新現有會員資料
+const token = localStorage.getItem('token')
+const user = JSON.parse(localStorage.getItem('user') || '{}')
+
+if (!token || !user.No) {
+  await Swal.fire({
+    icon: 'warning',
+    title: '登入資訊異常',
+    text: '請重新登入後再試。',
+    confirmButtonText: '前往登入',
+    confirmButtonColor: '#733DB1'
+  })
+  router.push('/login')
+  return
+}
+
+// 🔹 呼叫 API 更新會員資料
+const res = await fetch('https://localhost:7231/api/Auth/CompleteProfile', {
+    method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`
+  },
+  body: JSON.stringify({
+    Name: name.value,
+    Phone: phone.value,
+    Address: fullAddress,
+    AvatarOption: selectedAvatar.value
+  })
+})
+
+const data = await res.json()
+
+if (res.ok && data.success) {
+  // 更新 localStorage
+  user.Name = name.value
+  user.Phone = phone.value
+  user.Address = fullAddress
+  user.AvatarOption = selectedAvatar.value
+    user.Status = 1
+  localStorage.setItem('user', JSON.stringify(user))
+  window.dispatchEvent(new Event('user-updated'))
+
+  // ✅ 改成 SweetAlert 成功提示
+  await Swal.fire({
+    icon: 'success',
+    title: '更新成功 ✨',
+    text: '您的資料已成功儲存，將返回會員中心！',
+    confirmButtonText: '確定',
+    confirmButtonColor: '#733DB1'
+  })
+
+  hasUnsavedChanges.value = false
+  router.push('/member')
+} else {
+  await Swal.fire({
+    icon: 'error',
+    title: '更新失敗',
+    text: data.message || '伺服器未回應，請稍後再試。',
+    confirmButtonText: '確定',
+    confirmButtonColor: '#733DB1'
+  })
+}
+
     }
-
-    loading.value = true
-    try {
-        const fullAddress = `${city.value || ''}|${district.value || ''}|${postalCode.value || ''}|${street.value || ''}`
-
-        if (isRegistering.value) {
-            // 🔹 註冊模式：完整註冊流程
-            const tempRegister = JSON.parse(localStorage.getItem('tempRegister') || '{}')
-
-            const res = await fetch('https://localhost:7231/api/Auth/CompleteRegister', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    Account: tempRegister.account,
-                    Email: tempRegister.email,
-                    Password: tempRegister.password,
-                    Name: name.value,
-                    Phone: phone.value,
-                    Address: fullAddress,
-                    AvatarOption: selectedAvatar.value
-                })
-            })
-
-            const data = await res.json()
-
-            if (res.ok && data.success) {
-                // 清除臨時資料
-                localStorage.removeItem('tempRegister')
-
-                // 顯示成功提示
-                toastTitle.value = '註冊成功！'
-                toastMessage.value = '您的帳號已建立完成，正在前往登入...'
-                showToast.value = true
-                hasUnsavedChanges.value = false
-
-                setTimeout(() => {
-                    showToast.value = false
-                    router.push('/login')
-                }, 2500)
-            } else {
-                alert('註冊失敗：' + (data.message || '伺服器未回應'))
-            }
-        } else {
-            // 🔹 編輯模式：更新現有會員資料
-            const token = localStorage.getItem('token')
-            const user = JSON.parse(localStorage.getItem('user') || '{}')
-
-            if (!token || !user.No) {
-                alert('登入資訊異常，請重新登入')
-                router.push('/login')
-                return
-            }
-
-            const res = await fetch('https://localhost:7231/api/Auth/CompleteProfile', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    Name: name.value,
-                    Phone: phone.value,
-                    Address: fullAddress
-                })
-            })
-
-            const data = await res.json()
-            if (res.ok && data.success) {
-                // 更新頭像
-                await fetch('https://localhost:7231/api/Auth/UpdateAvatar', {
-                  method: 'PUT',
-                  headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                  },
-                  body: JSON.stringify(selectedAvatar.value)
-                })
-
-                // 更新 localStorage
-                user.Name = name.value
-                user.Phone = phone.value
-                user.Address = fullAddress
-                user.AvatarOption = selectedAvatar.value
-                localStorage.setItem('user', JSON.stringify(user))
-                window.dispatchEvent(new Event('user-updated'))
-
-                // 顯示成功提示
-                toastTitle.value = '更新成功！'
-                toastMessage.value = '您的資料已儲存，正在返回會員中心...'
-                showToast.value = true
-                hasUnsavedChanges.value = false
-
-                setTimeout(() => {
-                    showToast.value = false
-                    router.push('/member')
-                }, 2500)
-            } else {
-                alert('更新失敗：' + (data.message || '伺服器未回應'))
-            }
-        }
-    } catch (err) {
-        console.error(err)
-        alert('伺服器錯誤')
-    } finally {
-        loading.value = false
-    }
+  } catch (err) {
+    console.error(err)
+    // ⚠️ 伺服器錯誤提示
+    await Swal.fire({
+      icon: 'error',
+      title: '伺服器錯誤',
+      text: err.message || '連線異常,請稍後再試。',
+      confirmButtonText: '確定',
+      confirmButtonColor: '#733DB1'
+    })
+  } finally {
+    loading.value = false
+  }
 }
 
 // 點擊返回時確認
@@ -428,14 +498,51 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnl
     overflow: visible;
 }
 
+/* ========== 一鍵填入按鈕 ========== */
+.quick-fill-buttons {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 10px;
+  z-index: 100;
+}
+
+.quick-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  background: rgba(139, 92, 246, 0.3);
+  backdrop-filter: blur(10px);
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+.quick-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 15px rgba(139, 92, 246, 0.6);
+}
+
+.quick-btn.register {
+  border-color: white;
+}
+
+
 /* 📝 標題樣式 */
 .page-title {
     font-size: 32px;
     font-weight: 700;
     /* 💡 改為深色實色，確保在白色背景上的對比度 */
     color: #1e293b;
-    /* 移除漸變效果: */
     -webkit-background-clip: unset;
+    background-clip: text;
     -webkit-text-fill-color: unset;
     margin-bottom: 8px;
 }
@@ -619,97 +726,5 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', handleBeforeUnl
     background: #f8fafc;
     border-color: #cbd5e1;
     transform: translateY(-2px);
-}
-
-/* 🎊 成功提示 */
-.custom-toast {
-    position: fixed;
-    top: 100px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    background: radial-gradient(circle at 30% 30%, rgba(60, 40, 130, 0.9), rgba(20, 10, 60, 0.95));    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 18px;
-    padding: 20px 32px;
-    box-shadow: 0 0 16px rgba(115, 61, 177, 0.35), 0 0 30px rgba(90, 0, 180, 0.25);    color: #fff;
-    font-weight: 500;
-    z-index: 3000;
-    animation: glow-pulse 4s ease-in-out infinite;
-
-    @keyframes glow-pulse {
-      0%, 100% { box-shadow: 0 0 16px rgba(115, 61, 177, 0.35), 0 0 30px rgba(90, 0, 180, 0.25); }
-      50% { box-shadow: 0 0 22px rgba(140, 90, 255, 0.6), 0 0 45px rgba(115, 61, 177, 0.4); }
-    }
-
-    .slide-up-enter-active, .slide-up-leave-active {
-        transition: all 0.5s ease;
-    }
-
-    .slide-up-enter-from, .slide-up-leave-to {
-        transform: translate(-50%, -100px);
-        opacity: 0;
-    }
-
-    /* 🌟 小圖示的外框 */
-    .toast-icon {
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 50%;
-        width: 48px;
-        height: 48px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        font-size: 22px;
-        margin-right: 16px;
-        box-shadow: 0 0 10px rgba(150, 120, 255, 0.2);
-    }
-
-    .toast-icon i {
-      color: #f2dfff;
-      text-shadow: 0 0 6px rgba(200, 170, 255, 0.4);
-    }
-
-    /* ✨ 文字內容 */
-    .toast-text strong {
-        font-size: 18px;
-        display: block;
-        margin-bottom: 4px;
-        color: #fff;
-        letter-spacing: 0.5px;
-    }
-
-    .toast-text p {
-        margin: 0;
-        opacity: 0.9;
-        font-size: 14px;
-        color: #dcdcff;
-    }
-/* 📱 響應式設計 */
-@media (max-width: 768px) {
-    .profile-card {
-        padding: 30px 20px;
-        margin: 0 15px;
-    }
-
-    .avatar-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 12px;
-    }
-
-    .button-group {
-        flex-direction: column;
-    }
-
-    .btn-space-primary,
-    .btn-space-secondary {
-        width: 100%;
-        min-width: unset;
-    }
-
-    .page-title {
-        font-size: 24px;
-    }
-}
 }
 </style>
