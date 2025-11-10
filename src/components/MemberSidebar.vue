@@ -201,7 +201,7 @@ watch(
   min-height: 100vh;
   background-color: #733db1;
   color: white;
-  z-index: 1000;
+  z-index: 1;
   overflow-y: auto;
 }
 

@@ -6,7 +6,30 @@
       </div>
     </section>
 
-    <div class="container text-white mt-2 mb-5">
+    <div class="container text-white mt-2 mb-5 position-relative">
+      <div class="position-absolute" style="right: -280px; top: 5px; display: flex;">
+        <button
+          type="button"
+          class="fw-bold fs-6 d-flex justify-content-center align-items-center input-btn"
+          style="width:40px; height:40px; border-radius:50%; border: 1px solid #D0CBCB;"
+          @click="inputCity1">
+          <i class="fa-solid fa-wand-sparkles"></i>
+        </button>
+        <button
+          type="button"
+          class="fw-bold fs-6 d-flex justify-content-center align-items-center input-btn"
+          style="width:40px; height:40px; border-radius:50%; border: 1px solid #D0CBCB;"
+          @click="inputCity2">
+          <i class="fa-solid fa-wand-sparkles"></i>
+        </button>
+        <button
+          type="button"
+          class="fw-bold fs-6 d-flex justify-content-center align-items-center input-btn"
+          style="width:40px; height:40px; border-radius:50%; border: 1px solid #D0CBCB;"
+          @click="inputCity3">
+          <i class="fa-solid fa-wand-sparkles"></i>
+        </button>
+      </div>
       <BreadCrumb />
       <!-- 搜尋地點 -->
       <div class="search-box mb-0">
@@ -132,6 +155,14 @@ const weatherForecast = ref({}) //每日天氣預報參數
 // ✅ 用 computed() 取代原本的 computed 區塊
 const currentDate = computed(() => dayjs().format('YYYY年MM月DD日'))
 
+function fixCityName(name) {
+  const cityFix = {
+    "桃园市": "桃園市",
+    // 如果有其他簡體地名，也可以加在這裡
+  };
+  return cityFix[name] || name; // 有對應就用繁體，沒對應就原樣
+}
+
 // ---------------------
 // 初始取得使用者位置
 // ---------------------
@@ -232,8 +263,8 @@ function getCity(geoData) {
       city = c.long_name; // 台北市、北京市...
     }
   });
-
-  return city;
+  console.log(fixCityName(city))
+  return fixCityName(city);
 }
 
 const weatherBackgrounds = {
@@ -333,7 +364,22 @@ function getMoonPhaseIcon(phase) {
     "THIRD_QUARTER": "🌗",
     "WANING_CRESCENT": "🌘",
   };
-  return icons[phase] || "❓"; // 不知道的月相用問號
+  return icons[phase] || "❓";
+}
+
+function inputCity1(){
+  query.value = "紐約";
+  searchLocation()
+}
+
+function inputCity2(){
+  query.value = "哈默菲斯特";
+  searchLocation()
+}
+
+function inputCity3(){
+  query.value = "舊金山";
+  searchLocation()
 }
 </script>
 
@@ -345,9 +391,9 @@ function getMoonPhaseIcon(phase) {
   height: 450px;
   background-image: url("https://images.pexels.com/photos/55787/pexels-photo-55787.jpeg");
   background-repeat: no-repeat;
-  background-position: center bottom; /* 水平置中，底部對齊 */
-  background-size: cover;             /* 填滿容器 */
-  background-attachment: fixed;       /* 背景固定 */
+  background-position: center bottom;
+  background-size: cover;
+  background-attachment: fixed;
 }
 
 /* 遮罩與文字 */
@@ -357,7 +403,7 @@ function getMoonPhaseIcon(phase) {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(107, 107, 107, 0.082); /* 半透明遮罩 */
+  background: rgba(107, 107, 107, 0.082);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -596,5 +642,16 @@ function getMoonPhaseIcon(phase) {
 
 .btnSearch:hover {
   background-color: rgba(157, 122, 255, 0.397);
+}
+
+.input-btn{
+  background-color: transparent;
+  color: #ffffff;
+  border: 2px solid #d0a1ff !important;
+  margin-left: 10px;
+}
+
+.input-btn:hover{
+  background-color: #a95bf760;
 }
 </style>

@@ -136,6 +136,7 @@
                   :src="selectedItem.image || 'https://placehold.co/400x300?text=No+Image'"
                   alt="失物圖片"
                   class="modal-img"
+                  loading="lazy"
                 />
                 <div>
                   <p><strong>狀態：</strong>

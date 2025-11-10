@@ -22,7 +22,7 @@
             <div class="post-detail-image-section">
               <img
                 :src="post.images?.[post.carouselIndex || 0]?.url || 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSHNcLH50bT6-VoIzqWV19ASP1S1ZokgQBy1Q&s'"
-                class="detail-img"
+                class="detail-img" loading="lazy"
               />
 
               <button v-if="post.images.length > 1" class="carousel-prev" @click.stop="prev(post)">‹</button>

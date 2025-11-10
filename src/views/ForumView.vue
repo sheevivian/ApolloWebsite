@@ -40,6 +40,7 @@
             :src="post.images?.[post.carouselIndex || 0]?.url || 'https://m.media-amazon.com/images/I/21-j8L82nlL._AC_UF894,1000_QL80_.jpg'"
             class="post-img"
             @click="openPostDetail(post)"
+            loading="lazy"
           />
 
           <!-- hover 底部展開文字層 -->
