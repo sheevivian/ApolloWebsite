@@ -34,7 +34,7 @@
 
 <!-- 一鍵填入按鈕區 -->
     <div class="quick-fill-buttons">
-      <button class="quick-btn login" @click="fillLoginDemo2" title="一鍵登入聊天">
+      <button class="quick-btn login" @click="fillChatDemo" title="一鍵登入聊天">
         <i class="fa-solid fa-comment"></i>
       </button>
 
@@ -279,22 +279,23 @@ import Swal from 'sweetalert2'
           const strengthClass = ref('weak')
           const isSendingEmail = ref(false)
 
+
+const fillChatDemo = () => {
+  currentMode.value = 'login' // 論壇
+  loginData.account = 'HuiyoNova'
+  loginData.password = 'Huiyo_Stars22@@'
+}
+
 const fillLoginDemo = () => {
   currentMode.value = 'login' // 切換到登入表單
   loginData.account = 'apolloUser'
   loginData.password = 'Galaxy123!'
 }
 
-const fillLoginDemo2 = () => {
-  currentMode.value = 'login' // 切換到登入表單
-  loginData.account = 'HuiyoNova'
-  loginData.password = 'Huiyo_Stars22@@'
-}
-
 const fillRegisterDemo = () => {
   currentMode.value = 'register' // 切換到註冊表單
-  registerData.account = 'apolloUser'
-  registerData.email = 'yfh1507tw@gmail.com'
+  registerData.account = 'apolloMomo'
+  registerData.email = 'momonga@gmail.com'
   registerData.password = 'Galaxy123!'
   confirmPassword.value = 'Galaxy123!'
   checkPasswordStrength() // 觸發密碼強度檢查
@@ -302,7 +303,7 @@ const fillRegisterDemo = () => {
 
 const fillForgotDemo = () => {
   currentMode.value = 'forgot' // 切換到忘記密碼表單
-  forgotEmail.value = 'yfh1507tw@gmail.com'
+  forgotEmail.value = 'growoldwith0613@gmail.com'
 }
 
           const loginData = reactive({

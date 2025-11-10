@@ -97,7 +97,7 @@
                 <!-- 🌟 一鍵填入按鈕 -->
                 <div class="quick-fill-buttons">
                  <button type="button" class="quick-btn register" @click="quickFill">
-                    <i class="fa-solid fa-star"></i>
+                  <i class="fa-regular fa-user"></i>
                 </button>
                   <button type="button" class="quick-btn register" @click="quickFillright">
                     <i class="fa-solid fa-shuttle-space"></i>
@@ -169,7 +169,7 @@ const quickFill = async () => {
   city.value = '台北市'
   postalCode.value = '106'
   street.value = '大安路一段101巷3號'
-  selectedAvatar.value = 3
+  selectedAvatar.value = 7
   hasUnsavedChanges.value = true
 
   await nextTick()
