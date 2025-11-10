@@ -59,7 +59,7 @@
                     <tr class="column-header">
                       <th>圖片</th>
                       <th>名稱</th>
-                      <th>類型</th>
+                      <th style="width:80px;">類型</th>
                       <th>單價</th>
                       <th>數量</th>
                       <th>小計</th>
