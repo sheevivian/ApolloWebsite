@@ -1,6 +1,6 @@
 <script setup>
   /* global bootstrap */
-  import { ref, onMounted, computed, watch } from 'vue';
+  import { ref, onMounted, computed, watch, defineEmits } from 'vue';
   import { useRoute } from "vue-router";
   import ShopCategory from '@/components/ShopCategory.vue';
   import ShopBreadCrumb from '@/components/ShopBreadCrumb.vue';
@@ -18,6 +18,9 @@
   // ================= 登入狀態 =================
   const currentUser = ref(null);
   const isLoggedIn = ref(false);
+
+  // ================= 購物車數量 ================
+  const emit = defineEmits(['refresh-cart']);
 
   // 控制 checkbox 狀態
   const showSortOption = ref(false)
@@ -144,6 +147,7 @@
           timer: 1500,
           showConfirmButton: false,
         });
+        emit('refresh-cart');
       } else {
         const errorText = await res.text();
         console.error("加入購物車失敗:", errorText);

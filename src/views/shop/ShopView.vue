@@ -2,7 +2,7 @@
   /* global bootstrap, $ */
   import { ref, onMounted, computed, watch, nextTick, onBeforeUnmount } from 'vue';
   import ShopCategory from '@/components/ShopCategory.vue';
-import { RouterLink } from 'vue-router';
+  import { RouterLink } from 'vue-router';
 
   const baseAddress = 'https://localhost:7231';
   const latestProducts = ref([]);
@@ -110,7 +110,7 @@ import { RouterLink } from 'vue-router';
 
 <template>
   <ShopCategory/>
-  <div class="bg-white" style="margin-top: -45px; padding-bottom: 30px; overflow: hidden;">
+  <div class="bg-white" style="margin-top: -45px; padding-bottom: 30px; width: 100%; overflow: hidden;">
     <!-- 輪播Banner -->
     <div id="carouselExampleIndicators" class="carousel slide custom-carousel mx-auto">
       <div class="carousel-indicators">
@@ -272,16 +272,16 @@ import { RouterLink } from 'vue-router';
             <h3 class="fs-3 title-style">
               <span class="deco_block me-3"></span>主題推薦
             </h3>
-            <ul class="theme-tab nav nav-pills nav-fill ms-auto pe-4">
+            <ul class="theme-tab nav nav-pills nav-fill ms-auto pe-5">
               <li class="nav-item">
                 <a class="nav-link active" data-bs-toggle="tab" href="#themeA">望遠鏡85折</a>
               </li>
               <li class="nav-item">
                 <a class="nav-link" data-bs-toggle="tab" href="#themeB">天蠍生日慶</a>
               </li>
-              <li class="nav-item">
+              <!-- <li class="nav-item">
                 <a class="nav-link" data-bs-toggle="tab" href="#themeC">交換禮物選</a>
-              </li>
+              </li> -->
             </ul>
           </div>
           <div class="tab-content pe-4">
@@ -354,7 +354,7 @@ import { RouterLink } from 'vue-router';
             </div>
             <div class="tab-pane fade" id="themeB">
               <RouterLink to="/shop/search?keyword=%E5%A4%A9%E8%A0%8D%E5%BA%A7&category=&page=1&pageSize=10" class="d-flex justify-content-center">
-                <img src="https://duk.tw/K1gHPi.jpg" alt="" style="width: 580px; height: 270px; object-fit: cover; border-radius: 15px;">
+                <img src="https://duk.tw/Hb4jQp.jpg" alt="" style="width: 580px; height: 270px; object-fit: cover; border-radius: 15px;">
               </RouterLink>
               <div class="d-flex justify-content-center align-items-center mt-3 gap-3">
                 <RouterLink v-for="product in scorpioProductsRandom3" :key="product.productNo" :to="`/shop/${product.productCategoryNo}/${product.productNo}`" class="d-flex flex-column text-decoration-none" style="width: 180px;">
@@ -433,7 +433,7 @@ import { RouterLink } from 'vue-router';
                 </div>
               </div> -->
             </div>
-            <div class="tab-pane fade" id="themeC">
+            <!-- <div class="tab-pane fade" id="themeC">
                             <div class="d-flex justify-content-center">
                 <img src="https://picsum.photos/200" alt="" style="width: 580px; height: 270px; object-fit: cover; border-radius: 15px;">
               </div>
@@ -466,7 +466,7 @@ import { RouterLink } from 'vue-router';
                   </div>
                 </div>
               </div>
-            </div>
+            </div> -->
           </div>
         </div>
         <!-- 阿波羅限定 -->

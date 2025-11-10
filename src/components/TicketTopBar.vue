@@ -54,13 +54,26 @@
       </ul>
     </nav>
     <div class="d-flex flex-row justify-content-center align-items-center" style="list-style: none;">
-      <li class="me-1">
-        <RouterLink to="/shop/cart" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
-          data-bs-title="購物車" data-bs-trigger="hover">
-          <div style="display: flex; align-items: center; justify-content: center; width: 42px;  height: 42px;">
-            <i class="fi fi-ts-shopping-cart" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
+      <li v-if="isLoggedIn" class="me-1">
+        <a @click="onCartClick" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
+          data-bs-title="購物車" data-bs-trigger="hover" style="cursor: pointer;">
+          <div class="position-relative">
+            <i class="fi fi-ts-shopping-cart" style="display:flex; align-items: center; width: 42px; height: 42px;">
+            </i>
+            <div class="position-absolute rounded-circle d-flex justify-content-center align-items-center"
+                  style="width: 25px; height: 25px; background-color: #FFA500; top: -3px; right: 0;">
+              <div class="text-center" style="font-size: 14px; line-height: 1.1rem; padding: 1px;">
+                {{ cartCount }}
+              </div>
+            </div>
           </div>
-        </RouterLink>
+        </a>
+      </li>
+      <li v-else class="me-1">
+        <a @click="showLoginAlert" class="text-white text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="bottom"
+          data-bs-title="請先登入會員" data-bs-trigger="hover" style="cursor: pointer;">
+            <i class="fi fi-ts-shopping-cart" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
+        </a>
       </li>
     </div>
   <div class="member me-5">
@@ -104,12 +117,39 @@
 </template>
 
 <script setup>
-/* global bootstrap, $ */
-import { RouterLink, useRoute, useRouter  } from 'vue-router';
-import { ref, watch, watchEffect, onMounted, onBeforeUnmount } from 'vue';
+  /* global bootstrap, $ */
+  import { RouterLink, useRoute, useRouter  } from 'vue-router';
+  import { defineProps, defineEmits, ref, watch, watchEffect, onMounted, onBeforeUnmount } from 'vue';
+  import Swal from 'sweetalert2';
 
-    const route = useRoute();
-    const router = useRouter();
+  const route = useRoute();
+  const router = useRouter();
+
+
+  const props = defineProps({
+    cartCount: { type: Number, default: 0 }
+  });
+  const emit = defineEmits(['refresh-cart']);
+
+  const onCartClick = async () => {
+    try {
+      // 先呼叫父元件方法更新購物車數量
+      emit('refresh-cart') // 假設父元件有 fetchCartCount 方法
+      // 等待更新完成後再導向購物車頁
+      router.push('/shop/cart')
+    } catch (err) {
+      console.error('更新購物車數量失敗', err)
+    }
+  }
+
+    // 購物車沒登入跳出提醒
+  const showLoginAlert = () => {
+    Swal.fire({
+      title: "錯誤",
+      text: "請先登入會員",
+      icon: "error",
+    })
+  };
 
     // ==================== 會員相關 ====================
     const isLoggedIn = ref(!!localStorage.getItem('token'))

@@ -1,6 +1,6 @@
 <script setup>
   /* global $ */
-  import { ref, onMounted, computed, watch } from 'vue';
+  import { ref, onMounted, computed, watch, defineEmits } from 'vue';
   import { RouterLink, useRoute } from "vue-router";
   import TicketCalendar from '../../components/TicketCalendar.vue';
   import Swal from 'sweetalert2';
@@ -16,6 +16,9 @@
   const currentUser = ref(null);
   const isLoggedIn = ref(false);
 
+  // ================= 購物車數量 ================
+  const emit = defineEmits(['refresh-cart']);
+
   // 日期格式化
   function formatDate(DateStr) {
     // 保持不變
@@ -24,6 +27,16 @@
     const days = ['日','一','二','三','四','五','六'];
     return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${days[d.getDay()]})`;
   }
+
+  // 判斷選擇日期是否小於今天
+  const isDateOpen = computed(() => {
+    if (!selectedDate.value) return false;
+    const today = new Date();
+    const selected = new Date(selectedDate.value);
+    today.setHours(0,0,0,0);     // 只比年月日
+    selected.setHours(0,0,0,0);
+    return selected >= today;
+  });
 
   // 取得API-展覽資訊
   const fetchTicketDetail = async () => {
@@ -272,6 +285,7 @@
           timer: 1500,
           showConfirmButton: false,
       });
+      emit('refresh-cart');
     } catch (error) {
       console.error("網路錯誤:", error);
       alert("加入購物車時發生錯誤，請稍後再試");
@@ -362,6 +376,15 @@
                style="color: #FF5449;">
             <i class="fa-solid fa-circle-exclamation me-1"></i>請先登入會員。
           </div>
+
+          <div v-if="!isDateOpen"
+               id="ticketTypeBox"
+               class="mt-5 position-relative type-disappeared fs-2 fw-bold"
+               style="color: #FF5449;">
+            <i class="fa-solid fa-circle-exclamation me-1"></i>選擇日期尚未開放。
+          </div>
+
+
 
 
           <div v-else id="ticketTypeBox"
