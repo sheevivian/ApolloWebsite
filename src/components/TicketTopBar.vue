@@ -125,8 +125,8 @@
 
 <script setup>
   /* global bootstrap, $ */
-  import { RouterLink, useRoute, useRouter  } from 'vue-router';
-  import { defineProps, defineEmits, ref, watch, watchEffect, onMounted, onBeforeUnmount } from 'vue';
+  import { RouterLink, useRoute, useRouter } from 'vue-router';
+  import { defineProps, defineEmits, ref, watch, watchEffect, onMounted, onBeforeUnmount, nextTick } from 'vue';
   import Swal from 'sweetalert2';
 
   const route = useRoute();
@@ -332,6 +332,42 @@
         menuOpen.value = false;
       }
     });
+
+
+      // 登入後頭貼就沒有"請先登入"的tooltip
+  watch(isLoggedIn, () => {
+    // 每次登入狀態改變，重新初始化 tooltip
+    setTimeout(() => {
+      document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+    }, 100);
+  });
+
+  let tooltipInstances = []
+
+const disposeTooltips = () => {
+  tooltipInstances.forEach(t => t.dispose())
+  tooltipInstances = []
+}
+
+const initTooltips = async () => {
+  await nextTick()  // 等 Vue DOM 更新完成
+  disposeTooltips()
+
+  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+    const tooltip = new bootstrap.Tooltip(el)
+    tooltipInstances.push(tooltip)
+  })
+}
+
+// 初次掛載
+onMounted(() => {
+  initTooltips()
+})
+
+// 當 route、登入狀態或 cartPage 改變時
+watch([() => route.path, isLoggedIn], () => {
+  initTooltips()
+})
 </script>
 
 

@@ -3,53 +3,58 @@
     <div class="stars-bg"></div>
     <div class="planets-decoration"></div>
 
+    <!-- 🌟 一鍵填入按鈕 -->
+    <div class="quick-fill-buttons">
+      <button class="quick-btn reset" @click="fillResetDemo" title="一鍵填入重設資料">
+        🪄
+      </button>
+    </div>
+
     <div class="reset-card-container d-flex justify-content-center align-items-center">
       <div class="reset-card text-center">
         <h2 class="mb-4">重設密碼</h2>
         <p class="mb-3">請輸入您的新密碼</p>
 
         <form @submit.prevent="reset" class="reset-form">
+          <!-- 🔹 新密碼 -->
+          <div class="password-group">
+            <div class="input-wrapper">
+              <input
+                :type="showPassword ? 'text' : 'password'"
+                v-model="p1"
+                placeholder="新密碼"
+                required
+                @input="checkPasswordStrength"
+              />
+              <i
+                class="fas"
+                :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"
+                @click="togglePasswordVisibility"
+              ></i>
+            </div>
 
-          <!-- 🔹 新密碼輸入 -->
-              <!-- 🔹 新密碼 -->
-              <div class="password-group">
-                <div class="input-wrapper">
-                  <input
-                    :type="showPassword ? 'text' : 'password'"
-                    v-model="p1"
-                    placeholder="新密碼"
-                    required
-                    @input="checkPasswordStrength"
-                  />
-                  <i
-                    class="fas"
-                    :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"
-                    @click="togglePasswordVisibility"
-                  ></i>
-                </div>
+            <div class="password-strength" v-if="p1">
+              <div class="strength-bar" :class="strengthClass"></div>
+              <small class="strength-message">{{ strengthMessage }}</small>
+            </div>
+          </div>
 
-                <div class="password-strength" v-if="p1">
-                  <div class="strength-bar" :class="strengthClass"></div>
-                  <small class="strength-message">{{ strengthMessage }}</small>
-                </div>
-              </div>
-
-              <!-- 🔹 再次輸入 -->
-              <div class="password-group">
-                <div class="input-wrapper">
-                  <input
-                    :type="showConfirmPassword ? 'text' : 'password'"
-                    v-model="p2"
-                    placeholder="再次輸入新密碼"
-                    required
-                  />
-                  <i
-                    class="fas"
-                    :class="showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'"
-                    @click="toggleConfirmPasswordVisibility"
-                  ></i>
-                </div>
-              </div>
+          <!-- 🔹 再次輸入 -->
+          <div class="password-group">
+            <div class="input-wrapper">
+              <input
+                :type="showConfirmPassword ? 'text' : 'password'"
+                v-model="p2"
+                placeholder="再次輸入新密碼"
+                required
+              />
+              <i
+                class="fas"
+                :class="showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'"
+                @click="toggleConfirmPasswordVisibility"
+              ></i>
+            </div>
+          </div>
 
           <button type="submit" class="reset-btn">確認重設</button>
         </form>
@@ -67,6 +72,7 @@
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+
 const route = useRoute()
 const router = useRouter()
 const email = ref('')
@@ -75,16 +81,28 @@ const p1 = ref('')
 const p2 = ref('')
 const msg = ref('')
 
+const fillResetDemo = () => {
+  p1.value = 'Apollo@2022spoj'
+  p2.value = 'Apollo@2022spoj'
+
+  // ⚡ 先清空強度條，強制重新觸發動畫
+  strengthClass.value = 'weak'
+  strengthMessage.value = '分析中...'
+
+  // 再呼叫一次檢查（讓條重繪）
+  checkPasswordStrength()
+
+  // 💫 延遲更新成強，確保動畫可見
+  setTimeout(() => {
+    strengthClass.value = 'strong'
+    strengthMessage.value = '密碼強度：強 💪'
+  }, 350)
+}
 // 👁 顯示/隱藏密碼控制
 const showPassword = ref(false)
 const showConfirmPassword = ref(false)
-
-const togglePasswordVisibility = () => {
-  showPassword.value = !showPassword.value
-}
-const toggleConfirmPasswordVisibility = () => {
-  showConfirmPassword.value = !showConfirmPassword.value
-}
+const togglePasswordVisibility = () => (showPassword.value = !showPassword.value)
+const toggleConfirmPasswordVisibility = () => (showConfirmPassword.value = !showConfirmPassword.value)
 
 // 💪 密碼強度檢查
 const strengthMessage = ref('')
@@ -111,7 +129,7 @@ const checkPasswordStrength = () => {
   }
 }
 
-// 🚀 初始化：清除舊登入資訊
+// 🚀 初始化
 onMounted(() => {
   localStorage.removeItem('token')
   localStorage.removeItem('user')
@@ -145,13 +163,8 @@ const reset = async () => {
   msg.value = data.message
 
   if (data.success) {
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
     msg.value = '密碼已重設成功，請重新登入'
     setTimeout(() => router.push('/login'), 1500)
-  } else {
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
   }
 }
 </script>
@@ -366,5 +379,47 @@ const reset = async () => {
   color: #555;
   font-weight: 500;
 }
+/* ========== 一鍵填入按鈕 ========== */
+.quick-fill-buttons {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 10px;
+  z-index: 200;
+}
+
+.quick-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: rgba(139, 92, 246, 0.3);
+  backdrop-filter: blur(10px);
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+  transition: all 0.3s ease;
+  animation: pulse 3s infinite ease-in-out;
+}
+
+.quick-btn:hover {
+  transform: scale(1.12);
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.6);
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(139, 92, 246, 0.4), 0 0 25px rgba(115, 61, 177, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.7), 0 0 40px rgba(115, 61, 177, 0.5);
+  }
+}
+
 
 </style>

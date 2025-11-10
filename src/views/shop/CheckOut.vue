@@ -212,7 +212,7 @@
 </template>
 
 <script setup>
-import { ref, watch, computed, onMounted } from "vue";
+import { ref, watch, computed, onMounted, nextTick } from "vue";
 import axios from "axios";
 import Swal from "sweetalert2";
 import { useCheckoutStore } from "@/store";
@@ -247,11 +247,19 @@ const loading = ref(false);
 const showPaybox = ref(false);
 
 /* 快速輸入 */
-function inputText(){
+async function inputText(){
   recipientName.value = currentUser.value.Name;
   recipientTel.value = currentUser.value.Phone;
-  city.value = "桃園市";
-  street.value = "新生路二段421號";
+
+  const parts = currentUser.value.Address.split('|')
+  city.value = parts[0] || '';
+
+  await nextTick();
+
+  district.value = parts[1] || ''
+  postalCode.value = parts[2] || ''
+  street.value = parts[3] || ''
+
   orderNote.value = "明天出國，12/1回台灣，希望12月再出貨。";
 }
 
