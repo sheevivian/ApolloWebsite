@@ -71,7 +71,7 @@
                         @drop="drop(i)"
                         @click="currentImageIndex = i"
                       >
-                        <img :src="img.preview" class="rounded thumbnail-img" alt="縮圖"/>
+                        <img :src="img.preview" class="rounded thumbnail-img" alt="縮圖" loading="lazy"/>
                         <button type="button" class="btn-close position-absolute top-0 end-0 p-1 bg-opacity-75 rounded-circle" @click.stop="removeImage(i)"></button>
                       </div>
                     </div>
@@ -83,7 +83,7 @@
                 <div class="preview-area position-relative">
                   <label for="imageUpload" class="form-label">圖片預覽</label>
                   <div v-if="currentImageIndex !== null" class="image-display-box rounded shadow-lg">
-                    <img :src="imageFiles[currentImageIndex].preview" class="img-fluid rounded" alt="貼文圖片預覽"/>
+                    <img :src="imageFiles[currentImageIndex].preview" class="img-fluid rounded" alt="貼文圖片預覽" loading="lazy"/>
 
                     <button
                       type="button"

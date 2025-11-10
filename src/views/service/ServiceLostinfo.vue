@@ -95,7 +95,7 @@
                 <img
                   :src="item.image || 'https://placehold.co/300x300?text=No+Image'"
                   alt="失物圖片"
-                  class="lost-square-img"
+                  class="lost-square-img" loading="lazy"
                 />
                 <span
                   class="status-square-badge position-absolute top-0 start-0 m-2 px-2 py-1"
@@ -136,6 +136,7 @@
                   :src="selectedItem.image || 'https://placehold.co/400x300?text=No+Image'"
                   alt="失物圖片"
                   class="modal-img"
+                  loading="lazy"
                 />
                 <div>
                   <p><strong>狀態：</strong>
