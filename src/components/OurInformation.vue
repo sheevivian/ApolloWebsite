@@ -39,7 +39,7 @@ const teamMembers = [
   { name: "李潔", detailImage: ["../../public/img/AboutUs/李潔.png"] },
   { name: "蔡愷芳", detailImage: [
       "../../public/img/AboutUs/蔡愷芳.png",
-      "../../public/img/AboutUs/蔡愷芳.png"
+      "../../public/img/AboutUs/蔡愷芳-2.png"
     ]
   }
 ]
