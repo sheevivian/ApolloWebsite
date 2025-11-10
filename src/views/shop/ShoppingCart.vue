@@ -1,5 +1,5 @@
 <template>
-  <div id="card-bg">
+  <div id="card-bg" class="position-relative">
     <div class="cart-header">
       <h1> 線上購物管理 Galactic Shopping Cart</h1>
       <p style="font-size: 16px; text-align: center;">Welcome to Galactic Shopping Cart — where shopping goes beyond the stars.</p>
@@ -147,7 +147,29 @@
         </div>
       </div>
 
-      <aside class="right-summary">
+      <!-- <aside class="right-summary">
+        <div class="summary-card">
+          <h3>結帳摘要</h3>
+          <p>總數量：{{ totalSelectedQuantity }}</p>
+          <p>總金額：{{ totalSelectedPrice.toLocaleString() }}</p>
+
+          <button class="add-to-cart" style="width: 120px; font-size: 13px; margin-right:8px;" @click="chooseCoupon">
+            選擇優惠
+          </button>
+
+          <div v-if="selectedCoupon" style="margin-top: 10px;">
+            <p style="color: red;">已選擇優惠券：{{ selectedCoupon.promotionName }}</p>
+          </div>
+
+          <p>運費總計（已勾選）：{{ totalSelectedShipping }}</p>
+          <hr />
+          <p><strong>應付金額（已勾選）：{{ (totalSelectedPrice + totalSelectedShipping - discountAmount).toLocaleString() }}</strong></p>
+          <button class="checkout-btn" @click="goCheckout">準備結帳</button>
+        </div>
+      </aside> -->
+    </div>
+
+<aside class="right-summary">
         <div class="summary-card">
           <h3>結帳摘要</h3>
           <p>總數量：{{ totalSelectedQuantity }}</p>
@@ -167,12 +189,13 @@
           <button class="checkout-btn" @click="goCheckout">準備結帳</button>
         </div>
       </aside>
-    </div>
+
   </div>
 </template>
 
 
 <script setup>
+/* global $ */
 import { ref, onMounted, computed, defineEmits } from "vue";
 import axios from "axios";
 import Swal from 'sweetalert2';
@@ -209,6 +232,16 @@ onMounted(async () => {
   // ()滾動回頂
   window.scrollTo({ top: 0, behavior: "smooth" });
 
+
+  // $(window).on('scroll.shopmenu', function () {
+  //     if ($(window).scrollTop() > 800) {
+  //       $('.right-summary').removeClass('right-summary');
+  //       $('.right-summary').addClass('right-summary-absolute');
+  //     } else {
+  //       $('.right-summary').addClass('right-summary');
+  //        $('.right-summary').removeClass('right-summary-absolute');
+  //     }
+  //   });
   // ()讀登入資訊
   const token = localStorage.getItem('token');
   const userData = localStorage.getItem('user');
@@ -588,9 +621,8 @@ function formatDate(DateStr) {
   background: linear-gradient(180deg, #faf8ff 0%, #f1ecff 100%);
   background-attachment: fixed;
   color: #333;
-  font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  /* 統一字體 font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; */
   padding-bottom: 40px;
-
 }
 
 /* === 頁首 === */
@@ -598,7 +630,7 @@ function formatDate(DateStr) {
   position: sticky;
   top: 0;
   z-index: 10;      /* 避免被其他元素蓋住 */
-  /* margin-top: 2%; 李潔註解margin */ 
+  /* margin-top: 2%; 李潔註解margin */
   background: linear-gradient(135deg, black , #51208e );
   color: white;
   padding: 15px 10px;
@@ -681,23 +713,23 @@ function formatDate(DateStr) {
 /* === 主體區塊 === */
 .main-layout {
   display: flex;
-  justify-content: center;
+  /* justify-content: center; */
   align-items: flex-start;
   gap: 40px;
-  width: 90%;
-  margin-left: 20%;
-  margin-top: -30px;   /* ⭐往上拉多少自己改 */
+  /* width: 90%; */
+  margin-left: 15%;
+  margin-top: -30px;  /* ⭐往上拉多少自己改 */
 }
 
 /* === 左邊商品區 === */
 .left-section {
-
-  flex: 1.8;
+  width: 950px;
+  /* flex: 1.8; */
 }
 
 .product-list {
   margin-bottom: 40px;
- width: 80%;
+ /* width: 80%; */
   background-color: #ffffff;
   border-radius: 10px;
   border: 2px solid #d9c3f5;
@@ -786,12 +818,21 @@ function formatDate(DateStr) {
 }
 
 /* === 右側摘要卡片 === */
-.right-summary {
+/* .right-summary {
   flex: 1.2;
   position: sticky;
   top: 100px;
   right: 10px;
+} */
+
+.right-summary {
+  width: 580px;
+  position: fixed;
+  top: 220px;
+  right: 50px;
 }
+
+
 
 .summary-card {
   background: #f8f7ff;

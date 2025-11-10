@@ -28,6 +28,16 @@
     return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${days[d.getDay()]})`;
   }
 
+  // 判斷選擇日期是否小於今天
+  const isDateOpen = computed(() => {
+    if (!selectedDate.value) return false;
+    const today = new Date();
+    const selected = new Date(selectedDate.value);
+    today.setHours(0,0,0,0);     // 只比年月日
+    selected.setHours(0,0,0,0);
+    return selected >= today;
+  });
+
   // 取得API-展覽資訊
   const fetchTicketDetail = async () => {
     try {
@@ -366,6 +376,15 @@
                style="color: #FF5449;">
             <i class="fa-solid fa-circle-exclamation me-1"></i>請先登入會員。
           </div>
+
+          <div v-if="!isDateOpen"
+               id="ticketTypeBox"
+               class="mt-5 position-relative type-disappeared fs-2 fw-bold"
+               style="color: #FF5449;">
+            <i class="fa-solid fa-circle-exclamation me-1"></i>選擇日期尚未開放。
+          </div>
+
+
 
 
           <div v-else id="ticketTypeBox"
