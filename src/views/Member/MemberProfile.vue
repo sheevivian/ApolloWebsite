@@ -96,8 +96,11 @@
                 </form>
                 <!-- 🌟 一鍵填入按鈕 -->
                 <div class="quick-fill-buttons">
-                  <button type="button" class="quick-btn register" @click="quickFill">
-                    ⚡
+                 <button type="button" class="quick-btn register" @click="quickFill">
+                    <i class="fa-solid fa-star"></i>
+                </button>
+                  <button type="button" class="quick-btn register" @click="quickFillright">
+                    <i class="fa-solid fa-shuttle-space"></i>
                 </button>
               </div>
 
@@ -171,6 +174,18 @@ const quickFill = async () => {
 
   await nextTick()
   district.value = '大安區'
+}
+const quickFillright = async () => {
+  name.value = '李吉二'
+  phone.value = '0934846982'
+  city.value = '台南市'
+  postalCode.value = '132'
+  street.value = '星際大道101號'
+  selectedAvatar.value = 2
+  hasUnsavedChanges.value = true
+
+  await nextTick()
+  district.value = '仁德區'
 }
 
 // 🔥 頁面載入時判斷模式
@@ -343,6 +358,7 @@ if (res.ok && data.success) {
   user.Phone = phone.value
   user.Address = fullAddress
   user.AvatarOption = selectedAvatar.value
+    user.Status = 1
   localStorage.setItem('user', JSON.stringify(user))
   window.dispatchEvent(new Event('user-updated'))
 
