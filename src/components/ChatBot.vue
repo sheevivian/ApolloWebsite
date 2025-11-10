@@ -13,22 +13,41 @@
           航行小幫手
         </div>
 
-        <button class="close-btn" @click="toggleChat"><i class="fa-solid fa-xmark"></i></button>
+        <button class="close-btn" @click="toggleChat">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
 
+      <!-- 🔹 訊息區 -->
       <div class="chatbot-messages" ref="chatBox">
         <div v-for="(msg, i) in messages" :key="i" :class="['msg', msg.from]">
           <div class="bubble">{{ msg.text }}</div>
         </div>
       </div>
 
+      <!-- 🔹 右下角三個懸浮按鈕 -->
+      <div class="chatbot-actions">
+        <button class="action-btn" @click="inputUser">
+          <i class="fa-solid fa-wand-sparkles"></i>
+        </button>
+        <button class="action-btn" @click="inputOpen">
+          <i class="fa-solid fa-wand-sparkles"></i>
+        </button>
+        <button class="action-btn" @click="inputError">
+          <i class="fa-solid fa-wand-sparkles"></i>
+        </button>
+      </div>
+
+      <!-- 🔹 輸入區 -->
       <div class="chatbot-input">
         <input
           v-model="userInput"
           @keyup.enter="sendMessage"
           placeholder="輸入您的問題..."
         />
-        <button @click="sendMessage" style="width: 70px;"><i class="fa-brands fa-space-awesome fs-5" style="color: #ffa500;"></i></button>
+        <button @click="sendMessage" style="width: 70px;">
+          <i class="fa-brands fa-space-awesome fs-5" style="color: #ffa500;"></i>
+        </button>
       </div>
     </div>
   </div>
@@ -44,61 +63,74 @@ const messages = ref([
   { from: 'bot', text: '您好～我是航行小幫手，請問需要什麼協助呢？' }
 ])
 const chatBox = ref(null)
+const chatbotContainer = ref(null)
 
+//一鍵輸入
+function inputUser(){
+  userInput.value = "如何加入會員？"
+}
+
+//一鍵輸入
+function inputOpen(){
+  userInput.value = "請問天文館的開館時間？"
+}
+
+//一鍵輸入
+function inputError(){
+  userInput.value = "怎麼當全端工程師？"
+}
+
+// === 開關聊天 ===
 const toggleChat = () => {
   isOpen.value = !isOpen.value
   nextTick(scrollToBottom)
 }
 
+// === 滾動到底 ===
 const scrollToBottom = () => {
   if (chatBox.value) {
     chatBox.value.scrollTop = chatBox.value.scrollHeight
   }
 }
 
+// === 傳送訊息 ===
 const sendMessage = async () => {
   const text = userInput.value.trim()
   if (!text) return
-
-  // 顯示使用者訊息
   messages.value.push({ from: 'user', text })
   userInput.value = ''
-
-  // 呼叫後端 API
   try {
-    const res = await axios.post('https://localhost:7231/api/chat', {
-      keyword: text
-    })
-
+    const res = await axios.post('https://localhost:7231/api/chat', { keyword: text })
     setTimeout(() => {
       messages.value.push({ from: 'bot', text: res.data.reply })
+      nextTick(scrollToBottom)
     }, 1000)
-
   } catch (err) {
     console.log(err)
     messages.value.push({ from: 'bot', text: '伺服器錯誤，請稍後再試。' })
   }
-
   nextTick(scrollToBottom)
 }
 
-const chatbotContainer = ref(null)
-
-const handleClickOutside = (event) => {
-  if (isOpen.value && chatbotContainer.value) {
-    if (!chatbotContainer.value.contains(event.target)) {
-      isOpen.value = false
-    }
-  }
+// === 右下角三個按鈕功能 ===
+const clearMessages = () => {
+  messages.value = [{ from: 'bot', text: '對話已清除，請問需要什麼協助呢？' }]
+}
+const openSettings = () => {
+  alert('⚙️ 這裡可以開啟設定面板')
+}
+const minimizeChat = () => {
+  alert('➖ 這裡可以加上最小化或縮起效果')
 }
 
-onMounted(() => {
-    document.addEventListener('mousedown', handleClickOutside)
-})
-
-onUnmounted(() => {
-    document.removeEventListener('mousedown', handleClickOutside)
-})
+// === 點擊外部關閉 ===
+const handleClickOutside = (event) => {
+  if (isOpen.value && chatbotContainer.value && !chatbotContainer.value.contains(event.target)) {
+    isOpen.value = false
+  }
+}
+onMounted(() => document.addEventListener('mousedown', handleClickOutside))
+onUnmounted(() => document.removeEventListener('mousedown', handleClickOutside))
 </script>
 
 <style scoped>
@@ -121,12 +153,9 @@ onUnmounted(() => {
   font-size: 24px;
   transition: all 0.3s;
 }
+.chatbot-toggle:hover { background: #9450e0; }
 
-.chatbot-toggle:hover {
-  background: #9450e0;
-}
-
-/* 🔹 聊天視窗 */
+/* === 聊天視窗 === */
 .chatbot-window {
   width: 400px;
   height: 500px;
@@ -136,9 +165,10 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  position: relative;
 }
 
-/* 🔹 標題區 */
+/* === 標題區 === */
 .chatbot-header {
   background: #733DB1;
   color: white;
@@ -151,7 +181,7 @@ onUnmounted(() => {
   align-items: center;
 }
 
-/* 🔹 訊息區 */
+/* === 訊息區 === */
 .chatbot-messages {
   flex: 1;
   padding: 10px;
@@ -160,13 +190,13 @@ onUnmounted(() => {
   background: #fdfdfd;
 }
 
-/* 🔹 泡泡樣式 */
+/* === 泡泡樣式 === */
 .msg { margin: 5px 0; display: flex; }
 .msg.user { justify-content: flex-end; }
 .msg.bot { justify-content: flex-start; }
 
 .bubble {
-  max-width: 75%;
+  max-width: 70%;
   padding: 8px 12px;
   border-radius: 12px;
   line-height: 1.4;
@@ -185,12 +215,11 @@ onUnmounted(() => {
   border-bottom-left-radius: 0;
 }
 
-/* 🔹 輸入區 */
+/* === 輸入區 === */
 .chatbot-input {
   display: flex;
   border-top: 1px solid #ddd;
 }
-
 .chatbot-input input {
   flex: 1;
   border: none;
@@ -206,14 +235,35 @@ onUnmounted(() => {
 }
 .chatbot-input button:hover { background: #9450e0; }
 
-.close-btn{
+/* === 右下角三個懸浮按鈕 === */
+.chatbot-actions {
+  position: absolute;
+  bottom: 50px; /* 剛好在輸入框上方 */
+  right: 10px;
+  display: flex;
+  gap: 3px;
+}
+
+.action-btn {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  border: none;
+  background-color: transparent;
+  color: rgb(187, 187, 187);
+  font-size: 20px;
+  cursor: pointer;
+}
+.action-btn:hover {
+  background: #a3a3a323;
+  transform: scale(1.1);
+}
+
+.close-btn {
   font-size: 20px;
   background-color: transparent;
   border: none;
-  color: #ebebebd3
+  color: #ebebebd3;
 }
-
-.close-btn:hover{
-  color: #FFFFFF;
-}
+.close-btn:hover { color: #FFFFFF; }
 </style>

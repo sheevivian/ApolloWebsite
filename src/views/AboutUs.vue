@@ -108,7 +108,7 @@ const teamMembers = [
     name: "洪懿萱",
     photo: "../../public/img/AboutUs/洪懿萱.jpg",
     role: "技術長",
-    description: "負責活動模組開負責活動模組的完整開發與維護，包括活動總覽、活動詳情、活動回顧、報名系統、個人化的我的活動頁面。",
+    description: "負責活動模組的完整開發與維護，包括活動總覽、活動詳情、活動回顧、報名系統、個人化的我的活動頁面。",
     detailImage: "../../public/img/AboutUs/洪懿萱.png"
   },
   {

@@ -392,7 +392,7 @@ onBeforeUnmount(() => {
 .about-hero {
   position: relative;
   width: 100%;
-  height: 800px;
+  height: 950px;
   background: url("../../public/img/Astronomical_Museum.jpg") center/cover no-repeat fixed;
 }
 
@@ -577,6 +577,7 @@ onBeforeUnmount(() => {
   box-shadow: 0 2px 8px rgba(0,0,0,0.06);
   transition: all 0.3s;
   position: relative;
+  cursor: pointer;
 }
 
 .m-permanentList__item:hover {

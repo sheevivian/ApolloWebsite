@@ -33,14 +33,12 @@
               'flex-column',
               'justify-content-between'
             ]"
-            data-aos="fade-right"
-            data-aos-delay="200"
           >
             <div class="detail-content" v-html="result.content"></div>
           </div>
 
           <!-- 右側圖片區（由右滑入） -->
-          <div class="col-lg-4 col-md-12" data-aos="fade-left" data-aos-delay="300">
+          <div class="col-lg-4 col-md-12">
             <div class="detail-images" v-if="shouldShowImages && result.images && result.images.length > 0">
             <img
               v-for="(img, index) in result.images"
@@ -95,8 +93,6 @@
 import BreadCrumb from "../components/BreadCrumb.vue";
 import { onMounted, ref, computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import AOS from "aos";
-import "aos/dist/aos.css";
 
 const baseFaqsUrl = "https://localhost:7231/api/News"
 const result = ref({})
@@ -174,12 +170,6 @@ function goToNews(no) {
 onMounted(async ()=>{
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  AOS.init({
-    duration: 1000,
-    once: false,
-    mirror: true,
-  });
-
   await fetchNewById(id)
   await fetchNewsAdjacent(id)
 })
@@ -190,7 +180,7 @@ watch(
     if (newId !== oldId) {
       await fetchNewById(newId)
       await fetchNewsAdjacent(newId)
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 400, behavior: 'smooth' });
     }
   }
 );
