@@ -54,7 +54,11 @@
   <!-- ✅ 否則列出該分類商品 -->
   <tr v-else v-for="item in category.cartItems" :key="item.cartItemId">
     <td><input type="checkbox" v-model="item.selected" /></td>
-    <td><img :src="item.product?.image || item.ticket?.image" alt="" width="80" /></td>
+    <td class="d-flex justify-content-center">
+      <div class="d-flex justify-content-center align-items-center" style="width: 100px; height: 100px;">
+        <img :src="item.product?.image || item.ticket?.image" alt="" style="width: 100%; height: 100%; object-fit: cover;" />
+      </div>
+    </td>
     <td>
       {{ item.product?.name || item.ticket?.name }}
       <div v-if="item.ticket?.type" style="font-size: 13px; color: #7f26ae;">票種：{{ item.ticket.type }}</div>

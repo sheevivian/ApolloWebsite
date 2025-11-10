@@ -49,6 +49,12 @@
 
 
     <div class="d-flex flex-row justify-content-center align-items-center" style="list-style: none;">
+        <li v-if="isCartPage" class="me-1" data-bs-toggle="tooltip" data-bs-placement="bottom"
+          data-bs-title="訂票系統" data-bs-trigger="hover">
+        <RouterLink to="/ticket/quickBook"  class="text-white text-decoration-none fs-3">
+            <i class="fi fi-ts-ticket" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
+        </RouterLink>
+      </li>
       <li v-if="isCartPage" class="me-1" data-bs-toggle="tooltip" data-bs-placement="bottom"
           data-bs-title="線上商城" data-bs-trigger="hover">
         <RouterLink to="/shop"  class="text-white text-decoration-none fs-3">
@@ -63,13 +69,13 @@
       </li>
       <li v-if="isCartPage" class="me-1" style="display: none;">
       </li>
-      <li v-else-if="isLoggedIn" class="me-1" data-bs-toggle="tooltip" data-bs-placement="bottom"
+      <li v-else-if="isLoggedIn" class="me-2" data-bs-toggle="tooltip" data-bs-placement="bottom"
           data-bs-title="購物車" data-bs-trigger="hover">
         <a @click="onCartClick" class="text-white text-decoration-none fs-3" style="cursor: pointer;">
           <div class="position-relative">
             <i class="fi fi-ts-shopping-cart" style="display:flex; align-items: center; width: 42px; height: 42px;">
             </i>
-            <div class="position-absolute rounded-circle d-flex justify-content-center align-items-center"
+            <div class="position-absolute rounded-circle d-flex justify-content-center align-items-center "
                   style="width: 25px; height: 25px; background-color: #FFA500; top: -3px; right: 0;">
               <div class="text-center" style="font-size: 14px; line-height: 1.1rem; padding: 1px;">
                 {{ cartCount }}
@@ -91,7 +97,7 @@
       <li class="member-item" v-if="isLoggedIn">
         <RouterLink
           to="/member"
-          class="member-link text-white text-decoration-none"
+          class="member-link text-white text-decoration-none d-flex justify-content-center align-items-center"
         >
         <img
           v-if="userAvatar"
@@ -99,16 +105,19 @@
           alt="會員頭貼"
           class="member-avatar"
         />
-        <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i>
-      </RouterLink>
-      <!-- 下拉選單 -->
+
+        <!-- <i v-else class="fi fi-tr-circle-user fs-3" style="display:flex; align-items: center; width: 42px; height: 42px;"></i> -->
+
+        <div class="member-name" style="width: 80px; overflow: hidden;">{{ userName }}</div>
+</RouterLink>
+        <!-- 下拉選單 -->
       <ul class="member-dropdown">
         <li><RouterLink to="/member">會員中心</RouterLink></li>
-        <li><RouterLink to="/member/profile">個人資料</RouterLink></li>
-        <li><RouterLink to="/member/vip">會員等級</RouterLink></li>
-        <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
-        <li><RouterLink to="/member/like">收藏</RouterLink></li>
-        <li><a href="#" @click.prevent="logout">登出</a></li>
+        <li><RouterLink to="/member/profile">編輯資料</RouterLink></li>
+        <li><RouterLink to="/member/level">會員等級</RouterLink></li>
+        <li><RouterLink to="/member/showPass">銀河通行證</RouterLink></li>
+        <li><RouterLink to="/member/favorite">星際收藏艙</RouterLink></li>
+        <!-- <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li> -->
       </ul>
     </li>
 
@@ -161,60 +170,58 @@
     route.path === '/shop/ordercheck'
   )
 
-  // ==================== 會員相關 ====================
-  const isLoggedIn = ref(!!localStorage.getItem('token'))
-  const userAvatar = ref(null)
+    // ==================== 會員相關 ====================
+    const isLoggedIn = ref(!!localStorage.getItem('token'))
+    const userAvatar = ref(null)
+    const userName = ref('')
 
-  // 載入會員頭貼
-  const loadUserAvatar = () => {
-    const userData = localStorage.getItem('user')
-    if (userData) {
-      try {
-        const user = JSON.parse(userData)
-          if (user.AvatarOption) {
-            userAvatar.value = `/img/avatars/avatar${user.AvatarOption}.png`
-          } else {
-            userAvatar.value = `/img/avatars/avatar1.png` // 預設頭像
-          }
-      } catch (e) {
-        console.error('解析會員資料失敗', e)
+
+    // 載入會員頭貼
+    const loadUserAvatar = () => {
+      const userData = localStorage.getItem('user')
+      if (userData) {
+        try {
+          const user = JSON.parse(userData)
+            if (user.AvatarOption) {
+              userAvatar.value = `/img/avatars/avatar${user.AvatarOption}.png`
+            } else {
+              userAvatar.value = `/img/avatars/avatar1.png` // 預設頭像
+              }
+                    // 🔹 取得名稱或帳號
+      userName.value = user.Name || user.Account || '會員'
+    } catch (e) {
+      console.error('解析會員資料失敗', e)}
       }
     }
-  }
 
-  // 當使用者登入或登出時
-  watchEffect(() => {
-    // 更新會員頭貼狀態
-    isLoggedIn.value = !!localStorage.getItem('token')
-    if (isLoggedIn.value) {
+    // 當使用者登入或登出時更新狀態
+    watchEffect(() => {
+      isLoggedIn.value = !!localStorage.getItem('token')
+      if (isLoggedIn.value) {
+        loadUserAvatar()
+      } else {
+        userAvatar.value = null
+      }
+    })
+
+    // 監聽會員資料更新事件
+    const handleUserUpdate = () => {
       loadUserAvatar()
-    } else {
-      userAvatar.value = null
     }
-  })
 
-  // 監聽會員資料更新事件
-  const handleUserUpdate = () => {
-    loadUserAvatar()
-  }
-
-  const goToLogin = () => {
-    const isLoggedIn = localStorage.getItem('token')
-    if (isLoggedIn) {
-      router.push('/member')
+    const goToLogin = () => {
+    if (isLoggedIn.value) {
+    router.push('/member')
     } else {
-      router.push('/login')
-    }
-  }
-
-  const logout = () => {
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
-    userAvatar.value = null
-    isLoggedIn.value = false;
-    alert('已登出')
     router.push('/login')
-  }
+    }
+    }
+    const logout = () => {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      userAvatar.value = null;
+      alert('已登出');
+    };
 
   // ================= 響應式漢堡選單 =================
   const isMobile = ref(window.innerWidth < 1300);
@@ -361,43 +368,40 @@ watch([() => route.path, isLoggedIn, isCartPage], () => {
     handleScroll();
 
     // 更新登入狀態，11/10加的
-    const token = localStorage.getItem('token')
-    isLoggedIn.value = !!token
+    // const token = localStorage.getItem('token')
+    // isLoggedIn.value = !!token
 
 
     // 啟用 Bootstrap tooltip
     document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
 
-    // 下拉選單延遲 + 停留效果（含緩衝區）
-    const navItems = document.querySelectorAll(".nav > ul > li", "member-dropdown > li");
+      // ==================== 會員下拉 hover ====================
+      const memberItems = document.querySelectorAll(".member .member-item");
+      memberItems.forEach((item) => {
+        const submenu = item.querySelector(".member-dropdown");
+        if (!submenu) return;
 
-    navItems.forEach((item) => {
-      const submenu = item.querySelector("ul");
-      if (!submenu) return;
+        let showTimer, hideTimer;
 
-      let showTimer, hideTimer;
+        item.addEventListener("mouseenter", () => {
+          clearTimeout(hideTimer);
+          showTimer = setTimeout(() => {
+            $(submenu).stop(true, true).slideDown(200);
+          }, 250);
+        });
 
-      item.addEventListener("mouseenter", () => {
-        clearTimeout(hideTimer);
-        showTimer = setTimeout(() => {
-          $(submenu).stop(true, true).slideDown(200);
-        }, 300);
+        item.addEventListener("mouseleave", (e) => {
+          clearTimeout(showTimer);
+          if (submenu.contains(e.relatedTarget)) return;
+          hideTimer = setTimeout(() => $(submenu).stop(true, true).slideUp(200), 300);
+        });
+
+        submenu.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+        submenu.addEventListener("mouseleave", (e) => {
+          if (item.contains(e.relatedTarget)) return;
+          hideTimer = setTimeout(() => $(submenu).stop(true, true).slideUp(200), 400);
+        });
       });
-
-      item.addEventListener("mouseleave", () => {
-        clearTimeout(showTimer);
-        hideTimer = setTimeout(() => {
-          if (!submenu.matches(':hover')) {
-            $(submenu).stop(true, true).slideUp(200);
-          }
-        }, 300);
-      });
-
-      submenu.addEventListener("mouseenter", () => clearTimeout(hideTimer));
-      submenu.addEventListener("mouseleave", () => {
-        hideTimer = setTimeout(() => $(submenu).stop(true, true).slideUp(200), 300);
-      });
-    });
   });
 
   onBeforeUnmount(() => {
@@ -508,13 +512,14 @@ watch([() => route.path, isLoggedIn, isCartPage], () => {
     display: block;
   }
 
-  .member {
+  /*右邊會員中心固定*/
+   /* .member {
     flex-shrink: 0;
-    /* 右邊會員中心固定 */
-  }
+
+  } */
 
   /* 下拉選單 */
-  .nav ul li ul {
+  /* .nav ul li ul {
     position: absolute;
     text-align: center;
     border-radius: 15px;
@@ -526,13 +531,13 @@ watch([() => route.path, isLoggedIn, isCartPage], () => {
     min-width: 130px;
     display: none;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  }
+  } */
 
-  .nav ul li ul li a {
-    display: inline-block;     /* 讓底線寬度可控 */
+  /* .nav ul li ul li a {
+    display: inline-block;
     color: black;
     border-bottom: 1px solid rgba(184, 180, 180, 0.904);
-    width: 80%;                /* 👈 控制線的長度 (例：80%) */
+    width: 80%;
   }
 
   .nav ul li ul li a:hover {
@@ -541,35 +546,34 @@ watch([() => route.path, isLoggedIn, isCartPage], () => {
 
   .nav ul li ul li:last-child a {
     border-bottom: none;
-  }
+  } */
 
 
 
   /* 針對 RouterLink 移除底線與 hover/focus 變色 */
-  .title-link {
-    text-decoration: none; /* 移除底線 */
-    color: #FFFFFF;        /* 文字顏色 */
-    cursor: pointer;       /* 手型 */
-  }
+  /* .title-link {
+    text-decoration: none;
+    color: #FFFFFF;
+    cursor: pointer;
+  } */
 
-  .title-link:hover,
+  /* .title-link:hover,
   .title-link:focus,
   .title-link:active {
-    text-decoration: none; /* 確保 hover/focus/active 無底線 */
-    color: #FFFFFF;        /* 顏色不變 */
-  }
+    text-decoration: none;
+    color: #FFFFFF;
 
   /* 第一層 nav-link（無論 a 或 span） */
-  .nav>ul>li>.nav-link {
+  /* .nav>ul>li>.nav-link {
     position: relative;
     display: inline-block;
     padding: 8px 12px;
     color: inherit;
     text-decoration: none;
-  }
+  } */
 
   /* 底線效果 */
-  .nav>ul>li>.nav-link::after {
+  /* .nav>ul>li>.nav-link::after {
     content: "";
     position: absolute;
     left: 10px;
@@ -579,19 +583,19 @@ watch([() => route.path, isLoggedIn, isCartPage], () => {
     background: #ffa500;
     transition: width 0.3s ease;
     border-radius: 5px;
-  }
+  } */
 
   /* hover 第一層 li 時，底線展開 */
-  .nav>ul>li:hover>.nav-link::after {
+  /* .nav>ul>li:hover>.nav-link::after {
     width: 78%;
-  }
+  } */
 
   /* hover 顏色變化 */
-  .nav>ul>li>.nav-link:hover,
+  /* .nav>ul>li>.nav-link:hover,
   .nav>ul>li>.nav-link:focus {
     color: #FFFFFF;
     text-decoration: none;
-  }
+  } */
 
   /* 漢堡按鈕 */
   .hamburger {
@@ -733,11 +737,11 @@ watch([() => route.path, isLoggedIn, isCartPage], () => {
         background-color: #AE97C7;
     }
 
-    /* ================= 會員頭貼樣式 ================= */
+/* ================= 會員頭貼樣式 ================= */
 /* 頭貼樣式 */
 .member-avatar {
-  width: 35px;
-  height: 35px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   object-fit: cover;
   transition: all 0.3s ease;
@@ -748,6 +752,14 @@ watch([() => route.path, isLoggedIn, isCartPage], () => {
   border-color: #ffb84d;
   box-shadow: 0 0 10px rgba(255, 184, 77, 0.6);
 }
+
+.member-name {
+  font-size: 18px;
+  font-weight: 500;
+  color: #fff;
+   white-space: nowrap; /* 防止名稱換行 */
+}
+
 /* ================= 會員中心下拉選單 ================= */
 .member {
   position: relative;
@@ -766,7 +778,9 @@ watch([() => route.path, isLoggedIn, isCartPage], () => {
 }
 
 .member-link {
-  display: inline-block;
+  display: flex;
+  align-items: center; /* 垂直置中頭貼與文字 */
+  gap: 8px; /* 控制頭貼與名稱之間的距離 */
 }
 
 .member-dropdown {
@@ -785,16 +799,6 @@ watch([() => route.path, isLoggedIn, isCartPage], () => {
   z-index: 999;
 }
 
-/* hover 展開效果 */
-.member-item:hover .member-dropdown {
-  display: block;
-  animation: fadeSlideIn 0.3s ease forwards;
-}
-
-/* 保持下拉選單顯示當滑鼠在選單上 */
-.member-dropdown:hover {
-  display: block;
-}
 
 /* 下拉選單項目 */
 .member-dropdown li a {
@@ -837,8 +841,108 @@ watch([() => route.path, isLoggedIn, isCartPage], () => {
   height: 42px;
 }
 
-.member {
-  flex-shrink: 0;
+.member-item-guest:hover .login-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+  .member {
+    flex-shrink: 0;
+  }
+
+  /* ================= 會員中心下拉選單 ================= */
+/* 下拉選單 */
+.nav ul li ul {
+  position: absolute;
+  text-align: center;
+  border-radius: 15px;
+  top: 50px;
+  left: -36px;
+  background: white;
+  padding: 10px 0;
+  list-style: none;
+  min-width: 170px;
+  display: none;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.nav ul li ul li a {
+  display: inline-block;     /* 讓底線寬度可控 */
+  color: black;
+  border-bottom: 1px solid rgba(184, 180, 180, 0.904);
+  width: 80%;                /* 👈 控制線的長度 (例：80%) */
+}
+
+.nav ul li ul li a:hover {
+  color: #733DB1;
+}
+
+.nav ul li ul li:last-child a {
+  border-bottom: none;
+}
+
+  .title-link {
+    text-decoration: none;
+    color: #FFFFFF;
+    cursor: pointer;
+  }
+
+  .title-link:hover,
+  .title-link:focus,
+  .title-link:active {
+    text-decoration: none;
+    color: #FFFFFF;
+  }
+
+  .nav>ul>li>.nav-link {
+    position: relative;
+    display: inline-block;
+    padding: 8px 12px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .nav>ul>li>.nav-link::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    bottom: 4px;
+    width: 0%;
+    height: 3px;
+    background: #ffa500;
+    transition: width 0.3s ease;
+    border-radius: 5px;
+  }
+
+  .nav>ul>li:hover>.nav-link::after {
+    width: 78%;
+  }
+
+  .nav>ul>li>.nav-link:hover,
+  .nav>ul>li>.nav-link:focus {
+    color: #FFFFFF;
+    text-decoration: none;
+  }
+
+  /* 漢堡按鈕 */
+  .hamburger {
+    font-size: 30px;
+    cursor: pointer;
+    color: white;
+    margin-left: auto;
+    display: none;
+  }
+
+  /* 動畫 */
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 
 </style>

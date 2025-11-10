@@ -164,11 +164,11 @@ const districts = computed(() => cityDistrictMap[city.value] || [])
 
 // 🌟 一鍵填入功能
 const quickFill = async () => {
-  name.value = '星際旅人'
-  phone.value = '0912345678'
+  name.value = '徐布栗'
+  phone.value = '0912885678'
   city.value = '台北市'
   postalCode.value = '106'
-  street.value = '宇宙大道88號'
+  street.value = '大安路一段101巷3號'
   selectedAvatar.value = 3
   hasUnsavedChanges.value = true
 
@@ -179,8 +179,8 @@ const quickFillright = async () => {
   name.value = '李吉二'
   phone.value = '0934846982'
   city.value = '台南市'
-  postalCode.value = '132'
-  street.value = '星際大道101號'
+  postalCode.value = '717'
+  street.value = '仁德區義林路105號'
   selectedAvatar.value = 2
   hasUnsavedChanges.value = true
 
@@ -304,6 +304,14 @@ const submitProfile = async () => {
         toastMessage.value = '您的帳號已建立完成,正在前往登入...'
         showToast.value = true
         hasUnsavedChanges.value = false
+
+        Swal.fire({
+          icon: 'success',
+          title: '註冊成功!',
+          text: '您的帳號已建立完成,請重新登入',
+          confirmButtonText: '確定',
+          confirmButtonColor: '#733DB1'
+        });
 
         setTimeout(() => {
           showToast.value = false
