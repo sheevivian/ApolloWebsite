@@ -2,8 +2,8 @@
   <div class="member-layout">
     <MemberSidebar />
 
-    <div class="member-content flex-grow-1">
-      <div class="container-fluid p-4">
+    <div class="member-content flex-grow-1 p-4">
+      <div class="container-fluid">
         <div class="welcome-card p-4 mb-4 rounded shadow-sm">
           <h4>
             <i class="fi fi-sr-planet-ringed"></i>
@@ -635,14 +635,13 @@ onBeforeUnmount(() => {
 
 .member-content {
   flex: 1;
-  padding: 2rem;
-  padding-top: 1px;
 }
 
 .welcome-card {
   background: linear-gradient(10deg, #733db1, #D4EBFF);
   color: white;
   border-radius: 16px;
+  height: 110px;
 }
 
 .pass-box {

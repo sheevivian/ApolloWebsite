@@ -59,7 +59,7 @@
                     <tr class="column-header">
                       <th>圖片</th>
                       <th>名稱</th>
-                      <th>類型</th>
+                      <th style="width:80px;">類型</th>
                       <th>單價</th>
                       <th>數量</th>
                       <th>小計</th>
@@ -195,7 +195,8 @@ onMounted(async () => {
 
   const orderNo = route.query.orderNo || localStorage.getItem("latestOrderNo");
   if (!orderNo) {
-    await Swal.fire("錯誤", "缺少 orderNo 參數", "error");
+    await Swal.fire("錯誤", "結帳失敗，請重新嘗試", "error");
+    console.log("缺少 orderNo 參數");
     loading.value = false;
     return;
   }
@@ -272,7 +273,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 10;
-  margin-top: 2%;
+  /* margin-top: 2%; 李潔註解margin */
   background: linear-gradient(135deg, black, #51208e);
   color: white;
   padding: 15px 10px;

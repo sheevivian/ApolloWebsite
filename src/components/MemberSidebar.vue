@@ -37,9 +37,9 @@
           <p class="mb-0 fw-bold">{{ user.Name || user.Account }}</p>
           <small class="text-white-50">{{ user.Email }}</small>
         </div>
-
         <!-- 導覽選單 -->
-        <ul class="nav nav-pills flex-column mb-auto">
+        <ul class="nav nav-pills flex-column mb-auto d-flex flex-column h-100">
+          <!-- 主要連結 -->
           <li v-for="link in links" :key="link.path" class="nav-item">
             <RouterLink
               :to="link.path"
@@ -51,14 +51,22 @@
               <span>{{ link.label }}</span>
             </RouterLink>
           </li>
-          <li class="nav-item">
+          <!-- 回到官網 (有上方分隔線) -->
+          <li class="nav-item nav-divider">
+            <RouterLink to="/" class="nav-link nav-link-home">
+              <i class="fi fi-rr-globe"></i>
+              <span>官方網站</span>
+            </RouterLink>
+          </li>
+
+          <li class="nav-item mt-auto">
             <a href="#" @click.prevent="logout" class="nav-link nav-link-logout">
               <i class="fi fi-rr-sign-out-alt"></i>
               <span>登出</span>
             </a>
           </li>
         </ul>
-      </div>
+       </div>
     </nav>
 
     <!-- 🔹 背景遮罩 (只在手機版 + menu 開啟時顯示) -->
@@ -74,6 +82,7 @@
 /* global bootstrap */
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import Swal from 'sweetalert2'
 
 const route = useRoute()
 const router = useRouter()
@@ -91,7 +100,7 @@ const links = [
   { label: '會員等級', path: '/member/level', icon: 'fi fi-rr-badge' },
   { label: '銀河通行證', path: '/member/showPass', icon: 'fi fi-rr-ticket' },
   { label: '星際收藏艙', path: '/member/favorite', icon: 'fi fi-rr-heart' },
-  { label: '訂單紀錄', path: '/member/orders', icon: 'fi fi-rr-document' },
+  // { label: '訂單紀錄', path: '/member/orders', icon: 'fi fi-rr-document' },
 ]
 
 // 判斷目前路由是否啟用中
@@ -124,12 +133,34 @@ const handleLinkClick = () => {
   if (window.innerWidth < 992) closeMenu()
 }
 
-// 登出功能
-const logout = () => {
-  if (confirm('確定要登出嗎？')) {
+// 登出功能（使用 SweetAlert2）
+const logout = async () => {
+  const result = await Swal.fire({
+    icon: 'question',
+    title: '確定要登出嗎？',
+    text: '登出後需要重新登入才能進入會員中心。',
+    showCancelButton: true,
+    confirmButtonText: '登出',
+    cancelButtonText: '取消',
+    confirmButtonColor: '#733DB1',
+    cancelButtonColor: '#6c757d'
+  })
+
+  // ✅ 如果使用者按下「登出」
+  if (result.isConfirmed) {
+    // 清除登入資料
     localStorage.removeItem('token')
     localStorage.removeItem('user')
-    alert('已登出')
+
+    await Swal.fire({
+      icon: 'success',
+      title: '已登出 🌙',
+      text: '期待下次再見！',
+      confirmButtonText: '確定',
+      confirmButtonColor: '#733DB1'
+    })
+
+    // 導回首頁並關閉選單
     router.push('/')
     closeMenu()
     window.dispatchEvent(new Event('user-updated'))
@@ -277,6 +308,11 @@ watch(
   list-style: none;
   margin: 0;
   padding: 0;
+}
+.nav-divider {
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  margin-top: 10px;
+  padding-top: 10px;
 }
 
 .nav-link {

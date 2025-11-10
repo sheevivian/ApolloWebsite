@@ -1,6 +1,6 @@
 <script setup>
 import { RouterView, useRoute } from 'vue-router'
-import { ref, watch, computed } from 'vue'
+import { ref, watch, computed, onMounted } from 'vue'
 import TopBar from './components/TopBar.vue'
 import ShopTopBar from './components/ShopTopBar.vue'
 import TicketTopBar from './components/TicketTopBar.vue'
@@ -22,7 +22,7 @@ const showChatBot = computed(() => !isHome.value && !isMemberPage.value)
 watch(
   () => route.path,
   (newPath) => {
-    if (newPath.startsWith('/shop')) {
+    if (newPath.startsWith('/shop') || newPath.startsWith('/ticket')) {
       document.body.style.backgroundColor = '#ffffff'
     } else {
       document.body.style.backgroundColor = '#000000'
@@ -34,16 +34,52 @@ watch(
 watch(route, (newRoute) => {
   isHome.value = newRoute.path === '/'
 })
+
+// ShopTopbar的購物車數量更新
+const cartCount = ref(0); // 購物車數量
+const baseAddress = "https://localhost:7231";
+
+const fetchCartCount = async () => {
+  try {
+    const userData = JSON.parse(localStorage.getItem("user"));
+    const token = localStorage.getItem("token");
+      if (!userData || !token) return;
+
+    const headers = { "Content-Type": "application/json" };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    const res = await fetch(`${baseAddress}/api/Cart/Count/${userData.No}`,{ method: "GET", headers });
+
+    if (!res.ok) throw new Error("抓購物車數量失敗");
+
+    cartCount.value = await res.json();
+    console.log("購物車數量更新：", cartCount.value);
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+// 頁面載入時抓一次
+onMounted(() => {
+  fetchCartCount();
+});
+// 監聽
+// watch(
+//   () => route.fullPath,
+//   () => {
+//     fetchCartCount(); // 每次路由變化就刷新購物車數量
+//   }
+// );
 </script>
 
 <template>
   <div class="page-wrapper">
     <TopBar v-if="!isMemberPage" :isHome="isHome" />
-    <ShopTopBar v-if="!isMemberPage" />
-    <TicketTopBar v-if="!isMemberPage" />
+    <ShopTopBar v-if="!isMemberPage" :cart-count="cartCount" @refresh-cart="fetchCartCount" />
+    <TicketTopBar v-if="!isMemberPage" :cart-count="cartCount" @refresh-cart="fetchCartCount" />
 
     <main class="content">
-      <RouterView />
+      <RouterView @refresh-cart="fetchCartCount"/>
     </main>
 
     <ChatBot v-if="showChatBot" />

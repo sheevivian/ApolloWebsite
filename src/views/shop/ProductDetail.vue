@@ -1,9 +1,10 @@
 <script setup>
-  import { ref, computed, onMounted, watch } from "vue";
+  import { ref, computed, onMounted, watch, defineEmits } from "vue";
   import { useRoute, useRouter } from "vue-router";
   import ShopCategory from '@/components/ShopCategory.vue';
   import ShopBreadCrumb from '@/components/ShopBreadCrumb.vue';
   import Swal from 'sweetalert2';
+
 
   const baseAddress = 'https://localhost:7231';
   const route = useRoute();
@@ -12,9 +13,13 @@
   const error = ref("");
   const router = useRouter();
 
+
   // ================= 登入狀態 =================
   const currentUser = ref(null);
   const isLoggedIn = ref(false);
+
+  // ================= 購物車數量 ================
+  const emit = defineEmits(['refresh-cart']);
 
   const quantity = ref(1); // 數量
 
@@ -75,6 +80,7 @@
     if (isRedirect.value) {
       // 如果要跳轉的按鈕 → 不顯示提示，只跳轉
       router.push('/shop/cart');
+      emit('refresh-cart');
     } else {
       // 如果不是跳轉按鈕 → 顯示成功提示
       Swal.fire({
@@ -84,6 +90,7 @@
         timer: 1500,
         showConfirmButton: false,
       });
+      emit('refresh-cart');
     }
 
   } catch (err) {

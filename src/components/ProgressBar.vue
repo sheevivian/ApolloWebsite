@@ -13,48 +13,67 @@
         <div class="progress-dot" :class="{ active: progressValue >= 2 }"></div>
         <div class="progress-dot" :class="{ active: progressValue >= 3 }"></div>
       </div>
+      <!-- 飛碟圖標 -->
+      <div class="ufo" :style="{ left: ufoPosition }">
+        <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Flying%20Saucer.png" alt="UFO" class="ufo-icon">
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from "vue"
+import { computed, watch, ref } from "vue"
 
-// 進度條相關的狀態
-const currentLevelName = ref("星塵會員")
+// 接收父組件傳來的 currentLevelName
+const props = defineProps({
+  currentLevelName: {
+    type: String,
+    default: "星塵會員"
+  }
+})
+
 const progressWidth = ref("0%")
+const ufoPosition = ref("0%")
+
 const progressValue = computed(() => {
-  if (currentLevelName.value === "星塵會員") return 1
-  if (currentLevelName.value === "銀河會員") return 2
-  if (currentLevelName.value === "黑洞會員") return 3
+  if (props.currentLevelName === "星塵會員") return 1
+  if (props.currentLevelName === "銀河會員") return 2
+  if (props.currentLevelName === "黑洞會員") return 3
   return 1
 })
 
 function setProgressPosition(level) {
   if (level === "星塵會員") {
-    progressWidth.value = "33%" // 寬度對應星塵會員
+    progressWidth.value = "0%"
+    ufoPosition.value = "0%"
   } else if (level === "銀河會員") {
-    progressWidth.value = "66%" // 寬度對應銀河會員
+    progressWidth.value = "50%"
+    ufoPosition.value = "50%"
   } else if (level === "黑洞會員") {
-    progressWidth.value = "100%" // 寬度對應黑洞會員
+    progressWidth.value = "100%"
+    ufoPosition.value = "100%"
   }
 }
 
-setProgressPosition(currentLevelName.value)
+// 監聽 props 變化
+watch(() => props.currentLevelName, (newLevel) => {
+  setProgressPosition(newLevel)
+}, { immediate: true })
 </script>
 
 <style scoped>
 .progress-section {
-  max-width: 100%;  /* 修改為 100%，確保進度條會充滿可用空間 */
+  max-width: 100%;
   margin: 0 auto;
   position: relative;
+  padding: 0 30px;
 }
 
 .progress-labels {
   display: flex;
   justify-content: space-between;
   margin-bottom: 12px;
-  padding: 0 5px;
+  padding: 0;
 }
 
 .progress-label {
@@ -74,9 +93,10 @@ setProgressPosition(currentLevelName.value)
   position: relative;
   height: 12px;
   margin-top: 8px;
-  background: #e2e8f0;
+  background: transparent;
   border-radius: 10px;
-  width: 100%;  /* 確保進度條寬度填滿容器 */
+  width: 100%;
+  margin-bottom: 40px;
 }
 
 .progress-bar-bg {
@@ -119,5 +139,31 @@ setProgressPosition(currentLevelName.value)
   border-color: #733DB1;
   background: #733DB1;
   box-shadow: 0 0 12px rgba(115, 61, 177, 0.5);
+}
+
+/* 飛碟圖標樣式 */
+.ufo {
+  position: absolute;
+  top: -50px;
+  left: 0;
+  transform: translateX(-50%);
+  transition: left 1.8s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 10;
+}
+
+.ufo-icon {
+  width: 50px;
+  height: 50px;
+  filter: drop-shadow(0 4px 12px rgba(115, 61, 177, 0.4));
+  animation: float 2.5s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
 }
 </style>
