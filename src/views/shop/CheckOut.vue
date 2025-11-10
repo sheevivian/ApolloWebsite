@@ -16,7 +16,19 @@
     <main class="main-layout">
       <!-- 左欄：Delivery Details -->
       <div class="left-section">
-        <div class="profile-card mx-auto">
+        <div class="profile-card mx-auto position-relative">
+
+          <!-- 按鈕放在右上角 -->
+          <div class="position-absolute" style="right: 10px; top: 10px;">
+            <button
+              type="button"
+              class="fw-bold fs-6 d-flex justify-content-center align-items-center input-btn"
+              style="width:40px; height:40px; border-radius:50%; border: 1px solid #D0CBCB;"
+              @click="inputText">
+              <i class="fa-solid fa-wand-sparkles"></i>
+            </button>
+          </div>
+
           <div class="text-center mb-4">
             <i class="fi fi-rr-home-location" style="font-size:48px;color:#733DB1;"></i>
             <h2 class="mt-3">寄送資訊</h2>
@@ -223,18 +235,27 @@ const isEmpty = computed(() =>
   )
 );
 
+// ()==== 登入狀態 =====
+const currentUser = ref(null);
+const isLoggedIn = ref(false);
+
+
 const recipientName = ref("");
 const recipientTel = ref("");
 const orderNote = ref("");
 const loading = ref(false);
 const showPaybox = ref(false);
 
+/* 快速輸入 */
+function inputText(){
+  recipientName.value = currentUser.value.Name;
+  recipientTel.value = currentUser.value.Phone;
+  city.value = "桃園市";
+  street.value = "新生路二段421號";
+  orderNote.value = "明天出國，12/1回台灣，希望12月再出貨。";
+}
 
 
-
-// ()==== 登入狀態 =====
-const currentUser = ref(null);
-const isLoggedIn = ref(false);
 
 const city = ref("");
 const district = ref("");

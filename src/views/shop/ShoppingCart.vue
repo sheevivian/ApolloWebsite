@@ -195,7 +195,6 @@
 
 
 <script setup>
-/* global $ */
 import { ref, onMounted, computed, defineEmits } from "vue";
 import axios from "axios";
 import Swal from 'sweetalert2';
