@@ -100,7 +100,7 @@ const links = [
   { label: '會員等級', path: '/member/level', icon: 'fi fi-rr-badge' },
   { label: '銀河通行證', path: '/member/showPass', icon: 'fi fi-rr-ticket' },
   { label: '星際收藏艙', path: '/member/favorite', icon: 'fi fi-rr-heart' },
-  // { label: '訂單紀錄', path: '/member/orders', icon: 'fi fi-rr-document' },
+  { label: '訂單紀錄', path: '/member/orders', icon: 'fi fi-rr-document' },
 ]
 
 // 判斷目前路由是否啟用中

@@ -28,6 +28,7 @@
     "dompurify": "^3.3.0",
     "echarts": "^6.0.0",
     "ecpay_aio_nodejs": "^1.2.2",
+    "i": "^0.3.7",
     "jquery": "^3.7.1",
     "opencc-js": "^1.0.5",
     "pinia": "^3.0.4",
