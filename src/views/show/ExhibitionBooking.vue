@@ -365,7 +365,7 @@
             </div>
           </div>
 
-          <div class="d-flex mt-4">
+          <!-- <div class="d-flex mt-4">
             <div style="margin: 6px 0; border: 6px solid #733DB1"></div>
             <div class="fs-3 ms-2">購票說明</div>
           </div>
@@ -373,11 +373,16 @@
             <div>
               當日票券恕無法於網路上訂票，請至臨櫃購買。另僅開放購買兩個月內的票券。
             </div>
-          </div>
+          </div> -->
         </div>
         <div class="col" v-if="ticketWithPrices.ticket.ticketNo">
           <div>
             <TicketCalendar :ticketNo="ticketWithPrices.ticket.ticketNo" @select-date="selectDate" />
+          </div>
+          <div class="py-2 pe-3" style="padding-left: 20px;">
+            <div>
+              本系統僅開放「隔日至兩個月內」之票券預訂；當日票券恕不提供線上訂票，請至現場櫃檯購買。
+            </div>
           </div>
 
           <div v-if="!isLoggedIn"

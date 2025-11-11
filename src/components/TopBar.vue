@@ -79,7 +79,7 @@
         <li><RouterLink to="/member/level">會員等級</RouterLink></li>
         <li><RouterLink to="/member/showPass">銀河通行證</RouterLink></li>
         <li><RouterLink to="/member/favorite">星際收藏艙</RouterLink></li>
-        <li><RouterLink to="/member/order">訂單紀錄</RouterLink></li>
+        <li><RouterLink to="/member/orders">訂單紀錄</RouterLink></li>
       </ul>
     </li>
 

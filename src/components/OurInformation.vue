@@ -41,7 +41,8 @@ const teamMembers = [
       "../../public/img/AboutUs/蔡愷芳.png",
       "../../public/img/AboutUs/蔡愷芳-2.png"
     ]
-  }
+  },
+  { name: "結語", detailImage: ["../../public/img/AboutUs/結尾.png"] },
 ]
 
 // ======= Lightbox 狀態 =======
