@@ -96,12 +96,19 @@
                 </form>
                 <!-- 🌟 一鍵填入按鈕 -->
                 <div class="quick-fill-buttons">
-                 <button type="button" class="quick-btn register" @click="quickFill">
-                  <i class="fa-regular fa-user"></i>
+                 <button type="button" class="quick-btn register" @click="quickFillEdit">
+                  <i class="fa-solid fa-user-pen"></i>
                 </button>
-                  <button type="button" class="quick-btn register" @click="quickFillright">
-                    <i class="fa-solid fa-shuttle-space"></i>
+                <button type="button" class="quick-btn register" @click="quickFillNewUser">
+                  <i class="fa-solid fa-pencil"></i>
                 </button>
+                <button type="button" class="quick-btn register" @click="quickFillLine">
+                  <i class="fa-brands fa-line"></i>
+                </button>
+                 <button type="button" class="quick-btn register" @click="quickFillGoogle">
+                  <i class="fa-brands fa-google"></i>
+                </button>
+
               </div>
 
             </div>
@@ -163,9 +170,9 @@ const cityDistrictMap = {
 const districts = computed(() => cityDistrictMap[city.value] || [])
 
 // 🌟 一鍵填入功能
-const quickFill = async () => {
+const quickFillEdit = async () => {
   name.value = '徐布栗'
-  phone.value = '0912885678'
+  phone.value = '0912665278'
   city.value = '台北市'
   postalCode.value = '106'
   street.value = '大安路一段101巷3號'
@@ -175,19 +182,42 @@ const quickFill = async () => {
   await nextTick()
   district.value = '大安區'
 }
-const quickFillright = async () => {
-  name.value = '李吉二'
+const quickFillNewUser = async () => {
+  name.value = '李小桃'
   phone.value = '0934846982'
   city.value = '台南市'
   postalCode.value = '717'
-  street.value = '仁德區義林路105號'
+  street.value = '義林路105號'
   selectedAvatar.value = 2
   hasUnsavedChanges.value = true
 
   await nextTick()
   district.value = '仁德區'
 }
+const quickFillLine= async () => {
+  name.value = 'Miru'
+  phone.value = '0935654698'
+  city.value = '新竹市'
+  postalCode.value = '717'
+  street.value = '興南路340號'
+  selectedAvatar.value = 9
+  hasUnsavedChanges.value = true
 
+  await nextTick()
+  district.value = '東區'
+}
+const quickFillGoogle = async () => {
+  name.value = '洪吉二'
+  phone.value = '0935654698'
+  city.value = '屏東縣'
+  postalCode.value = '717'
+  street.value = '中正路5號'
+  selectedAvatar.value = 5
+  hasUnsavedChanges.value = true
+
+  await nextTick()
+  district.value = '萬丹鄉'
+}
 // 🔥 頁面載入時判斷模式
 
 onMounted(async () => {

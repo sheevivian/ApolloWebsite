@@ -82,8 +82,8 @@ const p2 = ref('')
 const msg = ref('')
 
 const fillResetDemo = () => {
-  p1.value = 'Apollo@2022spoj'
-  p2.value = 'Apollo@2022spoj'
+  p1.value = 'Aaaa123!'
+  p2.value = 'Aaaa123!'
 
   // ⚡ 先清空強度條，強制重新觸發動畫
   strengthClass.value = 'weak'
