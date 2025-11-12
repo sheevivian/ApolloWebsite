@@ -49,6 +49,9 @@
       <button class="quick-btn forgot" @click="fillForgotDemo" title="一鍵忘記密碼">
         <i class="fa-solid fa-lock"></i>
       </button>
+      <button class="quick-btn forgot" @click="fillForgotGoogleDemo" title="一鍵忘記密碼">
+        <i class="fa-brands fa-google"></i>
+      </button>
     </div>
 
 
@@ -318,6 +321,11 @@ const fillForgotDemo = () => {
   forgotEmail.value = 'yfh1507tw@gmail.com'
 }
 
+const fillForgotGoogleDemo = () => {
+  currentMode.value = 'login' // 切換到登入表單
+  loginData.account = 'yfh1507tw@gmail.com'
+  loginData.password = 'Aaaa123!'
+}
           const loginData = reactive({
             account: '',
             password: ''

@@ -30,8 +30,6 @@ defineProps({
           <h6><i class="fi fi-rr-photo me-2"></i>NASA 今日太空圖片</h6>
           <template v-if="data.apod.imageUrl">
             <img :src="data.apod.imageUrl" class="earth-img" alt="APOD" />
-            <p class="mt-2"><strong>{{ data.apod.title }}</strong></p>
-            <p class="text-muted small text-justify">{{ data.apod.explanation }}</p>
           </template>
           <p v-else class="text-muted">目前無法取得圖片</p>
         </div>
