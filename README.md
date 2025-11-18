@@ -1,44 +1,29 @@
-# apollovue
+# 阿波羅天文館官方網站前端 (Apollo Website - Frontend)
 
-This template should help get you started developing with Vue 3 in Vite.
+> 使用 **Vue.js 3 + Vue Router + Vuex + Vite** 開發的天文館官方網站前端專案。
 
-## Recommended IDE Setup
+---
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## 專案簡介
 
-## Recommended Browser Setup
+這個專案是為 **阿波羅天文館** 開發的官方網站前端，主要功能包含展覽資訊展示、活動報名、會員登入與票務功能。專案使用 **Vue.js 3** 架構，搭配 **Vue Router** 管理頁面路由、**Vuex** 做全局狀態管理，並以 **Vite** 作為開發與打包工具。目標是提供使用者 **直覺、流暢的瀏覽體驗**，同時支援即時互動和動態資料更新。
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd) 
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+---
 
-## Customize configuration
+## 技術架構
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+* **Vue.js 3**：核心前端框架
+* **Vue Router**：路由管理
+* **Vuex**：全局狀態管理，統一管理會員、票務、購物車等共享資料
+* **Axios**：串接 ASP.NET API 與資料請求
+* **Vite**：開發與打包工具，快速熱更新與高效編譯
 
-## Project Setup
+---
 
-```sh
-npm install
-```
+## 功能特色
 
-### Compile and Hot-Reload for Development
-
-```sh
-npm run dev
-```
-
-### Compile and Minify for Production
-
-```sh
-npm run build
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-npm run lint
-```
+* **展覽與活動資訊**：動態呈現最新展覽與活動，可搜尋與分類
+* **會員功能**：登入、註冊、個人資料管理及會員專屬功能
+* **票務系統**：票券選購、加入購物車、結帳流程及數量控制
+* **互動介面**：即時更新資料，表單驗證友善，操作流暢
+* **響應式設計**：桌面、平板與手機皆可順暢瀏覽
